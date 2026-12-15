@@ -100,10 +100,23 @@ def build_deck(ticker: str, results: dict[str, Result], s: dict, banker: str = "
             d.metrics(title, res.metrics, res.currency)
             for name, fig in _pick(res, ("drawdown",)):
                 d.chart(f"{title}: drawdown", fig)
+    caveats = section_warnings(results)
+    if caveats:
+        d.bullets("Caveats", caveats[:8], "Data and model warnings raised while building this book")
     d.bullets("Disclaimer", ["For educational and analytical use only. Not investment advice.",
                              "Figures come from Yahoo Finance (may be delayed or incomplete) and from the assumptions shown; check them before use.",
                              "Prepared with Bonrein IB Suite."])
     return d.save()
+
+
+def section_warnings(results: dict[str, Result]) -> list[str]:
+    out = []
+    for k, res in results.items():
+        for w in res.warnings:
+            line = f"{SECTIONS[k]}: {w}"
+            if line not in out:
+                out.append(line)
+    return out
 
 
 def build_workbook(results: dict[str, Result]) -> bytes:
@@ -142,7 +155,7 @@ def run_pitchbook(x: dict) -> Result:
     s = data.snapshot(t)
     results, errors = gather(t, chosen)
     r = Result(f"{s.get('name') or t} ({t}) · Pitch book", currency=s.get("currency", "USD"), disclaimer=True)
-    r.warnings += errors
+    r.warnings += errors + section_warnings(results)
     tpl = None
     if x.get("template"):
         from .api import upload_path
