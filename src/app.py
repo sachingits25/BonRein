@@ -6,6 +6,7 @@ Open: http://localhost:8000
 import hashlib
 import json
 import math
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +31,9 @@ from backtest import RESULTS, backtest_market, month_ends
 from data import close_panel, daily_returns, load_ticker, universe
 from geo import locate
 from strategies import STRATEGIES, _vol
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # project root, for the bonrein package
+from bonrein.ib.api import router as ib_router  # noqa: E402  Bonrein IB Suite
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
@@ -337,6 +341,7 @@ async def lifespan(_):
 
 
 app = FastAPI(title="yfinance", lifespan=lifespan)
+app.include_router(ib_router)
 
 
 def market_of(ticker: str) -> str:
@@ -701,3 +706,9 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 @app.get("/")
 def index():
     return FileResponse(WEB / "index.html")
+
+
+@app.get("/ib")
+def ib_page():
+    """Bonrein IB Suite."""
+    return FileResponse(WEB / "ib.html")

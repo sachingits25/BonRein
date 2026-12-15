@@ -1,0 +1,11 @@
+# Decisions
+- Build the IB suite inside the existing FastAPI + HTML app (new page /ib) rather than Streamlit: the app is already a web app that can show charts and tables, and the spec says to use the existing framework.
+- One generic tool contract (inputs schema -> Result) with one generic frontend renderer: 17+ tools share one UI, so effort goes into the finance code and every tool gets Excel export, tooltips and disclaimers for free.
+- Charts in the browser use plotly.js (vendored from the installed plotly package, no CDN); PNG download comes from plotly's toolbar.
+- Server-side chart images (PDF, PowerPoint) are drawn with matplotlib from the plotly figure data, because kaleido needs a separate Chrome install.
+- SQLite file data/bonrein.db holds both the data cache (pickled values with timestamps) and user data (deals, peers, alerts). It is git-ignored because it is user data.
+- Cache values are pickled: the database is local and only written by this app, and pickle keeps DataFrame dtypes and timestamps intact.
+- Statement data comes from yfinance annual and quarterly statements; line items are mapped to standard names with fallbacks, because Yahoo uses different row names for Indian and US filers (e.g. no "Total Revenue" row for some NSE stocks).
+- Demo mode uses synthetic, deterministic companies (DEMO, DEMO-A ... DEMO-E), clearly labelled as fake, so every tool works offline.
+- Local git identity is set only for this repository (user.name "usain"), not globally.
+- Fixed a pre-existing break in src/forecast.py (4 stray spaces before the module docstring, from an edit on 2026-12-15 00:27) that stopped the original app from starting; only that line changed.

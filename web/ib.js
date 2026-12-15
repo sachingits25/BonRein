@@ -1,0 +1,519 @@
+/* Bonrein IB Suite frontend: draws any tool's form from its field list and any result generically. */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LS = { get: (k, d) => { try { const v = localStorage.getItem("bonrein." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+             set: (k, v) => localStorage.setItem("bonrein." + k, JSON.stringify(v)) };
+
+const S = { tools: [], byId: {}, tool: null, values: LS.get("values", {}), ticker: LS.get("ticker", "AAPL"), result: null, busy: false,
+            crore: LS.get("crore", true), theme: LS.get("theme", "dark") };
+
+async function apiGet(u) { const r = await fetch(u); if (!r.ok) throw new Error(await errText(r)); return r.json(); }
+async function apiPost(u, body) {
+  const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
+  if (!r.ok) throw new Error(await errText(r));
+  return r;
+}
+async function errText(r) { try { const j = await r.json(); return j.detail || JSON.stringify(j); } catch { return r.status + " " + r.statusText; } }
+
+/* ------------------------------------------------------------------ number formatting */
+const curSym = (c) => ({ INR: "₹", USD: "$", EUR: "€", GBP: "£", JPY: "¥" }[c] ?? (c ? c + " " : ""));
+function indian(n, d = 0) { return n.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function money(v, cur = "USD") {
+  if (v == null || isNaN(v)) return "N/A";
+  const s = curSym(cur), neg = v < 0 ? "-" : "", a = Math.abs(v);
+  if (cur === "INR" && S.crore) {
+    if (a >= 1e7) return `${neg}${s}${indian(a / 1e7, a >= 1e9 ? 0 : 1)} Cr`;
+    if (a >= 1e5) return `${neg}${s}${(a / 1e5).toFixed(1)} L`;
+    return `${neg}${s}${indian(a, 0)}`;
+  }
+  for (const [d, u] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (a >= d) return `${neg}${s}${(a / d).toFixed(1)}${u}`;
+  return `${neg}${s}${a.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+}
+function fmtv(v, f, cur) {
+  if (v == null || v === "" || (typeof v === "number" && !isFinite(v))) return f === "text" ? "" : "N/A";
+  if (typeof v !== "number") return String(v);
+  switch (f) {
+    case "money": return money(v, cur);
+    case "price": return curSym(cur) + v.toLocaleString(cur === "INR" ? "en-IN" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    case "pct": return (v * 100).toFixed(Math.abs(v) < 0.1 ? 2 : 1) + "%";
+    case "x": return v.toFixed(1) + "x";
+    case "int": return Math.round(v).toLocaleString(cur === "INR" ? "en-IN" : "en-US");
+    case "num0": return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    case "text": return String(v);
+    default: return Math.abs(v) >= 1e6 ? money(v, cur) : v.toLocaleString("en-US", { maximumFractionDigits: Math.abs(v) < 10 ? 3 : 2 });
+  }
+}
+
+/* ------------------------------------------------------------------ tooltip */
+const tip = $("#tip");
+document.addEventListener("mouseover", (e) => {
+  const el = e.target.closest("[data-tip]");
+  if (!el) { tip.classList.remove("show"); return; }
+  tip.textContent = el.dataset.tip;
+  const r = el.getBoundingClientRect();
+  tip.style.left = Math.min(r.left, innerWidth - 340) + "px";
+  tip.style.top = (r.bottom + 6) + "px";
+  tip.classList.add("show");
+});
+
+/* ------------------------------------------------------------------ nav + routing */
+async function init() {
+  document.documentElement.dataset.theme = S.theme;
+  $("#opt-crore").checked = S.crore;
+  const t = await apiGet("/api/ib/tools");
+  S.tools = t.tools; S.tools.forEach((x) => (S.byId[x.id] = x));
+  $("#opt-offline").checked = t.offline;
+  if (Object.keys(t.errors || {}).length) console.warn("tool load errors", t.errors);
+  const groups = {};
+  S.tools.forEach((x) => (groups[x.group] = groups[x.group] || []).push(x));
+  $("#ib-nav").innerHTML = Object.entries(groups).map(([g, ts]) => `<div class="grp">${esc(g)}</div>` +
+    ts.map((x) => `<a href="#/${x.id}" data-id="${x.id}" title="${esc(x.desc)}"><span class="ic">${esc(x.icon || "•")}</span>${esc(x.name)}</a>`).join("")).join("");
+  setGlobalTicker(S.ticker, false);
+  addEventListener("hashchange", route);
+  route();
+}
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [id, qs] = h.split("?");
+  const p = new URLSearchParams(qs || "");
+  if (p.get("ticker")) setGlobalTicker(p.get("ticker"), false);
+  openTool(S.byId[id] ? id : (S.byId.dashboard ? "dashboard" : S.tools[0]?.id));
+}
+
+function openTool(id) {
+  const t = S.byId[id];
+  if (!t) return;
+  S.tool = t; S.result = null;
+  $$("#ib-nav a").forEach((a) => a.classList.toggle("on", a.dataset.id === id));
+  $("#tool-head").innerHTML = `<h1>${esc(t.name)}</h1><p>${esc(t.desc)}</p>`;
+  document.title = t.name + " · Bonrein IB Suite";
+  renderForm(t);
+  renderBar(t);
+  $("#tool-out").innerHTML = "";
+  if (t.prefill) prefill().then(() => t.autorun && run());
+  else if (t.autorun) run();
+}
+
+/* ------------------------------------------------------------------ form */
+function valuesFor(t) {
+  const saved = S.values[t.id] || {};
+  const v = {};
+  t.fields.forEach((f) => {
+    v[f.name] = saved[f.name] !== undefined ? saved[f.name] : f.default;
+    if (f.type === "ticker" && f.name === "ticker") v[f.name] = S.ticker || f.default;
+  });
+  return v;
+}
+
+function renderForm(t) {
+  const v = valuesFor(t);
+  const groups = {};
+  t.fields.forEach((f) => (groups[f.group || ""] = groups[f.group || ""] || []).push(f));
+  const collapsed = LS.get("collapsed", {});
+  $("#tool-form").innerHTML = Object.entries(groups).map(([g, fs]) => `
+    <div class="fgroup ${g && collapsed[t.id + g] ? "collapsed" : ""}" data-g="${esc(g)}">
+      ${g ? `<div class="gname">${esc(g)}</div>` : ""}
+      <div class="fields">${fs.map((f) => fieldHtml(f, v[f.name])).join("")}</div>
+    </div>`).join("");
+  $$(".gname", $("#tool-form")).forEach((el) => el.addEventListener("click", () => {
+    const box = el.parentElement; box.classList.toggle("collapsed");
+    const c = LS.get("collapsed", {}); c[t.id + box.dataset.g] = box.classList.contains("collapsed"); LS.set("collapsed", c);
+  }));
+  t.fields.filter((f) => f.type === "grid").forEach((f) => drawGrid(f, v[f.name] || []));
+  t.fields.filter((f) => f.type === "file").forEach((f) => wireFile(f));
+  $("#tool-form").onsubmit = (e) => { e.preventDefault(); run(); };
+  $("#tool-form").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } };
+  $("#tool-form").onchange = () => saveValues();
+}
+
+function fieldHtml(f, val) {
+  const q = f.help ? `<span class="q" data-tip="${esc(f.help)}">?</span>` : "";
+  const id = "f-" + f.name;
+  const lab = `<label for="${id}">${esc(f.label)} ${q}</label>`;
+  switch (f.type) {
+    case "percent": return `<div class="field">${lab}<div class="pctwrap"><input id="${id}" name="${f.name}" data-type="percent" value="${val == null ? "" : +(val * 100).toFixed(4)}"></div></div>`;
+    case "select": return `<div class="field">${lab}<select id="${id}" name="${f.name}">${(f.options || []).map((o) => {
+      const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(ov) === String(val) ? "selected" : ""}>${esc(ol)}</option>`; }).join("")}</select></div>`;
+    case "bool": return `<div class="field bool"><input type="checkbox" id="${id}" name="${f.name}" ${val ? "checked" : ""}>${lab}</div>`;
+    case "textarea": return `<div class="field wide">${lab}<textarea id="${id}" name="${f.name}">${esc(val ?? "")}</textarea></div>`;
+    case "tickers": return `<div class="field wide">${lab}<textarea id="${id}" name="${f.name}" data-type="tickers" rows="2" placeholder="Comma-separated tickers">${esc(Array.isArray(val) ? val.join(", ") : val ?? "")}</textarea></div>`;
+    case "date": return `<div class="field">${lab}<input type="date" id="${id}" name="${f.name}" value="${esc(val ?? "")}"></div>`;
+    case "file": return `<div class="field wide">${lab}<div class="filebox"><input type="file" id="${id}" accept=".xlsx,.xls,.xlsm,.csv"><input type="hidden" name="${f.name}" value="${esc(val ?? "")}"><span class="fname">${val ? "Using the last uploaded file" : "No file chosen (sample data is used)"}</span></div></div>`;
+    case "grid": return `<div class="field wide">${lab}<div class="grid-edit" id="${id}" data-grid="${f.name}"></div><div class="grid-tools"><button type="button" class="btn small" data-addrow="${f.name}">+ Add row</button></div></div>`;
+    case "ticker": return `<div class="field">${lab}<input id="${id}" name="${f.name}" data-type="ticker" value="${esc(val ?? "")}" spellcheck="false" style="text-transform:uppercase"></div>`;
+    default: return `<div class="field">${lab}<input id="${id}" name="${f.name}" data-type="${f.type}" value="${val == null ? "" : esc(val)}" inputmode="${f.type === "text" ? "text" : "decimal"}"></div>`;
+  }
+}
+
+function drawGrid(f, rows) {
+  const box = $(`[data-grid="${f.name}"]`);
+  const cols = f.columns || [];
+  const cell = (c, v) => {
+    if (c.type === "select") return `<select data-col="${c.name}">${(c.options || []).map((o) => `<option ${String(o) === String(v) ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    if (c.type === "percent") return `<input data-col="${c.name}" data-type="percent" value="${v == null || v === "" ? "" : +(v * 100).toFixed(4)}" placeholder="%">`;
+    if (c.type === "date") return `<input type="date" data-col="${c.name}" value="${esc(v ?? "")}">`;
+    if (c.type === "bool") return `<input type="checkbox" data-col="${c.name}" ${v ? "checked" : ""}>`;
+    return `<input data-col="${c.name}" data-type="${c.type || "text"}" value="${v == null ? "" : esc(v)}">`;
+  };
+  box.innerHTML = `<table><thead><tr>${cols.map((c) => `<th ${c.help ? `data-tip="${esc(c.help)}"` : ""}>${esc(c.label || c.name)}</th>`).join("")}<th></th></tr></thead><tbody>${
+    rows.map((r) => `<tr data-id="${r.id ?? ""}">${cols.map((c) => `<td>${cell(c, r[c.name])}</td>`).join("")}<td class="x" title="Delete row">✕</td></tr>`).join("")}</tbody></table>`;
+  box.onclick = (e) => { if (e.target.classList.contains("x")) { e.target.closest("tr").remove(); saveValues(); } };
+  const add = $(`[data-addrow="${f.name}"]`);
+  add.onclick = () => {
+    const tb = $("tbody", box);
+    const tr = document.createElement("tr"); tr.dataset.id = "";
+    tr.innerHTML = cols.map((c) => `<td>${cell(c, c.default ?? "")}</td>`).join("") + `<td class="x">✕</td>`;
+    tb.appendChild(tr);
+  };
+}
+
+function readGrid(name) {
+  const box = $(`[data-grid="${name}"]`);
+  if (!box) return [];
+  return $$("tbody tr", box).map((tr) => {
+    const r = {};
+    if (tr.dataset.id) r.id = +tr.dataset.id;
+    $$("[data-col]", tr).forEach((el) => {
+      const k = el.dataset.col;
+      if (el.type === "checkbox") r[k] = el.checked;
+      else if (el.dataset.type === "percent") r[k] = el.value === "" ? null : parseNum(el.value) / 100;
+      else if (["number", "int"].includes(el.dataset.type)) r[k] = el.value === "" ? null : parseNum(el.value);
+      else r[k] = el.value;
+    });
+    return r;
+  });
+}
+const parseNum = (s) => { const x = parseFloat(String(s).replace(/[,₹$\s%]/g, "")); return isNaN(x) ? null : x; };
+
+function wireFile(f) {
+  const inp = $("#f-" + f.name), hid = $(`input[type=hidden][name="${f.name}"]`), lab = inp.parentElement.querySelector(".fname");
+  inp.onchange = async () => {
+    if (!inp.files[0]) return;
+    lab.innerHTML = `<span class="spinner"></span> Uploading…`;
+    const fd = new FormData(); fd.append("file", inp.files[0]);
+    try {
+      const r = await fetch("/api/ib/upload", { method: "POST", body: fd });
+      if (!r.ok) throw new Error(await errText(r));
+      const j = await r.json();
+      hid.value = j.id;
+      lab.textContent = `${j.name} uploaded` + (j.sheets?.length > 1 ? ` · sheets: ${j.sheets.join(", ")}` : "");
+      const sh = $("#f-sheet");
+      if (sh && j.sheets?.length) {
+        if (sh.tagName === "SELECT") sh.innerHTML = j.sheets.map((s) => `<option>${esc(s)}</option>`).join("");
+        else sh.value = j.sheets[0];
+      }
+      saveValues();
+      run();
+    } catch (e) { lab.textContent = "Upload failed: " + e.message; }
+  };
+}
+
+function collect() {
+  const t = S.tool, out = {};
+  t.fields.forEach((f) => {
+    if (f.type === "grid") { out[f.name] = readGrid(f.name); return; }
+    const el = $(`[name="${f.name}"]`, $("#tool-form"));
+    if (!el) return;
+    if (f.type === "bool") out[f.name] = el.checked;
+    else if (f.type === "percent") out[f.name] = el.value.trim() === "" ? null : parseNum(el.value) / 100;
+    else if (["number", "int"].includes(f.type)) out[f.name] = el.value.trim() === "" ? null : parseNum(el.value);
+    else if (f.type === "ticker") out[f.name] = el.value.trim().toUpperCase();
+    else out[f.name] = el.value;
+  });
+  return out;
+}
+
+function saveValues() {
+  if (!S.tool) return;
+  const v = collect();
+  S.tool.fields.forEach((f) => { if (f.type === "grid" && f.persist === false) delete v[f.name]; });
+  S.values[S.tool.id] = v; LS.set("values", S.values);
+}
+
+function setValues(vals) {
+  const t = S.tool;
+  t.fields.forEach((f) => {
+    if (!(f.name in vals)) return;
+    const v = vals[f.name];
+    if (f.type === "grid") { drawGrid(f, v || []); return; }
+    const el = $(`[name="${f.name}"]`, $("#tool-form"));
+    if (!el) return;
+    if (f.type === "bool") el.checked = !!v;
+    else if (f.type === "percent") el.value = v == null ? "" : +(v * 100).toFixed(4);
+    else if (f.type === "tickers") el.value = Array.isArray(v) ? v.join(", ") : v ?? "";
+    else el.value = v ?? "";
+  });
+  saveValues();
+}
+
+/* ------------------------------------------------------------------ toolbar, run, export */
+function renderBar(t) {
+  const ex = t.exports || ["xlsx", "pdf", "pptx"];
+  $("#tool-bar").innerHTML = (t.fields.length ? `<button class="btn gold" id="run-btn" title="Run (Ctrl+Enter)">Run ▸</button>` : "") +
+    (t.prefill ? `<button class="btn" id="prefill-btn" data-tip="Fill the inputs from live data for the selected company. You can then change any number.">↻ Load company data</button>` : "") +
+    (t.fields.length ? `<button class="btn" id="reset-btn" data-tip="Put every input back to its default">Reset inputs</button>` : "") +
+    `<span style="flex:1"></span>` +
+    (ex.includes("xlsx") ? `<button class="btn" data-export="xlsx">⬇ Excel</button>` : "") +
+    (ex.includes("pdf") ? `<button class="btn" data-export="pdf">⬇ PDF</button>` : "") +
+    (ex.includes("pptx") ? `<button class="btn" data-export="pptx">⬇ PowerPoint</button>` : "") +
+    `<span class="status" id="status"></span>`;
+  $("#run-btn")?.addEventListener("click", run);
+  $("#prefill-btn")?.addEventListener("click", () => prefill().then(run));
+  $("#reset-btn")?.addEventListener("click", () => { delete S.values[t.id]; LS.set("values", S.values); renderForm(t); if (t.prefill) prefill(); });
+  $$("[data-export]").forEach((b) => b.addEventListener("click", () => doExport(b.dataset.export)));
+}
+
+function status(html) { const s = $("#status"); if (s) s.innerHTML = html; }
+
+async function prefill() {
+  if (!S.tool?.prefill) return;
+  status(`<span class="spinner"></span> Loading company data…`);
+  try {
+    const r = await (await apiPost("/api/ib/prefill/" + S.tool.id, collect())).json();
+    setValues(r);
+    status(r._warning ? `<span class="down">${esc(r._warning)}</span>` : (r._note ? esc(r._note) : "Inputs filled from data. Edit any value, then Run."));
+  } catch (e) { status(`<span class="down">${esc(e.message)}</span>`); }
+}
+
+async function run() {
+  if (S.busy || !S.tool) return;
+  S.busy = true; saveValues();
+  const t = S.tool, btn = $("#run-btn");
+  if (btn) btn.disabled = true;
+  status(`<span class="spinner"></span> Working…`);
+  const t0 = performance.now();
+  try {
+    const r = await (await apiPost("/api/ib/run/" + t.id, collect())).json();
+    if (S.tool !== t) return;
+    S.result = r; renderResult(r);
+    status(`Done in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+  } catch (e) {
+    $("#tool-out").innerHTML = `<div class="err"><b>Could not run this tool.</b><br>${esc(e.message)}</div>`;
+    status("");
+  } finally { S.busy = false; if (btn) btn.disabled = false; }
+}
+
+async function doExport(fmt, table) {
+  status(`<span class="spinner"></span> Building ${fmt.toUpperCase()}…`);
+  try {
+    const r = await apiPost(`/api/ib/export/${S.tool.id}?fmt=${fmt}` + (table ? "&table=" + encodeURIComponent(table) : ""), collect());
+    const blob = await r.blob();
+    const name = (r.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || `bonrein.${fmt}`;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    status("Downloaded " + esc(name));
+  } catch (e) { status(`<span class="down">Export failed: ${esc(e.message)}</span>`); }
+}
+
+/* ------------------------------------------------------------------ results */
+function renderResult(r) {
+  const out = $("#tool-out"), cur = r.currency;
+  let h = "";
+  if (r.disclaimer) h += `<div class="disclaimer">⚠ ${esc(r.disclaimer)}</div>`;
+  h += (r.warnings || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
+  h += `<div class="res-title">${esc(r.title)}</div>`;
+  if (r.metrics?.length) h += `<div class="metrics">${r.metrics.map((m) => `<div class="metric ${esc(m.tone || "")}" ${m.help ? `data-tip="${esc(m.help)}"` : ""}>
+      <div class="l">${esc(m.label)}</div><div class="v">${esc(fmtv(m.value, m.fmt, cur))}</div>${m.sub ? `<div class="s">${esc(m.sub)}</div>` : ""}</div>`).join("")}</div>`;
+  if (r.notes?.length) h += `<ul class="notes">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
+  h += (r.blocks || []).map((b, i) => blockHtml(b, i, cur)).join("");
+  h += (r.charts || []).map((c, i) => `<div class="card"><h3>${esc(c.name)}<span class="acts"><button class="btn small" data-png="${i}" title="Download this chart as a PNG image">⬇ PNG</button></span></h3><div class="chart" id="chart-${i}"></div></div>`).join("");
+  h += (r.tables || []).map((t, i) => tableHtml(t, i)).join("");
+  out.innerHTML = h;
+  (r.charts || []).forEach((c, i) => drawChart($("#chart-" + i), c.fig));
+  $$("[data-png]", out).forEach((b) => b.addEventListener("click", () => Plotly.downloadImage($("#chart-" + b.dataset.png), { format: "png", filename: "bonrein_" + r.charts[+b.dataset.png].name.replace(/\W+/g, "_"), width: 1400, height: 700, scale: 2 })));
+  $$("[data-xl]", out).forEach((b) => b.addEventListener("click", () => doExport("xlsx", b.dataset.xl)));
+  $$("table.data th", out).forEach((th) => th.addEventListener("click", () => sortTable(th)));
+  wireBlocks(r);
+}
+
+function themeLayout() {
+  const cs = getComputedStyle(document.documentElement);
+  const ink = cs.getPropertyValue("--ink").trim(), grid = S.theme === "dark" ? "rgba(255,255,255,0.08)" : "rgba(11,31,58,0.08)";
+  return { font: { color: ink, family: "Segoe UI, Helvetica Neue, Arial" }, "xaxis.gridcolor": grid, "yaxis.gridcolor": grid, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" };
+}
+
+function drawChart(el, fig) {
+  const lay = Object.assign({}, fig.layout || {}, { autosize: true });
+  const th = themeLayout();
+  lay.font = th.font; lay.paper_bgcolor = th.paper_bgcolor; lay.plot_bgcolor = th.plot_bgcolor;
+  Object.keys(lay).filter((k) => /^[xy]axis\d*$/.test(k)).forEach((k) => (lay[k] = Object.assign({}, lay[k], { gridcolor: th["xaxis.gridcolor"], zerolinecolor: th["xaxis.gridcolor"] })));
+  Plotly.newPlot(el, fig.data, lay, { responsive: true, displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 } });
+}
+
+function tableHtml(t, i) {
+  const fmt = t.fmt || {}, cur = t.currency;
+  const isNum = (v) => typeof v === "number";
+  let range = null;
+  if (t.heat) {
+    const vals = t.rows.flatMap((r) => r.slice(1)).filter(isNum);
+    range = [Math.min(...vals), Math.max(...vals)];
+  }
+  const heat = (v) => {
+    if (!range || !isNum(v) || range[1] === range[0]) return "";
+    const x = (v - range[0]) / (range[1] - range[0]);
+    const c = x < 0.5 ? `rgba(229,83,75,${0.45 * (1 - x * 2)})` : `rgba(47,191,127,${0.45 * (x * 2 - 1)})`;
+    return `style="background:${c}"`;
+  };
+  const statRows = new Set(["Mean", "Median", "25th percentile", "75th percentile", "High", "Low", "Total", "Average"]);
+  const rows = t.rows.map((r) => {
+    const first = r[0];
+    const flagged = t.columns.includes("Outlier") && r[t.columns.indexOf("Outlier")] === true && t.columns.includes("Excluded") && r[t.columns.indexOf("Excluded")] === true;
+    return `<tr class="${statRows.has(first) ? "stat" : ""} ${flagged ? "flag" : ""}">${r.map((v, j) => {
+      const col = t.columns[j], f = fmt[col] || fmt["*"] || (isNum(v) ? "num" : "text");
+      const hl = t.highlight && String(first) === t.highlight[0] && col === t.highlight[1] ? "hl" : "";
+      const tone = (f === "pct" && /chg|change|growth|return|upside|yoy|accretion|diff|variance/i.test(col) && isNum(v)) ? (v >= 0 ? "up" : "down") : "";
+      return `<td class="${isNum(v) ? "" : "txt"} ${hl} ${tone}" ${j ? heat(v) : ""} data-v="${isNum(v) ? v : esc(v ?? "")}">${esc(j === 0 && !isNum(v) ? (v ?? "") : fmtv(v, f, cur))}</td>`;
+    }).join("")}</tr>`;
+  }).join("");
+  return `<div class="card"><h3>${esc(t.name)}<span class="acts"><button class="btn small" data-xl="${esc(t.name)}" title="Download this table as Excel">⬇ Excel</button></span></h3>
+    ${t.note ? `<div class="muted" style="margin:-4px 0 8px;font-size:12px">${esc(t.note)}</div>` : ""}
+    <div class="tablewrap"><table class="data"><thead><tr>${t.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function sortTable(th) {
+  const tb = th.closest("table").tBodies[0], idx = [...th.parentNode.children].indexOf(th);
+  const dir = th.dataset.dir === "asc" ? -1 : 1; th.dataset.dir = dir === 1 ? "asc" : "desc";
+  const rows = [...tb.rows];
+  const stats = rows.filter((r) => r.classList.contains("stat")), body = rows.filter((r) => !r.classList.contains("stat"));
+  body.sort((a, b) => {
+    const x = a.cells[idx].dataset.v, y = b.cells[idx].dataset.v, nx = parseFloat(x), ny = parseFloat(y);
+    if (!isNaN(nx) && !isNaN(ny)) return (nx - ny) * dir;
+    return String(x).localeCompare(String(y)) * dir;
+  });
+  [...body, ...stats].forEach((r) => tb.appendChild(r));
+}
+
+/* ------------------------------------------------------------------ special blocks */
+function blockHtml(b, i, cur) {
+  switch (b.type) {
+    case "text": return `<div class="card">${b.title ? `<h3>${esc(b.title)}</h3>` : ""}<div class="textblock">${esc(b.text)}</div></div>`;
+    case "kv": return `<div class="card"><h3>${esc(b.title || "")}</h3><div class="kv">${b.rows.map(([k, v, f]) => `<div><span>${esc(k)}</span><b>${esc(fmtv(v, f || (typeof v === "number" ? "num" : "text"), cur))}</b></div>`).join("")}</div></div>`;
+    case "rag": return `<div class="card"><h3>${esc(b.title || "Checks")}</h3><div class="rag">${b.items.map((x) => `<div class="item"><span class="dot ${esc(x.status)}"></span><b>${esc(x.name)}</b><span>${esc(x.value ?? "")}</span><span class="muted">${esc(x.explain || "")}</span></div>`).join("")}</div></div>`;
+    case "news": return `<div class="card"><h3>${esc(b.title || "News")}</h3><div class="news">${(b.items || []).map((n) => `<a ${n.link ? `href="${esc(n.link)}" target="_blank" rel="noopener noreferrer"` : ""}><b>${esc(n.title)}</b>${(n.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<div class="muted" style="font-size:12px">${esc([n.ticker, n.publisher, n.date].filter(Boolean).join(" · "))}</div></a>`).join("") || `<div class="muted">No headlines.</div>`}</div></div>`;
+    case "tiles": return `<div class="card"><h3>${esc(b.title || "")}</h3><div class="tiles">${b.items.map((x) => `<a class="tile" href="${esc(x.href || "#")}"><div class="t">${esc(x.title)}</div><div class="d">${esc(x.desc || "")}</div></a>`).join("")}</div></div>`;
+    case "kanban": return `<div class="card"><h3>${esc(b.title || "Board")} <span class="muted" style="font-size:12px;font-weight:400">Drag a card to move the deal to another stage</span></h3><div class="kanban" data-kanban="${i}">${b.columns.map((c) => `
+        <div class="kcol" data-stage="${esc(c.name)}"><div class="kh"><span>${esc(c.name)}</span><span>${c.cards.length}${c.total != null ? " · " + esc(money(c.total, b.currency || cur)) : ""}</span></div>
+        ${c.cards.map((k) => `<div class="kcard p-${esc((k.priority || "").toLowerCase())} ${k.stuck ? "stuck" : ""}" draggable="true" data-id="${k.id}" title="${esc(k.tip || "")}"><div class="t">${esc(k.title)}</div><div class="m">${esc(k.sub || "")}</div></div>`).join("")}
+        </div>`).join("")}</div></div>`;
+    case "checklist": {
+      const items = b.sections.flatMap((s) => s.items), done = items.filter((x) => x.done).length;
+      return `<div class="card checklist" data-check="${i}"><h3>${esc(b.title)} <span class="muted" style="font-size:12px">${done} of ${items.length} done</span></h3>
+        <div class="progress"><i style="width:${items.length ? (100 * done) / items.length : 0}%"></i></div>
+        ${b.sections.map((s, si) => `<div class="sec">${esc(s.name)}</div>${s.items.map((x, xi) => `<label class="${x.done ? "done" : ""}"><input type="checkbox" data-si="${si}" data-xi="${xi}" ${x.done ? "checked" : ""}><span>${esc(x.text)}</span></label>`).join("")}`).join("")}</div>`;
+    }
+    default: return "";
+  }
+}
+
+function wireBlocks(r) {
+  $$("[data-kanban]").forEach((board) => {
+    const b = r.blocks[+board.dataset.kanban];
+    let dragId = null;
+    $$(".kcard", board).forEach((c) => c.addEventListener("dragstart", (e) => { dragId = +c.dataset.id; e.dataTransfer.setData("text/plain", c.dataset.id); }));
+    $$(".kcol", board).forEach((col) => {
+      col.addEventListener("dragover", (e) => { e.preventDefault(); col.classList.add("over"); });
+      col.addEventListener("dragleave", () => col.classList.remove("over"));
+      col.addEventListener("drop", async (e) => {
+        e.preventDefault(); col.classList.remove("over");
+        const item = (b.items || []).find((x) => x.id === dragId);
+        if (!item || item.stage === col.dataset.stage) return;
+        await apiPost(`/api/ib/store/${b.kind}`, { ...item, stage: col.dataset.stage, stage_since: new Date().toISOString().slice(0, 10) });
+        if (S.tool.prefill) await prefill();
+        run();
+      });
+    });
+  });
+  $$("[data-check]").forEach((box) => {
+    const b = r.blocks[+box.dataset.check];
+    box.addEventListener("change", async (e) => {
+      const cb = e.target; if (cb.type !== "checkbox") return;
+      b.sections[+cb.dataset.si].items[+cb.dataset.xi].done = cb.checked;
+      cb.parentElement.classList.toggle("done", cb.checked);
+      const items = b.sections.flatMap((s) => s.items), done = items.filter((x) => x.done).length;
+      $("h3 .muted", box).textContent = `${done} of ${items.length} done`;
+      $(".progress i", box).style.width = (100 * done) / items.length + "%";
+      try { const saved = await (await apiPost(`/api/ib/store/${b.kind}`, { ...(b.item || {}), sections: b.sections })).json(); b.item = saved; }
+      catch (err) { status(`<span class="down">Could not save: ${esc(err.message)}</span>`); }
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ global ticker */
+const gt = $("#g-ticker"), gr = $("#g-results");
+let searchTimer = null, gsel = -1;
+function setGlobalTicker(t, rerun = true) {
+  t = (t || "").trim().toUpperCase();
+  if (!t) return;
+  S.ticker = t; LS.set("ticker", t); gt.value = t;
+  $("#g-name").textContent = "";
+  apiGet("/api/ib/search?q=" + encodeURIComponent(t) + "&limit=1").then((r) => { if (r[0] && r[0].ticker === t) $("#g-name").textContent = r[0].name; }).catch(() => {});
+  if (!rerun || !S.tool) return;
+  const f = S.tool.fields.find((x) => x.type === "ticker" && x.name === "ticker");
+  if (f) { const el = $(`[name="ticker"]`, $("#tool-form")); if (el) el.value = t; saveValues(); if (S.tool.prefill) prefill().then(run); else run(); }
+}
+gt.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  const q = gt.value.trim();
+  if (!q) { gr.classList.remove("show"); return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const r = await apiGet("/api/ib/search?q=" + encodeURIComponent(q));
+      gsel = -1;
+      gr.innerHTML = r.map((x) => `<div data-t="${esc(x.ticker)}"><span><b>${esc(x.ticker)}</b> ${esc(x.name)}</span><span class="muted">${esc(x.exchange)}</span></div>`).join("") || `<div class="muted">No match. Press Enter to use "${esc(q.toUpperCase())}" as typed.</div>`;
+      gr.classList.add("show");
+    } catch { /* offline search errors are harmless */ }
+  }, 180);
+});
+gt.addEventListener("keydown", (e) => {
+  const items = $$("[data-t]", gr);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); gsel = Math.max(0, Math.min(items.length - 1, gsel + (e.key === "ArrowDown" ? 1 : -1)));
+    items.forEach((x, i) => x.classList.toggle("on", i === gsel));
+  } else if (e.key === "Enter") {
+    e.preventDefault(); gr.classList.remove("show");
+    setGlobalTicker(gsel >= 0 && items[gsel] ? items[gsel].dataset.t : gt.value); gt.blur();
+  } else if (e.key === "Escape") { gr.classList.remove("show"); gt.blur(); }
+});
+gr.addEventListener("mousedown", (e) => { const d = e.target.closest("[data-t]"); if (d) { setGlobalTicker(d.dataset.t); gr.classList.remove("show"); } });
+gt.addEventListener("blur", () => setTimeout(() => gr.classList.remove("show"), 150));
+
+/* ------------------------------------------------------------------ options, theme, palette, shortcuts */
+$("#opt-crore").addEventListener("change", (e) => { S.crore = e.target.checked; LS.set("crore", S.crore); if (S.result) renderResult(S.result); });
+$("#opt-offline").addEventListener("change", async (e) => { await apiPost("/api/ib/settings", { offline: e.target.checked }); if (e.target.checked && !S.ticker.startsWith("DEMO")) setGlobalTicker("DEMO"); });
+$("#theme-btn").addEventListener("click", () => {
+  S.theme = S.theme === "dark" ? "light" : "dark"; LS.set("theme", S.theme);
+  document.documentElement.dataset.theme = S.theme;
+  const th = themeLayout();
+  $$(".chart").forEach((el) => { if (el.data) Plotly.relayout(el, th); });
+});
+
+const pal = $("#palette"), pq = $("#palette-q"), pl = $("#palette-list");
+let psel = 0;
+function openPalette() { pal.classList.remove("hidden"); pq.value = ""; drawPalette(); pq.focus(); }
+function drawPalette() {
+  const q = pq.value.toLowerCase();
+  const list = S.tools.filter((t) => !q || (t.name + " " + t.group + " " + t.desc).toLowerCase().includes(q));
+  psel = Math.min(psel, Math.max(0, list.length - 1));
+  pl.innerHTML = list.map((t, i) => `<div data-id="${t.id}" class="${i === psel ? "on" : ""}">${esc(t.name)}<span>${esc(t.group)}</span></div>`).join("");
+}
+pq.addEventListener("input", () => { psel = 0; drawPalette(); });
+pq.addEventListener("keydown", (e) => {
+  const items = $$("[data-id]", pl);
+  if (e.key === "ArrowDown") { psel = Math.min(items.length - 1, psel + 1); drawPalette(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { psel = Math.max(0, psel - 1); drawPalette(); e.preventDefault(); }
+  else if (e.key === "Enter" && items[psel]) { location.hash = "#/" + items[psel].dataset.id; pal.classList.add("hidden"); }
+  else if (e.key === "Escape") pal.classList.add("hidden");
+});
+pl.addEventListener("click", (e) => { const d = e.target.closest("[data-id]"); if (d) { location.hash = "#/" + d.dataset.id; pal.classList.add("hidden"); } });
+pal.addEventListener("click", (e) => { if (e.target === pal) pal.classList.add("hidden"); });
+$("#palette-btn").addEventListener("click", openPalette);
+document.addEventListener("keydown", (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+  else if (e.key === "/" && !typing) { e.preventDefault(); gt.focus(); gt.select(); }
+  else if (e.key === "Escape") pal.classList.add("hidden");
+});
+
+init().catch((e) => { $("#tool-out").innerHTML = `<div class="err">Could not load the IB suite: ${esc(e.message)}</div>`; });

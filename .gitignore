@@ -13,3 +13,4 @@ data/bonrein.db-*
 data/uploads/
 reports/
 .pytest_cache/
+data/*log*.txt

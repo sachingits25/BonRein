@@ -1,4 +1,4 @@
-    """Forecast engine: ML direction + Monte Carlo price ranges for the next week and month.
+"""Forecast engine: ML direction + Monte Carlo price ranges for the next week and month.
 
 1. Direction (machine learning): src/ml.py trains one model on about 1,000 stocks together (a million examples).
    It gives P(price higher) and P(beats the typical stock) for the next 5 and 21 trading days.
