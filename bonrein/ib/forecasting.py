@@ -334,7 +334,8 @@ def run_forecast(x: dict) -> Result:
         r.tables.append(Table("Walk-forward backtest (honest out-of-sample scores)", bt.reset_index(), currency=cur,
                               fmt={"Tests": "int", "RMSE": "price", "MAPE": "pct", "Directional accuracy": "pct", "Skill vs naive": "pct"},
                               note=f"Each model was refitted at {int(bt['Tests'].max())} past dates using only earlier data and scored on the price {h} trading days later. "
-                                   "Skill > 0 means a lower error than 'no change'. Directional accuracy near 50% is a coin flip."))
+                                   "Skill > 0 means a lower error than 'no change'. Directional accuracy near 50% is a coin flip. "
+                                   f"With only {int(bt['Tests'].max())} test dates, small differences in either direction are likely to be luck."))
         if (bt.drop(index="Naive (no change)", errors="ignore")["Skill vs naive"] <= 0).all():
             r.notes.append("No model beat the naive 'no change' forecast in the backtest, which is normal for stock prices. Treat the point forecasts as noise; the Monte Carlo range is the more useful output.")
     if order:
