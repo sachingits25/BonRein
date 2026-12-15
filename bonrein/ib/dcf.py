@@ -217,6 +217,11 @@ def run_dcf(x: dict) -> Result:
     v = value(inp)
     price = x.get("price")
     ps = v["per_share"]
+    if v["equity"] is not None and v["equity"] <= 0:
+        r.warnings.append(f"The DCF gives a negative equity value: projected free cash flow is worth {v['ev']:,.0f}, less than net debt of {inp.net_debt:,.0f}. "
+                          "Check capex (history may include one-off expansion) and margins (the base year may be a cyclical low) before relying on it.")
+    elif v["pv_tv"] and v["ev"] and v["pv_tv"] / v["ev"] > 0.85:
+        r.warnings.append(f"The terminal value is {v['pv_tv'] / v['ev']:.0%} of enterprise value, so the result depends mostly on long-run assumptions.")
     r.metric("Value per share", ps, "price", tone="gold", help="Equity value ÷ shares outstanding.")
     if price:
         r.metric("Current price", price, "price")

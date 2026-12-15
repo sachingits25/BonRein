@@ -45,6 +45,18 @@ def _pick(res: Result, words: tuple[str, ...], n: int = 1, kind: str = "chart") 
     return (hit or items)[:n]
 
 
+KEY_COLS = ["Ticker", "Company", "Target", "Acquirer", "Date", "Market cap", "EV", "Deal value", "EV/EBITDA", "EV/Revenue", "P/E", "P/B",
+            "EBITDA margin", "Revenue growth"]
+
+
+def slide_columns(t: Table, limit: int = 9) -> Table:
+    """A slide fits about nine columns: keep names and the valuation multiples rather than the first nine columns."""
+    cols = [c for c in KEY_COLS if c in t.df.columns][:limit]
+    if len(cols) < 4 or len(t.df.columns) <= limit:
+        return t
+    return Table(t.name, t.df[cols], fmt=t.fmt, currency=t.currency, note=t.note, row_fmt=t.row_fmt)
+
+
 def build_deck(ticker: str, results: dict[str, Result], s: dict, banker: str = "", template: str | None = None) -> bytes:
     cur = s.get("currency", "USD")
     d = Deck(template)
@@ -66,7 +78,7 @@ def build_deck(ticker: str, results: dict[str, Result], s: dict, banker: str = "
         elif k in ("comps", "precedents"):
             d.metrics(title, res.metrics[:8], res.currency)
             for t in _pick(res, ("comparable", "multiples", "deals", "transactions"), 1, "table"):
-                d.table(title, t, max_rows=12)
+                d.table(title, slide_columns(t), max_rows=12)
             for name, fig in _pick(res, ("ev/ebitda", "multiple"), 1):
                 d.chart(f"{title}: {name}", fig)
         elif k == "dcf":

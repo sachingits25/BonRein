@@ -39,3 +39,12 @@ def test_deck_with_template(tmp_path):
     d = Deck(str(p))
     d.bullets("x", ["a"])
     assert len(Presentation(io.BytesIO(d.save())).slides) == 1
+
+
+def test_slide_columns_keeps_multiples():
+    import pandas as pd
+    from bonrein.ib.core import Table
+    df = pd.DataFrame({c: [1] for c in ["Ticker", "Company", "Market cap", "EV", "Revenue", "EBITDA", "Net income", "Revenue growth", "EBITDA margin",
+                                         "EV/EBITDA", "EV/Revenue", "P/E", "P/B"]})
+    cols = list(pb.slide_columns(Table("x", df)).df.columns)
+    assert "EV/EBITDA" in cols and "P/E" in cols and len(cols) <= 9

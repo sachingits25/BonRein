@@ -22,3 +22,12 @@ def test_manual_range_overrides_method():
                         "manual": [{"label": "52-week trading range", "low": 1, "high": 2}]}))
     row = [x for x in r.data["rows"] if x["label"] == "52-week trading range"]
     assert len(row) == 1 and row[0]["high"] == 2
+
+
+def test_negative_ranges_left_off(monkeypatch):
+    from bonrein.ib import football as fb
+    from bonrein.ib.core import REGISTRY
+    monkeypatch.setattr(fb, "collect_ranges", lambda t, use: ([{"label": "DCF", "low": -40, "high": -20, "mid": -30},
+                                                               {"label": "Comps", "low": 90, "high": 120, "mid": 100}], []))
+    r = REGISTRY["football"].run(REGISTRY["football"].inputs({"ticker": "DEMO"}))
+    assert [x["label"] for x in r.data["rows"]] == ["Comps"] and any("negative" in w for w in r.warnings)

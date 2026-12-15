@@ -56,9 +56,14 @@ def run_football(x: dict) -> Result:
         if m.get("label") and lo is not None and hi is not None:
             rows = [r_ for r_ in rows if r_["label"] != m["label"]]
             rows.append({"label": m["label"], "low": float(lo), "high": float(hi), "mid": m.get("mid")})
+    negative = [r_["label"] for r_ in rows if r_["high"] is not None and r_["high"] <= 0]
+    rows = [r_ for r_ in rows if r_["label"] not in negative]
     r = Result(f"{s['name']} ({t}) · Football field", currency=cur, disclaimer=True, data={"rows": rows, "price": s.get("price")})
     for e in errors:
         r.warnings.append(e)
+    for lab in negative:
+        r.warnings.append(f"{lab} gives a negative value per share with default assumptions, so it is left off the chart. "
+                          "Open that tool to review the assumptions, then add your range under 'Manual ranges'.")
     if not rows:
         r.warnings.append("No valuation ranges available. Add ranges by hand in the table below.")
         return r
