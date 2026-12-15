@@ -12,6 +12,19 @@ from .core import Field, Result, Table, Tool, register, safe_div
 from .dcf import DEFAULTS, capm
 
 
+BETA_FLOOR = 0.5
+
+
+def usable_beta(beta: float | None) -> tuple[float, str | None]:
+    """Yahoo betas below 0.5 (sometimes negative) give a cost of equity near or below the risk-free rate, which is not
+    credible for a stock. Floor them at 0.5 and say so."""
+    if beta is None or not np.isfinite(beta):
+        return 1.0, "No beta available; using 1.0."
+    if beta < BETA_FLOOR:
+        return BETA_FLOOR, f"Reported beta {beta:.2f} is implausibly low for a cost of equity; using {BETA_FLOOR}. Edit it if you disagree."
+    return float(beta), None
+
+
 def market_defaults(ticker: str) -> dict:
     """Risk-free rate, equity risk premium, cost of debt and tax for the ticker's country."""
     return DEFAULTS["IN" if data.currency(ticker) == "INR" else "US"]
@@ -72,11 +85,13 @@ def prefill_ddm(x: dict) -> dict:
     g = None
     if len(a) >= 6 and a.iloc[-6] > 0 and a.iloc[-1] > 0:
         g = (a.iloc[-1] / a.iloc[-6]) ** (1 / 5) - 1
-    beta = s.get("beta") or 1.0
+    beta, bnote = usable_beta(s.get("beta"))
     out = {"d0": round(d0, 4) if d0 else None, "rf": m["rf"], "erp": m["erp"], "beta": round(beta, 2),
            "g1": round(min(max(g, 0.0), 0.25), 4) if g is not None else 0.06, "g2": 0.04 if m is DEFAULTS["IN"] else 0.025}
     if not d0:
         out["_warning"] = "This company pays no dividend; a dividend discount model doesn't fit. Use the DCF or residual income model."
+    elif bnote:
+        out["_note"] = bnote
     return out
 
 
@@ -90,6 +105,8 @@ def run_ddm(x: dict) -> Result:
     ke = x.get("ke_override") or capm(x["rf"], x["beta"], x["erp"])
     g1, g2, n1, n2 = x["g1"], x["g2"], int(x["years"]), int(x["fade_years"])
     r = Result(f"{s['name']} ({t}) · Dividend discount model", currency=cur, disclaimer=True)
+    if ke - g2 < 0.02:
+        r.warnings.append(f"The cost of equity ({ke:.1%}) is within 2 points of long-run growth ({g2:.1%}): the value is extremely sensitive. Check beta and growth.")
     models = {"Gordon growth (single stage)": gordon(d0, g2, ke), f"Two-stage ({n1} yrs at {g1:.1%})": two_stage(d0, g1, n1, g2, ke)["value"],
               f"Three-stage ({n1} high + {n2} fade)": three_stage(d0, g1, n1, n2, g2, ke)["value"]}
     price = s.get("price")
@@ -213,7 +230,7 @@ def prefill_ri(x: dict) -> dict:
     payout = safe_div((s.get("dividend_yield") or 0) * (s.get("price") or 0), s.get("eps")) if s.get("eps") and s["eps"] > 0 else 0.3
     ebit = data.latest(f, "ebit") if f is not None and not f.empty else None
     return {"book": eq or ((s.get("book_value") or 0) * (s.get("shares") or 0)) or None, "roe": round(s.get("roe") or 0.12, 4), "rf": m["rf"], "erp": m["erp"],
-            "beta": round(s.get("beta") or 1.0, 2), "payout": round(min(max(payout or 0, 0), 0.9), 3), "shares": s.get("shares"), "ebit": ebit, "tax": m["tax"],
+            "beta": round(usable_beta(s.get("beta"))[0], 2), "payout": round(min(max(payout or 0, 0), 0.9), 3), "shares": s.get("shares"), "ebit": ebit, "tax": m["tax"],
             "invested": (eq or 0) + (s.get("total_debt") or 0) - (s.get("cash") or 0) or None, "kd": m["kd"]}
 
 

@@ -66,3 +66,7 @@ def test_tools_demo():
         assert r.to_excel()
     r = REGISTRY["ipo"].run(REGISTRY["ipo"].inputs({"peers": "", "multiple": 25}))
     assert any(tb.name.startswith("SEBI") for tb in r.tables)
+
+
+def test_beta_floor():
+    assert st.usable_beta(-0.2)[0] == st.BETA_FLOOR and st.usable_beta(1.3) == (1.3, None) and st.usable_beta(None)[0] == 1.0
