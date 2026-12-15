@@ -6,7 +6,7 @@ const LS = { get: (k, d) => { try { const v = localStorage.getItem("bonrein." + 
              set: (k, v) => localStorage.setItem("bonrein." + k, JSON.stringify(v)) };
 
 const S = { tools: [], byId: {}, tool: null, values: LS.get("values", {}), ticker: LS.get("ticker", "AAPL"), result: null, busy: false,
-            crore: LS.get("crore", true), theme: LS.get("theme", "dark") };
+            crore: LS.get("crore", true), theme: LS.get("theme", "dark"), profile: {} };
 
 async function apiGet(u) { const r = await fetch(u); if (!r.ok) throw new Error(await errText(r)); return r.json(); }
 async function apiPost(u, body) {
@@ -61,6 +61,12 @@ document.addEventListener("mouseover", (e) => {
 async function init() {
   document.documentElement.dataset.theme = S.theme;
   $("#opt-crore").checked = S.crore;
+  try {  // the active user profile supplies defaults (name, company, market assumptions, theme)
+    const p = S.profile = await apiGet("/api/ib/profile");
+    if (p.theme && LS.get("theme", null) === null) { S.theme = p.theme; document.documentElement.dataset.theme = S.theme; }
+    if (p.inr_crore !== undefined && p.inr_crore !== null && LS.get("crore", null) === null) { S.crore = !!p.inr_crore; $("#opt-crore").checked = S.crore; }
+    if (p.ticker && LS.get("ticker", null) === null) S.ticker = p.ticker;
+  } catch { S.profile = {}; }
   const t = await apiGet("/api/ib/tools");
   S.tools = t.tools; S.tools.forEach((x) => (S.byId[x.id] = x));
   $("#opt-offline").checked = t.offline;
@@ -105,6 +111,10 @@ function valuesFor(t) {
   const v = {};
   t.fields.forEach((f) => {
     v[f.name] = saved[f.name] !== undefined ? saved[f.name] : f.default;
+    if (saved[f.name] === undefined) {  // profile defaults for common inputs
+      const P = S.profile || {}, pv = { rf: P.rf, erp: P.erp, banker: P.banker, author: P.banker, watchlist: P.watchlist }[f.name];
+      if (pv !== undefined && pv !== null && pv !== "") v[f.name] = f.type === "tickers" && typeof pv === "string" ? pv.split(",").map((x) => x.trim()).filter(Boolean) : pv;
+    }
     if (f.type === "ticker" && f.name === "ticker") v[f.name] = S.ticker || f.default;
   });
   return v;
@@ -260,6 +270,8 @@ function renderBar(t) {
   $("#tool-bar").innerHTML = (t.fields.length ? `<button class="btn gold" id="run-btn" title="Run (Ctrl+Enter)">Run ▸</button>` : "") +
     (t.prefill ? `<button class="btn" id="prefill-btn" data-tip="Fill the inputs from live data for the selected company. You can then change any number.">↻ Load company data</button>` : "") +
     (t.fields.length ? `<button class="btn" id="reset-btn" data-tip="Put every input back to its default">Reset inputs</button>` : "") +
+    (t.fields.length && t.id !== "scenarios" ? `<button class="btn" id="scn-save" data-tip="Save the current inputs as a named scenario (compare them in Scenario manager)">☆ Save scenario</button>
+      <select class="btn" id="scn-sel" style="display:none"></select>` : "") +
     `<span style="flex:1"></span>` +
     (ex.includes("xlsx") ? `<button class="btn" data-export="xlsx">⬇ Excel</button>` : "") +
     (ex.includes("pdf") ? `<button class="btn" data-export="pdf">⬇ PDF</button>` : "") +
@@ -269,6 +281,32 @@ function renderBar(t) {
   $("#prefill-btn")?.addEventListener("click", () => prefill().then(run));
   $("#reset-btn")?.addEventListener("click", () => { delete S.values[t.id]; LS.set("values", S.values); renderForm(t); if (t.prefill) prefill(); });
   $$("[data-export]").forEach((b) => b.addEventListener("click", () => doExport(b.dataset.export)));
+  $("#scn-save")?.addEventListener("click", async () => {
+    const name = prompt("Scenario name (e.g. Base, Bull, Bear):");
+    if (!name) return;
+    const inputs = Object.fromEntries(Object.entries(collect()).filter(([k]) => !k.startsWith("_")));
+    await apiPost("/api/ib/store/scenario", { tool: t.id, name, inputs });
+    status(`Saved scenario “${esc(name)}”. Compare scenarios in <a href="#/scenarios">Scenario manager</a>.`);
+    loadScenarios(t);
+  });
+  loadScenarios(t);
+}
+
+async function loadScenarios(t) {
+  const sel = $("#scn-sel");
+  if (!sel) return;
+  let items = [];
+  try { items = (await apiGet("/api/ib/store/scenario")).filter((x) => x.tool === t.id); } catch { return; }
+  if (S.tool !== t) return;
+  sel.style.display = items.length ? "" : "none";
+  sel.innerHTML = `<option value="">Load scenario…</option>` + items.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  sel.onchange = () => {
+    const sc = items.find((i) => String(i.id) === sel.value);
+    if (!sc) return;
+    if (sc.inputs?.ticker) setGlobalTicker(sc.inputs.ticker, false);
+    setValues(sc.inputs || {}); saveValues(); sel.value = "";
+    status(`Loaded scenario “${esc(sc.name)}”.`); run();
+  };
 }
 
 function status(html) { const s = $("#status"); if (s) s.innerHTML = html; }

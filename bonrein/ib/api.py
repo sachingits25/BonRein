@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib
 import logging
 import re
+import sys
 import traceback
 import uuid
 from pathlib import Path
@@ -144,6 +145,25 @@ def upload_path(fid: str) -> Path:
 
 
 # ------------------------------------------------------------------ generic store CRUD (deals, tasks, peer groups, alerts...)
+@router.get("/reports/{name}")
+def report_file(name: str):
+    """Download a report the scheduler saved (only plain file names inside the reports folder)."""
+    from fastapi.responses import FileResponse
+    from .workspace import REPORTS
+    if not re.fullmatch(r"[A-Za-z0-9._-]+\.(pdf|xlsx|pptx)", name):
+        raise HTTPException(400, "Bad file name")
+    p = REPORTS / name
+    if not p.exists():
+        raise HTTPException(404, "Report not found")
+    return FileResponse(p, filename=name)
+
+
+@router.get("/profile")
+def profile():
+    from .workspace import active_profile
+    return active_profile() or {}
+
+
 @router.get("/store/{kind}")
 def store_list(kind: str, request: Request):
     from . import store
@@ -164,3 +184,11 @@ def store_delete(kind: str, item_id: int):
     from . import store
     store.delete(kind, item_id)
     return {"ok": True}
+
+
+if "pytest" not in sys.modules:  # scheduled reports run while the server is up
+    try:
+        from .workspace import ensure_scheduler
+        ensure_scheduler()
+    except Exception:  # pragma: no cover
+        log.exception("could not start the report scheduler")
