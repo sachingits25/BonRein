@@ -363,9 +363,55 @@ def fundamentals(ticker: str, freq: str = "annual") -> pd.DataFrame:
             if r in df.index:
                 s = s.fillna(df.loc[r].reindex(cols))
         out.loc[name] = s.values
-    if not cols:
-        return out
-    f = out
+    return _fill(out)
+
+
+def _norm_label(s: str) -> str:
+    return "".join(ch for ch in str(s).lower() if ch.isalnum())
+
+
+_ALIASES = {  # extra labels people use in their own spreadsheets
+    "revenue": ["sales", "net sales", "turnover", "revenue from operations", "total income"],
+    "cogs": ["cost of goods sold", "cost of sales"], "ebit": ["operating profit"], "da": ["depreciation", "depreciation and amortisation", "d&a"],
+    "interest_expense": ["interest", "finance costs", "finance cost"], "pretax_income": ["profit before tax", "pbt", "ebt"],
+    "net_income": ["profit after tax", "pat", "net profit"], "total_debt": ["debt", "borrowings", "total borrowings"],
+    "equity": ["shareholders equity", "total equity", "net worth"], "cash": ["cash and equivalents", "cash & equivalents"],
+    "receivables": ["debtors", "trade receivables"], "payables": ["creditors", "trade payables"], "inventory": ["inventories", "stock"],
+    "cfo": ["cash from operations", "operating cash flow", "cash flow from operations"], "capex": ["capital expenditure", "purchase of fixed assets"],
+    "shares": ["shares outstanding", "number of shares"],
+}
+
+
+def fundamentals_from_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Standardise a user's own table (first column = line item, other columns = periods, oldest or newest first).
+    Labels can be standard names (revenue), Yahoo names (Total Revenue) or common ones (Net Sales, PAT, Borrowings)."""
+    df = df.copy()
+    df = df.set_index(df.columns[0])
+    df.index = [_norm_label(i) for i in df.index]
+    df = df.apply(lambda c: pd.to_numeric(c.astype(str).str.replace(r"[,₹$\s]", "", regex=True).str.replace(r"^\((.*)\)$", r"-\1", regex=True),
+                                          errors="coerce"))
+    df = df.loc[:, df.notna().any()]
+    cols = list(df.columns)
+    try:
+        order = sorted(cols, key=lambda c: pd.to_datetime(str(c), errors="raise", format="mixed"))
+    except Exception:
+        order = cols
+    df = df[order]
+    out = pd.DataFrame(index=list(STANDARD), columns=order, dtype=float)
+    for name, (_, rows) in STANDARD.items():
+        for lab in [name, name.replace("_", " ")] + rows + _ALIASES.get(name, []):
+            k = _norm_label(lab)
+            if k in df.index:
+                row = df.loc[k]
+                row = row.iloc[0] if isinstance(row, pd.DataFrame) else row
+                out.loc[name] = out.loc[name].fillna(row)
+    return _fill(out)
+
+
+def _fill(f: pd.DataFrame) -> pd.DataFrame:
+    """Derive missing standard items from the ones present."""
+    if f.shape[1] == 0:
+        return f.drop(index=["da_cf"], errors="ignore")
     f.loc["da"] = f.loc["da"].fillna(f.loc["da_cf"])
     f.loc["capex"] = f.loc["capex"].abs()
     f.loc["dividends_paid"] = f.loc["dividends_paid"].abs()
@@ -375,6 +421,8 @@ def fundamentals(ticker: str, freq: str = "annual") -> pd.DataFrame:
     f.loc["ebitda"] = f.loc["ebitda"].fillna(f.loc["ebit"] + f.loc["da"])
     f.loc["fcf"] = f.loc["fcf"].fillna(f.loc["cfo"] - f.loc["capex"])
     f.loc["total_debt"] = f.loc["total_debt"].fillna(f.loc["long_term_debt"])
+    f.loc["ebit"] = f.loc["ebit"].fillna(f.loc["ebitda"] - f.loc["da"])
+    f.loc["operating_income"] = f.loc["operating_income"].fillna(f.loc["ebit"])
     f = f.drop(index=["da_cf"])
     return f.dropna(axis=1, how="all")
 

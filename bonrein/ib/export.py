@@ -32,7 +32,7 @@ def number_format(fmt: str, cur: str = "USD") -> str:
     sym = {"INR": "₹", "USD": "$"}.get(cur, "")
     return {
         "money": f'"{sym}"#,##0;[Red]-"{sym}"#,##0', "price": f'"{sym}"#,##0.00', "pct": "0.0%", "x": '0.0"x"',
-        "num": "#,##0.00", "int": "#,##0", "date": "yyyy-mm-dd",
+        "num": "#,##0.00", "int": "#,##0", "num0": "#,##0", "date": "yyyy-mm-dd",
     }.get(fmt, "General")
 
 
@@ -73,8 +73,9 @@ def write_table(ws, table, start_row: int = 1) -> int:
             elif isinstance(v, (list, dict)):
                 v = str(v)
             cell = ws.cell(row=r, column=j, value=v)
-            f = table.fmt.get(col) or table.fmt.get("*")
-            if f and isinstance(v, (int, float)):
+            f = table.row_fmt.get(str(row[0])) if j > 1 and table.row_fmt else None
+            f = f or table.fmt.get(col) or table.fmt.get("*")
+            if f and isinstance(v, (int, float)) and not isinstance(v, bool):
                 cell.number_format = number_format(f, table.currency)
         if r % 2 == 0:
             for j in range(1, len(df.columns) + 1):
@@ -256,7 +257,7 @@ def fmt_value(v: Any, f: str, cur: str = "USD") -> str:
         return pct(v)
     if f == "x":
         return mult(v)
-    if f == "int":
+    if f in ("int", "num0"):
         return f"{v:,.0f}"
     return f"{v:,.2f}"
 
@@ -268,7 +269,9 @@ def table_rows(table, max_rows: int = 30, max_cols: int = 9) -> list[list[str]]:
     df = df.iloc[:max_rows, :max_cols]
     rows = [[str(c) for c in df.columns]]
     for r in df.itertuples(index=False):
-        rows.append([fmt_value(v, table.fmt.get(str(c)) or table.fmt.get("*", "num"), table.currency) for v, c in zip(r, df.columns)])
+        rf = table.row_fmt.get(str(r[0])) if table.row_fmt else None
+        rows.append([fmt_value(v, (rf if j and rf else None) or table.fmt.get(str(c)) or table.fmt.get("*", "num"), table.currency)
+                     for j, (v, c) in enumerate(zip(r, df.columns))])
     return rows
 
 

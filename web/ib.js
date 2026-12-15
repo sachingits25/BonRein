@@ -361,7 +361,8 @@ function tableHtml(t, i) {
     const first = r[0];
     const flagged = t.columns.includes("Outlier") && r[t.columns.indexOf("Outlier")] === true && t.columns.includes("Excluded") && r[t.columns.indexOf("Excluded")] === true;
     return `<tr class="${statRows.has(first) ? "stat" : ""} ${flagged ? "flag" : ""}">${r.map((v, j) => {
-      const col = t.columns[j], f = fmt[col] || fmt["*"] || (isNum(v) ? "num" : "text");
+      const col = t.columns[j], rf = j > 0 && t.row_fmt ? t.row_fmt[first] : null;
+      const f = rf || fmt[col] || fmt["*"] || (isNum(v) ? "num" : "text");
       const hl = t.highlight && String(first) === t.highlight[0] && col === t.highlight[1] ? "hl" : "";
       const tone = (f === "pct" && /chg|change|growth|return|upside|yoy|accretion|diff|variance/i.test(col) && isNum(v)) ? (v >= 0 ? "up" : "down") : "";
       return `<td class="${isNum(v) ? "" : "txt"} ${hl} ${tone}" ${j ? heat(v) : ""} data-v="${isNum(v) ? v : esc(v ?? "")}">${esc(j === 0 && !isNum(v) ? (v ?? "") : fmtv(v, f, cur))}</td>`;

@@ -128,6 +128,7 @@ async def upload(file: UploadFile = File(...)):
     UPLOADS.mkdir(parents=True, exist_ok=True)
     fid = uuid.uuid4().hex[:12]
     (UPLOADS / f"{fid}{ext}").write_bytes(content)
+    (UPLOADS / f"{fid}{ext}.name").write_text(Path(file.filename or "upload").name[:200], encoding="utf-8")
     from .upload import sheet_names
     return {"id": fid + ext, "name": file.filename, "sheets": sheet_names(UPLOADS / f"{fid}{ext}")}
 

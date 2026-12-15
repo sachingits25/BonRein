@@ -49,6 +49,7 @@ class Table:
     note: str = ""
     heat: bool = False  # colour cells by value (sensitivity tables)
     highlight: Any = None  # (row label, column label) of the base case
+    row_fmt: dict[str, str] = field(default_factory=dict)  # first-column label -> format, overrides fmt for that row
 
     def to_json(self) -> dict:
         df = self.df.copy()
@@ -57,7 +58,7 @@ class Table:
         df.columns = [str(c) for c in df.columns]
         return {"name": self.name, "columns": list(df.columns), "rows": [[jsonable(v) for v in r] for r in df.itertuples(index=False)],
                 "fmt": self.fmt, "currency": self.currency, "note": self.note, "heat": self.heat,
-                "highlight": [str(h) for h in self.highlight] if self.highlight else None}
+                "highlight": [str(h) for h in self.highlight] if self.highlight else None, "row_fmt": self.row_fmt}
 
 
 @dataclass
