@@ -43,8 +43,8 @@ Resume rule: read this file, DECISIONS.md and BLOCKERS.md first. Tick a module o
 - [x] User profiles  - [x] Keyboard shortcuts / quick search
 
 ## Section 6: quality loop
-- [x] Edge-case tests  - [ ] VALIDATION.md  - [ ] Refactor  - [ ] Help text
-- [ ] README section, USER_GUIDE.md, CHANGELOG.md
+- [x] Edge-case tests  - [x] VALIDATION.md  - [x] Refactor (shared run_with_prefill)  - [x] Help text (test checks every tool and field)
+- [x] README section, USER_GUIDE.md, CHANGELOG.md
 
 ## Next step
-Section 6: VALIDATION.md additions, help text review, README section, USER_GUIDE.md, CHANGELOG.md. Then final summary.
+All sections done (2026-12-16). Possible further quality passes: more live-data spot checks of Indian statements, a Word (.docx) export for the analyst note, and segment data import for SOTP.
