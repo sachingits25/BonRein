@@ -33,6 +33,7 @@ class Field:
     columns: list[dict] | None = None
     group: str = ""
     step: float | None = None
+    accept: str | None = None  # file fields: allowed extensions, e.g. ".pptx"
     persist: bool | None = None  # False: don't remember this input in the browser (e.g. grids loaded from the database)
 
     def to_json(self) -> dict:

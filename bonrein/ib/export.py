@@ -383,11 +383,18 @@ class Deck:
             self.prs.slide_width, self.prs.slide_height = Inches(13.333), Inches(7.5)
         self.n = 0
 
+    def _blank(self):
+        lays = self.prs.slide_layouts
+        for lay in lays:
+            if lay.name.lower() == "blank":
+                return lay
+        return lays[6] if len(lays) > 6 else min(lays, key=lambda l: len(l.placeholders))
+
     def _base(self, title: str, subtitle: str = ""):
         from pptx.dml.color import RGBColor
         from pptx.enum.shapes import MSO_SHAPE
         from pptx.util import Inches, Pt
-        s = self.prs.slides.add_slide(self.prs.slide_layouts[6])
+        s = self.prs.slides.add_slide(self._blank())
         self.n += 1
         bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, self.prs.slide_width, Inches(0.95))
         bar.fill.solid()
@@ -414,7 +421,7 @@ class Deck:
         from pptx.dml.color import RGBColor
         from pptx.enum.shapes import MSO_SHAPE
         from pptx.util import Inches, Pt
-        s = self.prs.slides.add_slide(self.prs.slide_layouts[6])
+        s = self.prs.slides.add_slide(self._blank())
         self.n += 1
         bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, self.prs.slide_width, self.prs.slide_height)
         bg.fill.solid()

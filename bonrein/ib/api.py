@@ -120,8 +120,8 @@ def set_settings(body: dict):
 async def upload(file: UploadFile = File(...)):
     """Save an uploaded Excel/CSV and return an id that tools take as an input."""
     ext = Path(file.filename or "").suffix.lower()
-    if ext not in (".xlsx", ".xlsm", ".xls", ".csv", ".txt"):
-        raise HTTPException(400, "Upload an .xlsx, .xls or .csv file")
+    if ext not in (".xlsx", ".xlsm", ".xls", ".csv", ".txt", ".pptx"):
+        raise HTTPException(400, "Upload an .xlsx, .xls or .csv file (or a .pptx template)")
     content = await file.read()
     if len(content) > 50 * 1024 * 1024:
         raise HTTPException(400, "File is larger than 50 MB")
@@ -130,11 +130,12 @@ async def upload(file: UploadFile = File(...)):
     (UPLOADS / f"{fid}{ext}").write_bytes(content)
     (UPLOADS / f"{fid}{ext}.name").write_text(Path(file.filename or "upload").name[:200], encoding="utf-8")
     from .upload import sheet_names
-    return {"id": fid + ext, "name": file.filename, "sheets": sheet_names(UPLOADS / f"{fid}{ext}")}
+    sheets = [] if ext == ".pptx" else sheet_names(UPLOADS / f"{fid}{ext}")
+    return {"id": fid + ext, "name": file.filename, "sheets": sheets}
 
 
 def upload_path(fid: str) -> Path:
-    if not fid or not re.fullmatch(r"[0-9a-f]{12}\.(xlsx|xlsm|xls|csv|txt)", fid):
+    if not fid or not re.fullmatch(r"[0-9a-f]{12}\.(xlsx|xlsm|xls|csv|txt|pptx)", fid):
         raise ValueError("No file uploaded yet. Choose a file first.")
     p = UPLOADS / fid
     if not p.exists():
