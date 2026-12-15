@@ -32,7 +32,7 @@ def line(df: pd.DataFrame | pd.Series, title: str = "", ytitle: str = "", height
         fig.add_trace(go.Scatter(x=s.index, y=s.values, name=str(c), mode="lines"))
     base(fig, title, height, ytitle)
     if pct_axis:
-        fig.update_yaxes(tickformat=".0%")
+        fig.update_yaxes(tickformat=".1~%")
     return fig
 
 
@@ -47,7 +47,7 @@ def bars(x: Sequence, ys: dict[str, Sequence], title: str = "", ytitle: str = ""
     base(fig, title, height, ytitle, legend=len(ys) > 1)
     fig.update_layout(barmode="stack" if stacked else "group", hovermode="closest")
     if pct_axis:
-        (fig.update_xaxes if horizontal else fig.update_yaxes)(tickformat=".0%")
+        (fig.update_xaxes if horizontal else fig.update_yaxes)(tickformat=".1~%")
     return fig
 
 

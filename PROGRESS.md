@@ -21,19 +21,19 @@ Resume rule: read this file, DECISIONS.md and BLOCKERS.md first. Tick a module o
 - [x] M8 LBO
 - [x] M9 Merger model (accretion/dilution)
 - [x] M10 Football field
-- [ ] M11 Stock forecasting (indicators, ARIMA, Holt-Winters, regression, Monte Carlo, ML, walk-forward backtest, ensemble)
-- [ ] M12 Risk and portfolio analytics
-- [ ] M13 Competitor tracker (peer groups, news tags, alerts, snapshots)
-- [ ] M14 Deal pipeline (CRUD, Kanban, Gantt, tasks, analytics, suggestions)
-- [ ] M15 Due diligence / red-flag scanner + DD checklist
-- [ ] M16 Market dashboard
-- [ ] M17 Pitch book (PowerPoint, PDF, Excel)
+- [x] M11 Stock forecasting (indicators, ARIMA, Holt-Winters, regression, Monte Carlo, ML, walk-forward backtest, ensemble)
+- [x] M12 Risk and portfolio analytics
+- [x] M13 Competitor tracker (peer groups, news tags, alerts, snapshots)
+- [x] M14 Deal pipeline (CRUD, Kanban, Gantt, tasks, analytics, suggestions)
+- [x] M15 Due diligence / red-flag scanner + DD checklist
+- [x] M16 Market dashboard
+- [x] M17 Pitch book (PowerPoint, PDF, Excel)
 
 ## Section 4: integration polish
-- [ ] Branding + navigation, link from original tracker
-- [ ] Global ticker selector
+- [x] Branding + navigation, link from original tracker
+- [x] Global ticker selector
 - [ ] Spinners, caching, performance
-- [ ] Light/dark charts
+- [x] Light/dark charts
 - [ ] Demo mode
 
 ## Section 5: stretch
@@ -47,4 +47,4 @@ Resume rule: read this file, DECISIONS.md and BLOCKERS.md first. Tick a module o
 - [ ] README section, USER_GUIDE.md, CHANGELOG.md
 
 ## Next step
-Build M11 (forecasting). Then M12-M17, then Section 4 polish.
+Section 4: verify spinners/performance and demo mode end to end. Then Section 5 stretch (stretch.py, fixed_income.py, workspace.py), then Section 6.

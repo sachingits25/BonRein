@@ -20,3 +20,5 @@ xlrd==2.0.2
 pytest==9.2.0
 httpx==0.29.0
 python-multipart==0.0.34
+prophet==1.6.0
+cmdstanpy==1.3.2

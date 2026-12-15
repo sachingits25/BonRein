@@ -73,6 +73,9 @@ body.cp-open #trail { display: none; }
 .tag { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .live-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted);
   padding: 3px 10px; border: 1px solid var(--line2); border-radius: 99px; background: rgba(0,0,0,.6); }
+.ib-link { display: inline-block; margin-top: 8px; pointer-events: auto; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #0b1f3a;
+  background: var(--gold); padding: 4px 12px; border-radius: 99px; text-decoration: none; }
+.ib-link:hover { filter: brightness(1.1); }
 .live-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--down); animation: blink 1.4s infinite; }
 
 #intro { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 15; text-align: center; transition: opacity .6s, transform .6s; }
