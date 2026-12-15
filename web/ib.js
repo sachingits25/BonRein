@@ -293,6 +293,7 @@ async function run() {
     const r = await (await apiPost("/api/ib/run/" + t.id, collect())).json();
     if (S.tool !== t) return;
     S.result = r; renderResult(r);
+    if (r.refill && Object.keys(r.refill).length) setValues(r.refill);
     status(`Done in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   } catch (e) {
     $("#tool-out").innerHTML = `<div class="err"><b>Could not run this tool.</b><br>${esc(e.message)}</div>`;

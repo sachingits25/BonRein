@@ -75,6 +75,7 @@ class Result:
     disclaimer: bool = False
     excel: Callable[[], bytes] | None = None  # custom workbook (e.g. a DCF with live formulas)
     data: dict = field(default_factory=dict)  # raw numbers other tools reuse (football field, pitch book)
+    refill: dict = field(default_factory=dict)  # input values to push back into the form (e.g. a grid saved to the database)
 
     def metric(self, label: str, value: Any, fmt: str = "num", sub: str = "", tone: str = "", help: str = "") -> None:
         self.metrics.append({"label": label, "value": jsonable(value), "fmt": fmt, "sub": sub, "tone": tone, "help": help})
@@ -86,7 +87,7 @@ class Result:
             "title": self.title, "metrics": self.metrics, "tables": [t.to_json() for t in self.tables],
             "charts": [{"name": n, "fig": json.loads(pio.to_json(f, validate=False))} for n, f in self.charts],
             "notes": self.notes, "warnings": self.warnings, "blocks": jsonable(self.blocks), "currency": self.currency,
-            "disclaimer": DISCLAIMER if self.disclaimer else "",
+            "disclaimer": DISCLAIMER if self.disclaimer else "", "refill": jsonable(self.refill),
         }
 
     def to_excel(self) -> bytes:
