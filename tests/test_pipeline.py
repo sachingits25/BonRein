@@ -51,6 +51,9 @@ def test_stage_hook_records_history():
 def test_templates_and_tool():
     from bonrein.ib.core import REGISTRY
     import bonrein.ib.api  # noqa: F401
+    for kind in ("deal", "task"):  # start empty so the sample pipeline is seeded
+        for it in store.list_items(kind):
+            store.delete(kind, it["id"])
     t = REGISTRY["pipeline"]
     r = t.run(t.inputs({}))
     assert any(b["type"] == "kanban" for b in r.blocks)
