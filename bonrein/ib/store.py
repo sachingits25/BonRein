@@ -14,6 +14,9 @@ KINDS = {"deal", "task", "peer_group", "alert", "alert_event", "snapshot", "chec
          "profile", "precedent", "watchlist", "note"}
 
 
+HOOKS: dict = {}  # kind -> fn(old item or None, new item) -> new item, run before saving (e.g. deal stage history)
+
+
 def _con():
     con = connect()
     con.execute("CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, data TEXT, created REAL, updated REAL)")
@@ -60,6 +63,8 @@ def save(kind: str, item: dict) -> dict:
     item.pop("created", None)
     item.pop("updated", None)
     now = time.time()
+    if kind in HOOKS:
+        item = HOOKS[kind](get(kind, int(iid)) if iid else None, item)
     body = json.dumps(item, default=str)
     with _LOCK, _con() as con:
         if iid:
