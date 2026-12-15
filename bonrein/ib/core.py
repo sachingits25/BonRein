@@ -108,7 +108,7 @@ class Tool:
     prefill: Callable[[dict], dict] | None = None
     icon: str = ""
     order: int = 100
-    autorun: bool = False  # run as soon as the tool opens
+    autorun: bool = True  # run as soon as the tool opens
     exports: tuple = ("xlsx", "pdf", "pptx")
 
     def to_json(self) -> dict:

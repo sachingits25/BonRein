@@ -145,7 +145,7 @@ function fieldHtml(f, val) {
     case "file": return `<div class="field wide">${lab}<div class="filebox"><input type="file" id="${id}" accept=".xlsx,.xls,.xlsm,.csv"><input type="hidden" name="${f.name}" value="${esc(val ?? "")}"><span class="fname">${val ? "Using the last uploaded file" : "No file chosen (sample data is used)"}</span></div></div>`;
     case "grid": return `<div class="field wide">${lab}<div class="grid-edit" id="${id}" data-grid="${f.name}"></div><div class="grid-tools"><button type="button" class="btn small" data-addrow="${f.name}">+ Add row</button></div></div>`;
     case "ticker": return `<div class="field">${lab}<input id="${id}" name="${f.name}" data-type="ticker" value="${esc(val ?? "")}" spellcheck="false" style="text-transform:uppercase"></div>`;
-    default: return `<div class="field">${lab}<input id="${id}" name="${f.name}" data-type="${f.type}" value="${val == null ? "" : esc(val)}" inputmode="${f.type === "text" ? "text" : "decimal"}"></div>`;
+    default: return `<div class="field">${lab}<input id="${id}" name="${f.name}" data-type="${f.type}" value="${esc(["number", "int"].includes(f.type) ? showNum(val) : val ?? "")}" inputmode="${f.type === "text" ? "text" : "decimal"}"></div>`;
   }
 }
 
@@ -157,7 +157,7 @@ function drawGrid(f, rows) {
     if (c.type === "percent") return `<input data-col="${c.name}" data-type="percent" value="${v == null || v === "" ? "" : +(v * 100).toFixed(4)}" placeholder="%">`;
     if (c.type === "date") return `<input type="date" data-col="${c.name}" value="${esc(v ?? "")}">`;
     if (c.type === "bool") return `<input type="checkbox" data-col="${c.name}" ${v ? "checked" : ""}>`;
-    return `<input data-col="${c.name}" data-type="${c.type || "text"}" value="${v == null ? "" : esc(v)}">`;
+    return `<input data-col="${c.name}" data-type="${c.type || "text"}" value="${esc(c.type === "number" ? showNum(v) : v ?? "")}">`;
   };
   box.innerHTML = `<table><thead><tr>${cols.map((c) => `<th ${c.help ? `data-tip="${esc(c.help)}"` : ""}>${esc(c.label || c.name)}</th>`).join("")}<th></th></tr></thead><tbody>${
     rows.map((r) => `<tr data-id="${r.id ?? ""}">${cols.map((c) => `<td>${cell(c, r[c.name])}</td>`).join("")}<td class="x" title="Delete row">✕</td></tr>`).join("")}</tbody></table>`;
@@ -187,6 +187,7 @@ function readGrid(name) {
     return r;
   });
 }
+const showNum = (v) => (v == null || v === "" ? "" : typeof v === "number" ? (Math.abs(v) >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : String(+v.toFixed(6))) : String(v));
 const parseNum = (s) => { const x = parseFloat(String(s).replace(/[,₹$\s%]/g, "")); return isNaN(x) ? null : x; };
 
 function wireFile(f) {
@@ -246,6 +247,7 @@ function setValues(vals) {
     if (f.type === "bool") el.checked = !!v;
     else if (f.type === "percent") el.value = v == null ? "" : +(v * 100).toFixed(4);
     else if (f.type === "tickers") el.value = Array.isArray(v) ? v.join(", ") : v ?? "";
+    else if (["number", "int"].includes(f.type)) el.value = showNum(v);
     else el.value = v ?? "";
   });
   saveValues();
@@ -455,7 +457,7 @@ function setGlobalTicker(t, rerun = true) {
   if (!t) return;
   S.ticker = t; LS.set("ticker", t); gt.value = t;
   $("#g-name").textContent = "";
-  apiGet("/api/ib/search?q=" + encodeURIComponent(t) + "&limit=1").then((r) => { if (r[0] && r[0].ticker === t) $("#g-name").textContent = r[0].name; }).catch(() => {});
+  apiGet("/api/ib/search?q=" + encodeURIComponent(t) + "&limit=1").then((r) => { if (S.ticker === t && r[0] && r[0].ticker === t) $("#g-name").textContent = r[0].name; }).catch(() => {});
   if (!rerun || !S.tool) return;
   const f = S.tool.fields.find((x) => x.type === "ticker" && x.name === "ticker");
   if (f) { const el = $(`[name="ticker"]`, $("#tool-form")); if (el) el.value = t; saveValues(); if (S.tool.prefill) prefill().then(run); else run(); }

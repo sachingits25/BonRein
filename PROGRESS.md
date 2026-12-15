@@ -10,17 +10,17 @@ Resume rule: read this file, DECISIONS.md and BLOCKERS.md first. Tick a module o
 - [x] PROGRESS.md / DECISIONS.md / BLOCKERS.md
 
 ## Section 3: core modules
-- [ ] M0 Framework: core types, registry, API router, /ib page, generic renderer, Excel export
-- [ ] M1 Data foundation: data layer, SQLite cache, ticker search/suffix/currency, fallbacks, demo data
-- [ ] M2 Company tearsheet (+ PDF and Excel export)
-- [ ] M3 Financial statements, ratios, DuPont, trends, CAGR calculator
-- [ ] M4 Excel upload + auto charts + preferences + presets + insights + chart pack export
-- [ ] M5 Comparable companies
-- [ ] M6 Precedent transactions (deal DB + sample data)
-- [ ] M7 DCF (WACC, TV both methods, sensitivities, scenarios, Excel with formulas)
-- [ ] M8 LBO
-- [ ] M9 Merger model (accretion/dilution)
-- [ ] M10 Football field
+- [x] M0 Framework: core types, registry, API router, /ib page, generic renderer, Excel export
+- [x] M1 Data foundation: data layer, SQLite cache, ticker search/suffix/currency, fallbacks, demo data
+- [x] M2 Company tearsheet (+ PDF and Excel export)
+- [x] M3 Financial statements, ratios, DuPont, trends, CAGR calculator
+- [x] M4 Excel upload + auto charts + preferences + presets + insights + chart pack export
+- [x] M5 Comparable companies
+- [x] M6 Precedent transactions (deal DB + sample data)
+- [x] M7 DCF (WACC, TV both methods, sensitivities, scenarios, Excel with formulas)
+- [x] M8 LBO
+- [x] M9 Merger model (accretion/dilution)
+- [x] M10 Football field
 - [ ] M11 Stock forecasting (indicators, ARIMA, Holt-Winters, regression, Monte Carlo, ML, walk-forward backtest, ensemble)
 - [ ] M12 Risk and portfolio analytics
 - [ ] M13 Competitor tracker (peer groups, news tags, alerts, snapshots)
@@ -47,4 +47,4 @@ Resume rule: read this file, DECISIONS.md and BLOCKERS.md first. Tick a module o
 - [ ] README section, USER_GUIDE.md, CHANGELOG.md
 
 ## Next step
-Build M0 + M1.
+Build M11 (forecasting). Then M12-M17, then Section 4 polish.
