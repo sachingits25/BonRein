@@ -36,7 +36,13 @@ class Field:
     persist: bool | None = None  # False: don't remember this input in the browser (e.g. grids loaded from the database)
 
     def to_json(self) -> dict:
-        return {k: v for k, v in self.__dict__.items() if v is not None and v != ""}
+        d = {k: v for k, v in self.__dict__.items() if v is not None and v != ""}
+        if callable(self.options):  # options read from saved data each time the page loads
+            try:
+                d["options"] = list(self.options())
+            except Exception:
+                d["options"] = []
+        return d
 
 
 @dataclass
@@ -135,7 +141,7 @@ class Tool:
                     v = [s.strip().upper() for s in v.replace(";", ",").replace("\n", ",").split(",") if s.strip()]
                 v = list(v or [])
             elif f.type == "grid":
-                v = list(v or [])
+                v = list(v) if v is not None else None  # None = not sent (database-backed grids keep their rows)
             out[f.name] = v
         for k, v in given.items():  # pass through extras (e.g. ids)
             out.setdefault(k, v)

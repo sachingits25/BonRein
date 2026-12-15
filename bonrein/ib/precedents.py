@@ -112,7 +112,7 @@ def import_deals(path) -> list[dict]:
 
 def run_precedents(x: dict) -> Result:
     seed_sample()
-    if x.get("deals"):
+    if x.get("deals") is not None:
         store.replace_all("precedent", [{**d, "sample": bool(d.get("sample"))} for d in x["deals"]])
     added = 0
     if x.get("file"):
@@ -228,7 +228,7 @@ register(Tool(
         Field("deal_type", "Deal type", "select", "All", options=["All"] + DEAL_TYPES),
         Field("include_sample", "Include sample deals", "bool", True, help="The sample deals are FICTIONAL, for demonstration only."),
         Field("exclude_outliers", "Exclude outliers", "bool", True, help="Leave out multiples outside 1.5× the interquartile range."),
-        Field("deals", "Deal database (edit, add or delete rows; saved when you run)", "grid", [], group="Deal database", columns=COLUMNS, persist=False),
+        Field("deals", "Deal database (edit, add or delete rows; saved when you run)", "grid", None, group="Deal database", columns=COLUMNS, persist=False),
         Field("file", "Import deals from Excel/CSV", "file", None, group="Deal database",
               help="Columns: Date, Target, Acquirer, Sector, Deal type, Currency, EV (deal value), Revenue, EBITDA, Premium. Rows are added to the database."),
         Field("revenue", "Target revenue override", "number", None, group="Manual overrides"),

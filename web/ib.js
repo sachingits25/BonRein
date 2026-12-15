@@ -94,7 +94,8 @@ function openTool(id) {
   $("#tool-out").innerHTML = "";
   const saved = S.values[t.id] || {};
   const tk = (collect().ticker || "");
-  if (t.prefill && saved._prefilled_for !== tk) prefill().then(() => t.autorun && run());
+  const dbGrid = t.fields.some((f) => f.type === "grid" && f.persist === false);  // always reload database-backed grids
+  if (t.prefill && (dbGrid || saved._prefilled_for !== tk)) prefill().then(() => t.autorun && run());
   else if (t.autorun) run();
 }
 
