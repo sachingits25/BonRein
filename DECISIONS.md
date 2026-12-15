@@ -9,3 +9,4 @@
 - Demo mode uses synthetic, deterministic companies (DEMO, DEMO-A ... DEMO-E), clearly labelled as fake, so every tool works offline.
 - Local git identity is set only for this repository (user.name "usain"), not globally.
 - Fixed a pre-existing break in src/forecast.py (4 stray spaces before the module docstring, from an edit on 2026-12-15 00:27) that stopped the original app from starting; only that line changed.
+- Comps exclude outliers (Tukey 1.5×IQR) from the statistics by default: auto-suggested peers can include extreme multiples (e.g. Palantir next to Microsoft) that distort the mean. Users can switch it off.

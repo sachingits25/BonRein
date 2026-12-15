@@ -92,7 +92,9 @@ function openTool(id) {
   renderForm(t);
   renderBar(t);
   $("#tool-out").innerHTML = "";
-  if (t.prefill) prefill().then(() => t.autorun && run());
+  const saved = S.values[t.id] || {};
+  const tk = (collect().ticker || "");
+  if (t.prefill && saved._prefilled_for !== tk) prefill().then(() => t.autorun && run());
   else if (t.autorun) run();
 }
 
@@ -229,6 +231,7 @@ function saveValues() {
   if (!S.tool) return;
   const v = collect();
   S.tool.fields.forEach((f) => { if (f.type === "grid" && f.persist === false) delete v[f.name]; });
+  v._prefilled_for = (S.values[S.tool.id] || {})._prefilled_for;
   S.values[S.tool.id] = v; LS.set("values", S.values);
 }
 
@@ -271,8 +274,10 @@ async function prefill() {
   if (!S.tool?.prefill) return;
   status(`<span class="spinner"></span> Loading company data…`);
   try {
-    const r = await (await apiPost("/api/ib/prefill/" + S.tool.id, collect())).json();
+    const inputs = collect();
+    const r = await (await apiPost("/api/ib/prefill/" + S.tool.id, inputs)).json();
     setValues(r);
+    S.values[S.tool.id]._prefilled_for = inputs.ticker || ""; LS.set("values", S.values);
     status(r._warning ? `<span class="down">${esc(r._warning)}</span>` : (r._note ? esc(r._note) : "Inputs filled from data. Edit any value, then Run."));
   } catch (e) { status(`<span class="down">${esc(e.message)}</span>`); }
 }
