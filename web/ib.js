@@ -174,11 +174,38 @@ function drawGrid(f, rows) {
     rows.map((r) => `<tr data-id="${r.id ?? ""}">${cols.map((c) => `<td>${cell(c, r[c.name])}</td>`).join("")}<td class="x" title="Delete row">✕</td></tr>`).join("")}</tbody></table>`;
   box.onclick = (e) => { if (e.target.classList.contains("x")) { e.target.closest("tr").remove(); saveValues(); } };
   const add = $(`[data-addrow="${f.name}"]`);
-  add.onclick = () => {
+  const newRow = () => {
     const tb = $("tbody", box);
     const tr = document.createElement("tr"); tr.dataset.id = "";
     tr.innerHTML = cols.map((c) => `<td>${cell(c, c.default ?? "")}</td>`).join("") + `<td class="x">✕</td>`;
     tb.appendChild(tr);
+    return tr;
+  };
+  add.onclick = () => newRow();
+  // paste a block copied from Excel / Google Sheets: fills from the focused cell, adding rows as needed
+  box.onpaste = (e) => {
+    const txt = (e.clipboardData || window.clipboardData).getData("text");
+    if (!/[\t\n]/.test(txt.trim())) return;  // a single value pastes normally
+    const td = e.target.closest("td"), tr0 = e.target.closest("tr");
+    if (!td || !tr0) return;
+    e.preventDefault();
+    const c0 = [...tr0.children].indexOf(td);
+    const lines = txt.replace(/\r/g, "").split("\n").filter((l, i, a) => l.trim() !== "" || i < a.length - 1);
+    let tr = tr0;
+    lines.forEach((line, i) => {
+      if (i > 0) tr = tr.nextElementSibling || newRow();
+      line.split("\t").forEach((raw, j) => {
+        const el = tr.children[c0 + j]?.querySelector("[data-col]");
+        if (!el) return;
+        const v = raw.trim();
+        if (el.type === "checkbox") el.checked = /^(1|true|yes|y|✓|x)$/i.test(v);
+        else if (el.tagName === "SELECT") { const o = [...el.options].find((op) => op.value.toLowerCase() === v.toLowerCase()); if (o) el.value = o.value; }
+        else if (el.dataset.type === "percent") { const n = parseNum(v); el.value = n == null ? "" : (v.includes("%") || Math.abs(n) > 1 ? n : +(n * 100).toFixed(6)); }
+        else el.value = v;
+      });
+    });
+    saveValues();
+    status(`Pasted ${lines.length} row(s).`);
   };
 }
 

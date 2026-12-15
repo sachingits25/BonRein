@@ -346,7 +346,7 @@ def run_ipo(x: dict) -> Result:
 
 
 register(Tool(
-    id="ddm", name="Dividend discount model", group="Valuation", icon="◷", order=26,
+    id="ddm", name="Dividend discount model", group="Valuation", icon="◷", order=36,
     desc="Gordon growth, two-stage and three-stage dividend discount models with a cost of equity × growth sensitivity, for dividend-paying companies (banks, utilities, FMCG).",
     fields=[
         Field("ticker", "Company", "ticker", "ITC.NS"),
@@ -363,7 +363,7 @@ register(Tool(
     run=run_ddm, prefill=prefill_ddm,
 ))
 register(Tool(
-    id="sotp", name="Sum of the parts", group="Valuation", icon="⊞", order=27,
+    id="sotp", name="Sum of the parts", group="Valuation", icon="⊞", order=37,
     desc="Value each business segment at its own multiple, add them up, subtract net debt, add investments, apply a holding-company discount, with a value bridge chart.",
     fields=[
         Field("ticker", "Company", "ticker", "RELIANCE.NS"),
@@ -378,7 +378,7 @@ register(Tool(
     run=run_sotp, prefill=prefill_sotp,
 ))
 register(Tool(
-    id="residual", name="Residual income & EVA", group="Valuation", icon="Ʃ", order=28,
+    id="residual", name="Residual income & EVA", group="Valuation", icon="Ʃ", order=38,
     desc="Residual income valuation (book value + present value of profits above the cost of equity), suited to banks; plus economic value added (EVA), ROIC vs WACC and market value added.",
     fields=[
         Field("ticker", "Company", "ticker", "HDFCBANK.NS"),
@@ -400,7 +400,7 @@ register(Tool(
     run=run_ri, prefill=prefill_ri,
 ))
 register(Tool(
-    id="ipo", name="IPO pricing helper", group="Valuation", icon="⇡", order=29,
+    id="ipo", name="IPO pricing helper", group="Valuation", icon="⇡", order=39,
     desc="Price band from peer multiples and an IPO discount, issue size, dilution and free float; for India, lot size and SEBI QIB/NII/retail allocation.",
     fields=[
         Field("name", "Company name", "text", "Sample Fintech Ltd"),

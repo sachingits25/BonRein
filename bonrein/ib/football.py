@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 
 from . import charts, data
-from .core import REGISTRY, Field, Result, Table, Tool, register
+from .core import REGISTRY, Field, Result, Table, Tool, register, run_with_prefill
 
 METHODS = {"52w": "52-week trading range", "analyst": "Analyst price targets", "comps": "Trading comps", "precedents": "Precedent transactions",
            "dcf": "DCF", "lbo": "LBO", "ddm": "Dividend discount model", "residual": "Residual income"}
@@ -15,15 +15,9 @@ OFF_BY_DEFAULT = {"ddm", "residual"}  # only fit some companies (dividend payers
 
 def run_tool_range(tool_id: str, ticker: str, extra: dict | None = None) -> dict | None:
     """Run another tool with its defaults plus data prefill and return its football-field range."""
-    t = REGISTRY.get(tool_id)
-    if not t:
+    if tool_id not in REGISTRY:
         return None
-    x = t.inputs({"ticker": ticker, **(extra or {})})
-    if t.prefill:
-        pre = {k: v for k, v in t.prefill(x).items() if not k.startswith("_")}
-        x = t.inputs({**x, **pre, **(extra or {})})
-    res = t.run(x)
-    return res.data.get("football")
+    return run_with_prefill(tool_id, ticker, extra).data.get("football")
 
 
 def collect_ranges(ticker: str, use: dict[str, bool]) -> tuple[list[dict], list[str]]:

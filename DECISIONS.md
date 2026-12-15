@@ -11,3 +11,16 @@
 - Fixed a pre-existing break in src/forecast.py (4 stray spaces before the module docstring, from an edit on 2026-12-15 00:27) that stopped the original app from starting; only that line changed.
 - Comps exclude outliers (Tukey 1.5×IQR) from the statistics by default: auto-suggested peers can include extreme multiples (e.g. Palantir next to Microsoft) that distort the mean. Users can switch it off.
 - Prophet installed cleanly (prophet + cmdstanpy), so it is offered as an optional forecast model, off by default because each fit takes about a second and the backtest refits it at every test date.
+- Database-backed grids (deals, tasks, precedents, alerts, schedules, profiles, scenarios) use `None` to mean "not sent", so running a tool without the grid never deletes saved rows; an empty list that is sent does delete them.
+- Deal stage history is recorded by a store save hook, so Kanban drags and grid edits both log stage changes; bottlenecks compare the time in the current stage with the average of completed stays.
+- Pipeline seeds five fictional deals marked "(sample)" on first use so the board, Gantt and analytics show something; deleting their rows removes them.
+- The market dashboard is the default page of the IB section. India's 10-year yield is not on Yahoo, so only the US 10-year (^TNX) is shown.
+- Pitch book and analyst note run each tool with its defaults plus live data (the same as opening the tool and clicking Run); a section that fails is skipped with a note rather than stopping the book.
+- The analyst note is generated from templates and rules (Buy above +15% blended upside, Sell below -10%), not by a language model: no paid APIs and no data leaves the machine.
+- Synthetic credit ratings use an approximate interest-coverage → rating → spread table modelled on Damodaran's published one; it is shown in the tool and easy to edit in fixed_income.py.
+- Capital structure optimiser follows the cost-of-capital approach (firm value held constant, rating iterated to be consistent with the interest it implies, tax shield capped when EBIT < interest).
+- DDM and residual income floor Yahoo betas below 0.5 (some Indian stocks report ~0 or negative betas, which would put the cost of equity under the risk-free rate); the user can type any beta.
+- IPO helper uses SEBI ICDR allocation (QIB 50% / NII 15% / retail 35% for profitable issuers, 75/15/10 otherwise) and lot size = ceil(₹14,000 ÷ upper band).
+- Report scheduler runs inside the server process (a daemon thread that checks every minute) and writes files to the local reports/ folder; nothing is emailed or uploaded. It does not start under pytest.
+- User profiles live in their own store kind (user_profile) so editing them can never touch app settings.
+- The globe tracker gets one small gold "Bonrein IB Suite →" link under its logo; nothing else in the original page changed.

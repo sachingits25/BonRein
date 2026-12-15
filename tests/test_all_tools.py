@@ -5,17 +5,13 @@ import json
 import pytest
 
 import bonrein.ib.api  # noqa: F401  (registers every tool)
-from bonrein.ib.core import REGISTRY, jsonable
+from bonrein.ib.core import REGISTRY, jsonable, run_with_prefill
 
 SLOW = {"pitchbook", "note", "football"}  # covered by their own tests
 
 
 def run_like_page(t, ticker):
-    x = t.inputs({"ticker": ticker} if any(f.name == "ticker" for f in t.fields) else {})
-    if t.prefill:
-        pre = t.prefill(x) or {}
-        x = t.inputs({**x, **{k: v for k, v in pre.items() if not k.startswith("_")}})
-    return t.run(x)
+    return run_with_prefill(t.id, ticker if any(f.name == "ticker" for f in t.fields) else None)
 
 
 @pytest.mark.parametrize("tid", sorted(set(REGISTRY) - SLOW))

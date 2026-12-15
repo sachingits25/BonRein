@@ -157,6 +157,18 @@ def register(tool: Tool) -> Tool:
     return tool
 
 
+def run_with_prefill(tool_id: str, ticker: str | None = None, extra: dict | None = None) -> Result:
+    """Run a tool the way its page does: defaults, then live-data prefill for the ticker, then `extra` overrides.
+    Used by the football field, pitch book, analyst note and report scheduler."""
+    t = REGISTRY[tool_id]
+    fixed = {**({"ticker": ticker} if ticker else {}), **(extra or {})}
+    x = t.inputs(fixed)
+    if t.prefill:
+        pre = {k: v for k, v in (t.prefill(x) or {}).items() if not k.startswith("_")}
+        x = t.inputs({**x, **pre, **fixed})
+    return t.run(x)
+
+
 # ------------------------------------------------------------------ helpers
 def to_float(v: Any, default: Any = None) -> float | None:
     """Parse numbers typed by people: '1,234', '₹ 5', '12%', '(300)' -> -300. Blank -> default."""

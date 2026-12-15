@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from . import charts, data, sample, store
-from .core import REGISTRY, Field, Result, Table, Tool, register
+from .core import REGISTRY, Field, Result, Table, Tool, register, run_with_prefill
 from .export import result_to_pdf
 
 log = logging.getLogger("bonrein.workspace")
@@ -307,11 +307,7 @@ def is_due(sch: dict, now: datetime) -> bool:
 def produce_report(sch: dict, folder: Path = REPORTS) -> Path:
     from . import export as ex
     t = REGISTRY[sch["tool"]]
-    x = t.inputs({"ticker": sch.get("ticker")} if sch.get("ticker") else {})
-    if t.prefill:
-        pre = {k: v for k, v in (t.prefill(x) or {}).items() if not k.startswith("_")}
-        x = t.inputs({**x, **pre, **({"ticker": sch["ticker"]} if sch.get("ticker") else {})})
-    res = t.run(x)
+    res = run_with_prefill(t.id, sch.get("ticker") or None)
     fmt = sch.get("format") or "pdf"
     content = res.excel if fmt == "xlsx" and res.excel else (res.to_excel() if fmt == "xlsx" else res.data.get(fmt) or (ex.result_to_pdf(res) if fmt == "pdf" else ex.result_to_pptx(res)))
     folder.mkdir(parents=True, exist_ok=True)

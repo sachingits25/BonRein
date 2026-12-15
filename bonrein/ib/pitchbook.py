@@ -12,7 +12,7 @@ import pandas as pd
 from openpyxl import load_workbook
 
 from . import data
-from .core import REGISTRY, Field, Result, Table, Tool, register
+from .core import REGISTRY, Field, Result, Table, Tool, register, run_with_prefill
 from .export import Deck, result_to_pdf
 
 SECTIONS = {"tearsheet": "Company overview", "statements": "Financial summary", "comps": "Trading comparables", "precedents": "Precedent transactions",
@@ -22,12 +22,7 @@ DEFAULT_ON = {"tearsheet", "statements", "comps", "dcf", "football", "risk"}
 
 def run_section(tool_id: str, ticker: str) -> Result:
     """Run a tool with its defaults, plus its data prefill, for one ticker."""
-    t = REGISTRY[tool_id]
-    x = t.inputs({"ticker": ticker})
-    if t.prefill:
-        pre = {k: v for k, v in (t.prefill(x) or {}).items() if not k.startswith("_")}
-        x = t.inputs({**x, **pre, "ticker": ticker})
-    return t.run(x)
+    return run_with_prefill(tool_id, ticker)
 
 
 def gather(ticker: str, sections: list[str]) -> tuple[dict[str, Result], list[str]]:

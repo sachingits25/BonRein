@@ -32,19 +32,19 @@ Resume rule: read this file, DECISIONS.md and BLOCKERS.md first. Tick a module o
 ## Section 4: integration polish
 - [x] Branding + navigation, link from original tracker
 - [x] Global ticker selector
-- [ ] Spinners, caching, performance
+- [x] Spinners, caching, performance
 - [x] Light/dark charts
-- [ ] Demo mode
+- [x] Demo mode
 
 ## Section 5: stretch
-- [ ] DDM  - [ ] SOTP  - [ ] Residual income / EVA  - [ ] IPO helper  - [ ] Credit analysis
-- [ ] Capital structure optimiser  - [ ] Bond calculator  - [ ] Black-Scholes  - [ ] Earnings calendar
-- [ ] Holders view  - [ ] Scenario manager  - [ ] Analyst note generator  - [ ] Report scheduler
-- [ ] User profiles  - [ ] Keyboard shortcuts / quick search
+- [x] DDM  - [x] SOTP  - [x] Residual income / EVA  - [x] IPO helper  - [x] Credit analysis
+- [x] Capital structure optimiser  - [x] Bond calculator  - [x] Black-Scholes  - [x] Earnings calendar
+- [x] Holders view  - [x] Scenario manager  - [x] Analyst note generator  - [x] Report scheduler
+- [x] User profiles  - [x] Keyboard shortcuts / quick search
 
 ## Section 6: quality loop
-- [ ] Edge-case tests  - [ ] VALIDATION.md  - [ ] Refactor  - [ ] Help text
+- [x] Edge-case tests  - [ ] VALIDATION.md  - [ ] Refactor  - [ ] Help text
 - [ ] README section, USER_GUIDE.md, CHANGELOG.md
 
 ## Next step
-Section 4: verify spinners/performance and demo mode end to end. Then Section 5 stretch (stretch.py, fixed_income.py, workspace.py), then Section 6.
+Section 6: VALIDATION.md additions, help text review, README section, USER_GUIDE.md, CHANGELOG.md. Then final summary.

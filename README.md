@@ -15,6 +15,23 @@ An interactive 3D globe (NASA Blue Marble imagery) of 1,000+ US and Indian compa
 - **Fund lenses:** how AQR (momentum, low-vol), Man AHL (trend), Renaissance / D.E. Shaw (mean reversion), Bridgewater (risk parity) and Berkshire (quality-value) style rules see the stock.
 - **Strategy Lab:** a backtest of 6 fund-style strategies across both markets with trading costs, plus what each would buy today.
 
+## Bonrein IB Suite
+Open **http://localhost:8000/ib** (or click the gold **Bonrein IB Suite →** button under the globe's logo). It is a separate investment-banking workspace in the same app: 33 tools, no API keys, US ($) and Indian (₹, lakh/crore) companies, and every input can be typed by hand or loaded from an uploaded Excel/CSV file.
+
+| Area | Tools |
+|---|---|
+| Home | Market dashboard (indices, USD/INR, gold, crude, US 10-year, watchlist movers, sector heatmap) |
+| Company | Tearsheet · Shareholders · Financial statements · Ratios & DuPont |
+| Valuation | Trading comps · Precedent transactions · DCF (live-formula Excel) · LBO · Merger accretion/dilution · Football field · Dividend discount · Sum of the parts · Residual income & EVA · IPO pricing |
+| Markets | Forecasting (ARIMA, Holt-Winters, ML, Prophet, Monte Carlo, walk-forward backtest) · Risk & VaR · Portfolio optimiser · Competitor tracker with alerts · Earnings calendar |
+| Deals | Deal pipeline (Kanban, Gantt, tasks) · Due diligence red flags (Altman, Piotroski, Beneish) · Pitch book (PowerPoint/PDF/Excel) · Analyst note |
+| Credit & derivatives | Bond calculator · Black-Scholes · Credit analysis · Capital structure optimiser |
+| Tools | Excel upload & auto charts · CAGR · Scenario manager · Report scheduler · User profiles |
+
+Every table exports to Excel, every chart to PNG, and most pages to PDF or PowerPoint. Tick **Offline** in the top bar for demo companies (DEMO, DEMO-A…E, DEMOIN.NS) that work without internet. Code: `bonrein/ib/`; tests: `.venv\Scripts\python -m pytest` (164 tests). Read **USER_GUIDE.md** for a walkthrough, **VALIDATION.md** for how the maths was checked (including against Excel's own PRICE, DURATION, YIELD and IRR), **DECISIONS.md** for design choices and **CHANGELOG.md** for what changed.
+
+*For educational and analytical use only. Not investment advice.*
+
 ## Strategies and sources
 | Strategy | Research behind it |
 |---|---|
