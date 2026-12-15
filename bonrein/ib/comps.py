@@ -57,7 +57,7 @@ def summary(df: pd.DataFrame, cols: list[str], exclude: pd.DataFrame | None = No
     """Mean, median, 25th/75th percentile, high and low of each column (excluded cells left out)."""
     d = df[cols].astype(float)
     if exclude is not None:
-        d = d.mask(exclude[cols])
+        d = d.mask(exclude.reindex(columns=cols, fill_value=False).astype(bool))
     return pd.DataFrame({"Mean": d.mean(), "Median": d.median(), "25th percentile": d.quantile(0.25), "75th percentile": d.quantile(0.75),
                          "High": d.max(), "Low": d.min(), "Count": d.count()}).T
 
