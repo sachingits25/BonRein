@@ -9,7 +9,8 @@ from . import charts, data
 from .core import REGISTRY, Field, Result, Table, Tool, register
 
 METHODS = {"52w": "52-week trading range", "analyst": "Analyst price targets", "comps": "Trading comps", "precedents": "Precedent transactions",
-           "dcf": "DCF", "lbo": "LBO"}
+           "dcf": "DCF", "lbo": "LBO", "ddm": "Dividend discount model", "residual": "Residual income"}
+OFF_BY_DEFAULT = {"ddm", "residual"}  # only fit some companies (dividend payers, banks)
 
 
 def run_tool_range(tool_id: str, ticker: str, extra: dict | None = None) -> dict | None:
@@ -35,8 +36,8 @@ def collect_ranges(ticker: str, use: dict[str, bool]) -> tuple[list[dict], list[
             rows.append({"label": METHODS["analyst"], "low": s["target_low"], "high": s["target_high"], "mid": s.get("target_mean")})
         else:
             errors.append("No analyst targets available.")
-    jobs = {k: k for k in ("comps", "precedents", "dcf", "lbo") if use.get(k)}
-    with ThreadPoolExecutor(4) as ex:
+    jobs = {k: k for k in ("comps", "precedents", "dcf", "lbo", "ddm", "residual") if use.get(k)}
+    with ThreadPoolExecutor(6) as ex:
         futs = {k: ex.submit(run_tool_range, k, ticker) for k in jobs}
         for k, f in futs.items():
             try:
@@ -54,7 +55,7 @@ def run_football(x: dict) -> Result:
     t = x["ticker"]
     s = data.snapshot(t)
     cur = s["currency"]
-    use = {k: x.get(f"use_{k}", True) for k in METHODS}
+    use = {k: x.get(f"use_{k}", k not in OFF_BY_DEFAULT) for k in METHODS}
     rows, errors = collect_ranges(t, use)
     for m in x.get("manual") or []:
         lo, hi = m.get("low"), m.get("high")
@@ -89,7 +90,7 @@ register(Tool(
     id="football", name="Football field", group="Valuation", icon="▭", order=35,
     desc="All valuation methods on one chart: 52-week range, analyst targets, comps, precedents, DCF and LBO, against the current share price.",
     fields=[Field("ticker", "Company", "ticker", "AAPL")] +
-           [Field(f"use_{k}", v, "bool", True, group="Methods") for k, v in METHODS.items()] +
+           [Field(f"use_{k}", v, "bool", k not in OFF_BY_DEFAULT, group="Methods") for k, v in METHODS.items()] +
            [Field("price", "Price override", "number", None, group="Manual ranges"),
             Field("manual", "Manual ranges (add or override a method)", "grid", [], group="Manual ranges",
                   columns=[{"name": "label", "label": "Method"}, {"name": "low", "label": "Low", "type": "number"},
