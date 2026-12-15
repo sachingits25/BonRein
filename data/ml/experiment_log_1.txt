@@ -1,0 +1,5 @@
+panel: 1,050,430 rows, 975 stocks, 1993-01-07 to 2026-12-11, 53s
+up   week  logistic          AUC 0.5268  acc 0.5397 vs 0.5405  Brier skill +0.04% (12-15 +0.11, 16-19 -0.02)  IC +0.0346  31s
+up   week  gbm_small         AUC 0.5153  acc 0.5329 vs 0.5405  Brier skill -0.30% (12-15 -0.08, 16-19 -0.50)  IC +0.0328  40s
+up   week  gbm               AUC 0.5242  acc 0.5259 vs 0.5405  Brier skill -0.61% (12-15 -0.19, 16-19 -0.99)  IC +0.0366  63s
+up   week  gbm_big           AUC 0.5325  acc 0.5270 vs 0.5405  Brier skill -1.18% (12-15 -0.78, 16-19 -1.56)  IC +0.0412  215s

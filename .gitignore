@@ -1,0 +1,15 @@
+.venv/
+data/prices/
+data/results/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+data/ml/*.parquet
+data/ml/model.joblib
+data/textures/
+data/bonrein.db
+data/bonrein.db-*
+data/uploads/
+reports/
+.pytest_cache/

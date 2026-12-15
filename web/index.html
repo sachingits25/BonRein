@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yfinance: USA and India markets, analysed like a hedge fund</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="trail"></div>
+<div id="cursor-ring"></div><div id="cursor-dot"></div>
+
+<!-- ============ HERO: globe ============ -->
+<section id="hero">
+  <div id="globe"></div>
+  <header id="top">
+    <section class="clock" id="clock-us">
+      <div class="clock-head"><span class="flag">US</span> NEW YORK · NYSE / NASDAQ</div>
+      <div class="digits" data-tz="America/New_York"></div>
+      <div class="clock-sub"><span class="date"></span><span class="status"></span></div>
+      <div class="indices" data-mk="US"></div>
+    </section>
+    <div class="brand">
+      <div class="logo">y<span>finance</span></div>
+      <div class="tag">1,000+ companies · USA &amp; India · column height = market value</div>
+      <div class="live-pill"><i></i>LIVE · <span id="updated">connecting…</span></div>
+    </div>
+    <section class="clock right" id="clock-in">
+      <div class="clock-head">MUMBAI · NSE / BSE <span class="flag">IN</span></div>
+      <div class="digits" data-tz="Asia/Kolkata"></div>
+      <div class="clock-sub"><span class="status"></span><span class="date"></span></div>
+      <div class="indices" data-mk="IN"></div>
+    </section>
+  </header>
+
+  <div id="intro">
+    <div class="intro-title">Choose a market</div>
+    <div class="intro-sub">Spin the globe, or pick a country to see its companies</div>
+    <div class="intro-cards">
+      <button class="mk-card interactive" data-mk="US">
+        <div class="mk-name">United States</div>
+        <div class="mk-meta">S&amp;P 500 · <span data-count="US">…</span> companies</div>
+        <div class="mk-cap" data-cap="US">…</div>
+      </button>
+      <button class="mk-card interactive" data-mk="IN">
+        <div class="mk-name">India</div>
+        <div class="mk-meta">Nifty 500 · <span data-count="IN">…</span> companies</div>
+        <div class="mk-cap" data-cap="IN">…</div>
+      </button>
+    </div>
+  </div>
+
+  <aside id="panel" class="glass">
+    <div class="panel-head">
+      <button id="back" class="ghost interactive">← Globe</button>
+      <button id="switch" class="ghost interactive">Switch market</button>
+    </div>
+    <div id="panel-title"></div>
+    <div id="panel-sub"></div>
+    <input id="search" class="interactive" placeholder="Search any company or ticker…" autocomplete="off">
+    <div id="search-results"></div>
+    <div class="row">
+      <div class="seg" id="view-mode">
+        <button class="interactive on" data-view="columns">Columns</button>
+        <button class="interactive" data-view="land">Land = value</button>
+      </div>
+      <div class="seg" id="color-mode">
+        <button class="interactive on" data-mode="sector">Sector</button>
+        <button class="interactive" data-mode="move">Today</button>
+      </div>
+    </div>
+    <div id="legend"></div>
+    <div class="list-title">Largest by market value</div>
+    <div id="top-list"></div>
+  </aside>
+
+  <div class="scroll-hint">SCROLL ↓</div>
+  <div class="hero-bottom">
+    <div id="news-pop"><div class="np-head">Top stories right now</div><div id="news-pop-list"><div class="note">Loading…</div></div></div>
+    <div class="crawl"><button class="label interactive" id="news-btn" aria-expanded="false" title="Show the top stories">NEWS ▴</button><div class="track" id="crawl"></div></div>
+    <footer id="tape"><div class="tape-track" id="tape-track"></div></footer>
+  </div>
+</section>
+<div id="tooltip"></div>
+
+<!-- ============ HOME SECTIONS (revealed on scroll) ============ -->
+<main id="home">
+  <section class="sec reveal" id="s-markets">
+    <div class="sec-head">
+      <div><div class="kicker">01 · Markets today</div><h2>How the markets closed</h2>
+        <p>Biggest movers, how many stocks rose or fell, and which sectors led, for both countries. Click any company to open it.</p></div>
+    </div>
+    <div class="two stagger" id="markets-body"><div class=loading>Loading…</div></div>
+  </section>
+
+  <section class="sec reveal" id="s-forecast">
+    <div class="sec-head">
+      <div><div class="kicker">02 · AI / ML forecast</div><h2>The next week and month</h2>
+        <p>A machine-learning model, trained on about 1,000 companies together, estimates the chance its price is higher in 1 week and 1 month.
+          Thousands of simulated price paths give the likely range. Open a company to watch the full animated forecast.</p></div>
+      <div class="tabsrow seg" id="fc-tabs"><button class="interactive on" data-mk="US">USA</button><button class="interactive" data-mk="IN">India</button></div>
+    </div>
+    <div class="four stagger" id="fc-grid"><div class=loading>Training models…</div></div>
+    <div id="ml-card"></div>
+  </section>
+
+  <section class="sec reveal" id="s-news">
+    <div class="sec-head">
+      <div><div class="kicker">03 · Live news</div><h2>Latest market news</h2>
+        <p>Headlines for the indices and the largest companies, refreshed every 5 minutes from Yahoo Finance.</p></div>
+      <div class="note" id="news-upd"></div>
+    </div>
+    <div class="newsgrid stagger" id="news-grid"><div class=loading>Loading news…</div></div>
+  </section>
+
+  <section class="sec reveal" id="s-lab">
+    <div class="sec-head">
+      <div><div class="kicker">04 · Strategy Lab</div><h2>What famous funds' rules would have earned</h2>
+        <p>Six strategies rebuilt from the published research behind AQR, Man AHL, Bridgewater and the stat-arb funds, tested on every stock's full history with trading costs.</p></div>
+      <div class="tabsrow seg" id="lab-tabs"><button class="interactive on" data-mk="US">USA</button><button class="interactive" data-mk="IN">India</button></div>
+    </div>
+    <div id="lab-body"><div class=loading>Loading backtests…</div></div>
+  </section>
+
+  <footer class="site reveal">
+    <b style="color:var(--ink)">yfinance</b>, a student project. Data: Yahoo Finance (full daily history since each company listed; NSE quotes about 15 minutes delayed).
+    Forecasts are probabilities from models trained on past prices, not predictions or advice. Backtests use today's index members, so they overstate returns (survivorship bias).
+    Chatbot answers can be wrong. Not investment advice.
+  </footer>
+</main>
+
+<!-- ============ COMPANY PAGE (solid) ============ -->
+<section id="cp"></section>
+
+<!-- ============ MINI CHATBOT ============ -->
+<button id="bot-btn" class="interactive" title="Ask the AI">AI</button>
+<div id="bot">
+  <div class="bot-head">
+    <div><div class="t">yfinance AI</div><div class="c" id="bot-ctx">Home · ask about any company</div></div>
+    <button class="ghost interactive" id="bot-close">✕</button>
+  </div>
+  <div class="ai-log" id="ai-log"></div>
+  <div class="ai-input"><textarea id="ai-q" class="interactive" placeholder="Ask anything, e.g. what if Apple's CEO left?"></textarea><button class="accent interactive" id="ai-send">Ask</button></div>
+</div>
+
+<script src="/vendor/globe.gl.min.js"></script>
+<script src="/vendor/lightweight-charts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

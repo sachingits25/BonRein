@@ -1,0 +1,150 @@
+INFO:     Started server process [20484]
+INFO:     Waiting for application startup.
+[startup] US ready in 40.6s, 503 companies, 1370 land cells
+[startup] IN ready in 25.3s, 499 companies, 1260 land cells
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51555 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56919 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56919 - "GET /static/style.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52047 - "GET /static/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62744 - "GET /vendor/globe.gl.min.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60981 - "GET /vendor/lightweight-charts.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52047 - "GET /vendor/fonts/texgyreheros-regular.otf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56919 - "GET /vendor/fonts/texgyreheros-bold.otf HTTP/1.1" 200 OK
+[US] updating 504 tickers since 2026-12-06
+INFO:     127.0.0.1:62744 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60466 - "GET /vendor/earth-8k.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62744 - "GET /api/globe/US HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62744 - "GET /api/globe/IN HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50189 - "GET /vendor/earth-blue-marble.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53249 - "GET /vendor/earth-topology.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49269 - "GET /api/news HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58900 - "GET /api/forecasts/top HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53249 - "GET /vendor/night-sky.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58900 - "GET /api/strategy/US HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62744 - "GET /api/movers/US HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60466 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49269 - "GET /api/ml/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62744 - "GET /api/movers/IN HTTP/1.1" 200 OK
+  40/504
+INFO:     127.0.0.1:62744 - "GET /api/live HTTP/1.1" 200 OK
+  80/504
+  120/504
+  160/504
+  200/504
+INFO:     127.0.0.1:52744 - "GET /api/live HTTP/1.1" 200 OK
+  240/504
+INFO:     127.0.0.1:49683 - "GET /api/live HTTP/1.1" 200 OK
+  280/504
+INFO:     127.0.0.1:49683 - "GET /api/live HTTP/1.1" 200 OK
+  320/504
+INFO:     127.0.0.1:62946 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62946 - "GET /api/company/SBIN.NS HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55699 - "GET /api/forecast/SBIN.NS HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62946 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+  360/504
+INFO:     127.0.0.1:57059 - "GET /api/company/SBIN.NS/extra HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57059 - "GET /api/live HTTP/1.1" 200 OK
+  400/504
+  440/504
+INFO:     127.0.0.1:64972 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64972 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+  480/504
+INFO:     127.0.0.1:61401 - "GET /api/live HTTP/1.1" 200 OK
+$BAGMANE.NS: possibly delisted; no timezone found
+
+1 Failed download:
+['BAGMANE.NS']: possibly delisted; no timezone found
+  504/504
+[IN] full history for 1 tickers
+  1/1
+INFO:     127.0.0.1:64003 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+[IN] updating 501 tickers since 2026-12-05
+INFO:     127.0.0.1:64003 - "GET /api/live HTTP/1.1" 200 OK
+  40/501
+INFO:     127.0.0.1:50060 - "GET /api/live HTTP/1.1" 200 OK
+  80/501
+INFO:     127.0.0.1:57536 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+  120/501
+INFO:     127.0.0.1:57536 - "GET /api/live HTTP/1.1" 200 OK
+  160/501
+INFO:     127.0.0.1:62350 - "GET /api/live HTTP/1.1" 200 OK
+  200/501
+INFO:     127.0.0.1:57977 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57977 - "GET /api/live HTTP/1.1" 200 OK
+  240/501
+  280/501
+INFO:     127.0.0.1:51718 - "GET /api/live HTTP/1.1" 200 OK
+  320/501
+INFO:     127.0.0.1:51713 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+  360/501
+  400/501
+  440/501
+INFO:     127.0.0.1:53515 - "GET /api/live HTTP/1.1" 200 OK
+  480/501
+  501/501
+[IN] no data for 1: ['BAGMANE.NS']
+INFO:     127.0.0.1:57225 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+[startup] US ready in 29.3s, 503 companies, 1370 land cells
+INFO:     127.0.0.1:49178 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49178 - "GET /api/quote/SBIN.NS HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49178 - "GET /api/live HTTP/1.1" 200 OK
+[startup] IN ready in 18.5s, 499 companies, 1260 land cells
+INFO:     127.0.0.1:60889 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49826 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50292 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63275 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59402 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54797 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54797 - "GET /api/company/BRK-B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54797 - "GET /api/quote/BRK-B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57305 - "GET /api/forecast/BRK-B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53119 - "GET /api/company/BRK-B/extra HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53119 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61125 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61125 - "GET /api/company/ABNB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61125 - "GET /api/quote/ABNB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59366 - "GET /api/forecast/ABNB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63069 - "GET /api/company/ABNB/extra HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63069 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63069 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63069 - "POST /api/ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63069 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53080 - "GET /api/news HTTP/1.1" 200 OK
+[ml] predictions saved for 975 stocks
+INFO:     127.0.0.1:53080 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53080 - "GET /api/company/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53080 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61451 - "GET /api/forecast/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50601 - "GET /api/company/AAPL/extra HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50601 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64104 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64104 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53677 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59851 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59851 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52412 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56892 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64664 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51402 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62046 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62046 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64419 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52502 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59791 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59791 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63466 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63466 - "GET /api/quote/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63466 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59801 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59801 - "GET /api/company/AMZN HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59801 - "GET /api/quote/AMZN HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57450 - "GET /api/forecast/AMZN HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61640 - "GET /api/company/AMZN/extra HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61640 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51575 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51575 - "GET /api/quote/AMZN HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60701 - "GET /api/live HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52700 - "GET /api/live HTTP/1.1" 200 OK

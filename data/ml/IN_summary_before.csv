@@ -1,0 +1,9 @@
+,CAGR %,Volatility %,Sharpe,Max drawdown %,Worst year %,Positive years %,Rs/$1 became
+Equal weight (baseline),23.3,20.2,1.14,-65.4,-57.4,82.0,76.8
+Momentum (AQR),36.1,24.1,1.4,-71.1,-66.9,86.0,589.9
+Trend following (Man AHL),14.6,11.1,1.29,-29.8,-26.4,82.0,16.7
+Mean reversion (stat-arb),16.2,24.8,0.73,-69.9,-62.8,73.0,22.3
+Low volatility (AQR BAB),19.3,12.5,1.47,-36.3,-28.4,86.0,38.7
+Risk parity (Bridgewater),16.4,15.2,1.07,-42.6,-24.4,64.0,23.0
+Multi-factor (quant combo),25.2,16.0,1.49,-45.1,-38.1,95.0,105.2
+Nifty 500 index,12.2,20.3,0.67,-64.3,-57.1,82.0,10.8
