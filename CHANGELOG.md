@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.1.0: one website (2026-12-16)
-- Bonrein is now the home page at `/`. The 3D globe tracker became its **World View** section at `/world` (also `/globe`), opened by a big World View button in the top bar and a World View card at the top of the menu. `/ib` still opens Bonrein.
+- Bonrein is now the home page at `/`. The 3D globe tracker became its **World View** section at `/world` (also `/globe`), opened by a big glassy, animated World View button at the top right (a frosted-glass pill with a light sweep, glowing rim and spinning globe; animation switches off for users who ask their system for reduced motion). `/ib` still opens Bonrein.
 - The globe page is renamed "World View · Bonrein" (logo, page title and AI assistant name), and its gold button now reads **← Bonrein home**.
 - Added a Bonrein favicon to both pages, which also fixes a 404 for /favicon.ico.
 - Checked in headless Edge: all 33 tools ran with no JavaScript or server errors, and navigation works both ways.
