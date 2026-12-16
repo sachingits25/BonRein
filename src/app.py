@@ -341,6 +341,17 @@ async def lifespan(_):
 
 
 app = FastAPI(title="yfinance", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def no_stale_pages(request, call_next):
+    """Pages, scripts and styles are revalidated on every load, so an update shows without a hard refresh.
+    Unchanged files still come back as a quick 304 (ETag); big vendor files and API data are left alone."""
+    resp = await call_next(request)
+    p = request.url.path
+    if not p.startswith(("/api/", "/vendor/")):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
 app.include_router(ib_router)
 
 

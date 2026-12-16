@@ -22,3 +22,25 @@ def test_world_view_is_globe():
         r = c.get(path)
         assert r.status_code == 200 and "World View · Bonrein" in r.text
         assert 'id="globe"' in r.text and 'href="/"' in r.text
+
+
+def test_home_and_bookmark_assets():
+    r = c.get("/static/ib-home.js")
+    assert r.status_code == 200 and "function showPage" in r.text and "function openBookmark" in r.text
+    assert r.headers.get("cache-control") == "no-cache"  # style/script updates show without a hard refresh
+    assert 'src="/static/ib-home.js"' in c.get("/").text
+    assert 'id="world-bm"' in c.get("/world").text and 'id="bonrein-back"' in c.get("/world").text
+
+
+def test_bookmarks_persist_in_store():
+    from bonrein.ib import store
+    b = store.save("bookmark", {"section": "ib", "name": "Test DCF", "tool": "dcf", "inputs": {"ticker": "DEMO"}, "result": {"metrics": []}})
+    try:
+        r = c.get("/api/ib/store/bookmark")
+        got = [x for x in r.json() if x["id"] == b["id"]]
+        assert got and got[0]["name"] == "Test DCF" and got[0]["inputs"]["ticker"] == "DEMO"
+        c.post("/api/ib/store/bookmark", json={**got[0], "name": "Renamed"})
+        assert store.get("bookmark", b["id"])["name"] == "Renamed"
+    finally:
+        c.delete(f"/api/ib/store/bookmark/{b['id']}")
+    assert store.get("bookmark", b["id"]) is None

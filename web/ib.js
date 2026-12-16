@@ -73,7 +73,8 @@ async function init() {
   if (Object.keys(t.errors || {}).length) console.warn("tool load errors", t.errors);
   const groups = {};
   S.tools.forEach((x) => (groups[x.group] = groups[x.group] || []).push(x));
-  $("#ib-nav").innerHTML = Object.entries(groups).map(([g, ts]) => `<div class="grp">${esc(g)}</div>` +
+  $("#ib-nav").innerHTML = `<div class="grp">Bonrein</div><a href="#/home" data-id="home"><span class="ic">✦</span>Home</a><a href="#/bookmarks" data-id="bookmarks"><span class="ic">🔖</span>Bookmarks</a>` +
+    Object.entries(groups).map(([g, ts]) => `<div class="grp">${esc(g)}</div>` +
     ts.map((x) => `<a href="#/${x.id}" data-id="${x.id}" title="${esc(x.desc)}"><span class="ic">${esc(x.icon || "•")}</span>${esc(x.name)}</a>`).join("")).join("");
   setGlobalTicker(S.ticker, false);
   addEventListener("hashchange", route);
@@ -85,6 +86,8 @@ function route() {
   const [id, qs] = h.split("?");
   const p = new URLSearchParams(qs || "");
   if (p.get("ticker")) setGlobalTicker(p.get("ticker"), false);
+  if (!id || id === "home" || id === "bookmarks") return showPage(id || "home");  // pages drawn by ib-home.js
+  showPage(null);
   openTool(S.byId[id] ? id : (S.byId.dashboard ? "dashboard" : S.tools[0]?.id));
 }
 
@@ -92,6 +95,7 @@ function openTool(id) {
   const t = S.byId[id];
   if (!t) return;
   S.tool = t; S.result = null;
+  WHERE.set("lasttool", { url: "/#/" + id, tool: id, at: Date.now() });  // for the home page's "pick up where you left off"
   $$("#ib-nav a").forEach((a) => a.classList.toggle("on", a.dataset.id === id));
   $("#tool-head").innerHTML = `<h1>${esc(t.name)}</h1><p>${esc(t.desc)}</p>`;
   document.title = t.name + " · Bonrein IB Suite";
@@ -107,7 +111,7 @@ function openTool(id) {
     restoreScroll(window, back.scroll);
     if (back.result) {
       S.result = back.result; renderResult(back.result);
-      const note = () => status("Restored where you left off · press Run to refresh");
+      const note = () => status(esc(back.msg || "Restored where you left off") + " · press Run to refresh");
       if (dbGrid) prefill().then(note); else note();  // database-backed grids still reload so a later Run never drops saved rows
       return;
     }
@@ -310,6 +314,7 @@ function renderBar(t) {
     (t.fields.length ? `<button class="btn" id="reset-btn" data-tip="Put every input back to its default">Reset inputs</button>` : "") +
     (t.fields.length && t.id !== "scenarios" ? `<button class="btn" id="scn-save" data-tip="Save the current inputs as a named scenario (compare them in Scenario manager)">☆ Save scenario</button>
       <select class="btn" id="scn-sel" style="display:none"></select>` : "") +
+    `<button class="btn" id="bm-save" data-tip="Bookmark this page: the tool, your inputs and the result on screen, saved in the app's database (see Bookmarks)">🔖 Bookmark</button>` +
     `<span style="flex:1"></span>` +
     (ex.includes("xlsx") ? `<button class="btn" data-export="xlsx">⬇ Excel</button>` : "") +
     (ex.includes("pdf") ? `<button class="btn" data-export="pdf">⬇ PDF</button>` : "") +
@@ -319,6 +324,7 @@ function renderBar(t) {
   $("#prefill-btn")?.addEventListener("click", () => prefill().then(run));
   $("#reset-btn")?.addEventListener("click", () => { delete S.values[t.id]; LS.set("values", S.values); renderForm(t); if (t.prefill) prefill(); });
   $$("[data-export]").forEach((b) => b.addEventListener("click", () => doExport(b.dataset.export)));
+  $("#bm-save").addEventListener("click", () => saveBookmark(t));
   $("#scn-save")?.addEventListener("click", async () => {
     const name = prompt("Scenario name (e.g. Base, Bull, Bear):");
     if (!name) return;
@@ -619,6 +625,7 @@ const WHERE = {
 };
 function hereIB() { return location.pathname.replace(/^\/ib$/, "/") + location.hash; }
 function saveIB() {
+  if (S.page) { WHERE.set("ib", { url: hereIB(), tool: S.page, scroll: scrollY, at: Date.now() }); return; }
   if (!S.tool) return;
   saveValues();
   WHERE.set("ib", { url: hereIB(), tool: S.tool.id, scroll: scrollY, at: Date.now() });
@@ -634,11 +641,28 @@ function saveIB() {
 })();
 addEventListener("pagehide", saveIB);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveIB(); });
-$(".world-btn").addEventListener("click", (e) => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;  // new tab: let the browser handle it
+document.addEventListener("click", (e) => {  // every World View link (top bar, home page) returns to the globe as you left it
+  const a = e.target.closest("a.world-btn");
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;  // new tab: let the browser handle it
   e.preventDefault(); saveIB();
   const w = WHERE.get("world");
   location.href = "/world" + (w && w.hash ? w.hash : "");
 });
+function toast(html, ms = 3200) {
+  const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), ms);
+}
+async function saveBookmark(t) {
+  const inputs = Object.fromEntries(Object.entries(collect()).filter(([k]) => !k.startsWith("_")));
+  const tk = inputs.ticker || "";
+  const name = prompt("Bookmark name:", t.name + (tk ? " · " + tk : ""));
+  if (!name) return;
+  saveValues();
+  try {
+    await apiPost("/api/ib/store/bookmark", { section: "ib", name: name.trim(), tool: t.id, tool_name: t.name, icon: t.icon || "•", ticker: tk,
+      url: "/#/" + t.id, inputs, result: S.result, note: "" });
+    toast(`🔖 Saved “${esc(name)}” · <a href="#/bookmarks">open Bookmarks</a>`);
+  } catch (e) { toast(`<span class="down">Could not save: ${esc(e.message)}</span>`); }
+}
 
 init().catch((e) => { $("#tool-out").innerHTML = `<div class="err">Could not load the IB suite: ${esc(e.message)}</div>`; });

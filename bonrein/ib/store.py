@@ -11,7 +11,7 @@ from typing import Any
 from .data import _LOCK, connect
 
 KINDS = {"deal", "task", "peer_group", "alert", "alert_event", "snapshot", "checklist", "chart_pref", "scenario",
-         "profile", "precedent", "watchlist", "note", "schedule", "user_profile"}
+         "profile", "precedent", "watchlist", "note", "schedule", "user_profile", "bookmark"}
 
 
 HOOKS: dict = {}  # kind -> fn(old item or None, new item) -> new item, run before saving (e.g. deal stage history)

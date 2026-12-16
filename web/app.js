@@ -1148,6 +1148,20 @@ function restoreWorld() {  // came back to the same address? reopen the same tab
 }
 addEventListener("pagehide", saveWorld);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveWorld(); });
+$("#world-bm").addEventListener("click", async () => {  // bookmark this view; it appears on Bonrein's Bookmarks page
+  const cpOpen = $("#cp").classList.contains("show");
+  const label = cpOpen && S.company ? (S.company.name || S.selected) + " (" + S.selected + ")"
+    : S.market === "US" ? "United States market" : S.market === "IN" ? "India market" : "World View globe";
+  const name = prompt("Bookmark name:", label);
+  if (!name) return;
+  const toast = (t) => { const el = $("#ww-toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600); };
+  try {
+    const r = await fetch("/api/ib/store/bookmark", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ section: "world", name: name.trim(), hash: location.hash, tab: cpOpen ? S.tab : null, ticker: cpOpen ? S.selected : "", url: "/world" + location.hash, note: "" }) });
+    if (!r.ok) throw new Error(r.status);
+    toast("🔖 Saved to Bonrein Bookmarks");
+  } catch { toast("Could not save the bookmark"); }
+});
 $("#bonrein-back").addEventListener("click", (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault(); saveWorld();

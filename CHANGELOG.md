@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0: home page, bookmarks, seamless switching (2026-12-16)
+- **Animated home page** at `/`:
+  - a custom canvas background (a drifting gold network over scrolling candlesticks with a glowing price line, which reacts to the mouse);
+  - BONREIN letters that rise in and shimmer, a typewriter tagline, count-up stats and a live index ticker;
+  - "pick up where you left off", recent bookmarks, and tool-group cards that tilt and reveal on scroll.
+  - Animations switch off for reduced-motion users.
+- **Bookmarks page** (`#/bookmarks`), stored in SQLite (kind `bookmark`):
+  - **🔖 Bookmark** on every tool saves its inputs and result; **🔖 Save view** in World View saves a market or company and its tab.
+  - Search, filter, notes, rename, delete and reopen; a reopened tool shows the saved result instantly.
+- **Switching between Bonrein and World View** returns you to where you left off:
+  - World View keeps a floating **← Bonrein** button on every screen.
+  - Each side remembers its page, inputs, result, tab and scroll position.
+- **World View button** is redesigned: a rotating gold-and-blue ring, a light sweep, a breathing glow and a spinning globe.
+- **No stale styles:** pages, scripts and styles are sent with `Cache-Control: no-cache`, so updates appear without a hard refresh. Unchanged files are still a quick 304.
+
 ## 1.1.0: one website (2026-12-16)
 - Bonrein is now the home page at `/`. The 3D globe tracker became its **World View** section at `/world` (also `/globe`), opened by a big glassy, animated World View button at the top right (a frosted-glass pill with a light sweep, glowing rim and spinning globe; animation switches off for users who ask their system for reduced motion). `/ib` still opens Bonrein.
 - The globe page is renamed "World View · Bonrein" (logo, page title and AI assistant name), and its gold button now reads **← Bonrein home**.

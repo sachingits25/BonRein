@@ -6,7 +6,9 @@ Bonrein is an investment-banking workspace that runs on your own computer. It ne
 
 ## Start it
 1. Double-click `run.bat` (or run `.venv\Scripts\python -m uvicorn app:app --app-dir src --port 8000`).
-2. Open http://localhost:8000 (`run.bat` does this for you). Bonrein is the home page. Click the big **🌐 World View** button (top right) for the live 3D globe at http://localhost:8000/world; its **← Bonrein home** button brings you back. Old /ib bookmarks still work.
+2. Open http://localhost:8000 (`run.bat` does this for you). You land on the animated Bonrein home page: live index ticker, "pick up where you left off", your recent bookmarks and every tool group. Click the **BONREIN** logo at any time to come back to it.
+3. **World View** (the animated button at the top right of every page) opens the live 3D globe at http://localhost:8000/world. Its floating **← Bonrein** button (bottom left, on every globe screen, including company pages) takes you back to the exact page you left, with your inputs, result and scroll position. Going to World View again reopens the same market or company, tab and scroll.
+4. **Bookmarks:** press **🔖 Bookmark** in any tool's toolbar to save the tool, its inputs and the result on screen. In World View, press **🔖 Save view** to save a market or company (with the open tab). Everything is listed on the **🔖 Bookmarks** page (top bar), where you can search, filter, add notes, rename, delete and reopen. Bookmarks are stored in the app's database (`data/bonrein.db`), so they survive closing the browser or restarting the computer. Old /ib links still work.
 
 ## The screen
 - **Top bar**
