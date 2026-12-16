@@ -1112,4 +1112,46 @@ function route() {
   else if (h.toUpperCase() !== S.selected) openCompany(h);
 }
 addEventListener("hashchange", route);
-loadMarkets().then(() => { route(); loadMarketsToday(); loadNews(); loadTopForecasts(); loadMlCard(); loadLab(); });
+
+/* ------------------------------------------------------------------ one website: World View <-> Bonrein, each remembers where you were */
+const WHERE = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem("bonrein.where." + k) || "null"); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem("bonrein.where." + k, JSON.stringify(v)); } catch {} },
+};
+function saveWorld() {
+  const cpOpen = $("#cp").classList.contains("show");
+  WHERE.set("world", { hash: location.hash, scroll: scrollY, cp: cpOpen ? $("#cp").scrollTop : 0, tab: cpOpen ? S.tab : null, at: Date.now() });
+}
+function restoreScroll(el, y, ms = 20000) {
+  if (!y) return;
+  const t0 = Date.now(), win = el === window;
+  const tick = () => {
+    const max = win ? document.documentElement.scrollHeight - innerHeight : el.scrollHeight - el.clientHeight;
+    if (max >= y - 2 || Date.now() - t0 > ms) { win ? scrollTo({ top: Math.min(y, max), behavior: "instant" }) : (el.scrollTop = Math.min(y, max)); return; }
+    setTimeout(tick, 150);
+  };
+  tick();
+}
+function restoreWorld() {  // came back to the same address? reopen the same tab and scroll position
+  const w = WHERE.get("world");
+  if (!w || (w.hash || "") !== location.hash) return;
+  restoreScroll(window, w.scroll);
+  if (!w.cp && !w.tab) return;
+  const t0 = Date.now(), want = S.selected;
+  const wait = () => {  // the company page loads asynchronously
+    if (!want || S.selected !== want || Date.now() - t0 > 20000) return;
+    if (!S.company || !$("#tabs")) return setTimeout(wait, 150);
+    if (w.tab && w.tab !== "overview") $(`#tabs button[data-tab="${w.tab}"]`)?.click();
+    restoreScroll($("#cp"), w.cp);
+  };
+  wait();
+}
+addEventListener("pagehide", saveWorld);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveWorld(); });
+$("#bonrein-back").addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault(); saveWorld();
+  const b = WHERE.get("ib");
+  location.href = b && b.url ? b.url : "/";
+});
+loadMarkets().then(() => { route(); restoreWorld(); loadMarketsToday(); loadNews(); loadTopForecasts(); loadMlCard(); loadLab(); });

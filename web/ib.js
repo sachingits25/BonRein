@@ -101,6 +101,17 @@ function openTool(id) {
   const saved = S.values[t.id] || {};
   const tk = (collect().ticker || "");
   const dbGrid = t.fields.some((f) => f.type === "grid" && f.persist === false);  // always reload database-backed grids
+  const back = S.restore && S.restore.tool === id ? S.restore : null;
+  S.restore = null;
+  if (back) {  // returning from World View (or the browser's Back button): show the page exactly as it was left
+    restoreScroll(window, back.scroll);
+    if (back.result) {
+      S.result = back.result; renderResult(back.result);
+      const note = () => status("Restored where you left off · press Run to refresh");
+      if (dbGrid) prefill().then(note); else note();  // database-backed grids still reload so a later Run never drops saved rows
+      return;
+    }
+  }
   if (t.prefill && (dbGrid || saved._prefilled_for !== tk)) prefill().then(() => t.autorun && run());
   else if (t.autorun) run();
 }
@@ -589,6 +600,45 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
   else if (e.key === "/" && !typing) { e.preventDefault(); gt.focus(); gt.select(); }
   else if (e.key === "Escape") pal.classList.add("hidden");
+});
+
+/* ------------------------------------------------------------------ one website: Bonrein <-> World View, each remembers where you were */
+function restoreScroll(el, y, ms = 15000) {
+  if (!y) return;
+  const t0 = Date.now(), win = el === window;
+  const tick = () => {
+    const max = win ? document.documentElement.scrollHeight - innerHeight : el.scrollHeight - el.clientHeight;
+    if (max >= y - 2 || Date.now() - t0 > ms) { win ? scrollTo({ top: Math.min(y, max), behavior: "instant" }) : (el.scrollTop = Math.min(y, max)); return; }
+    setTimeout(tick, 150);
+  };
+  tick();
+}
+const WHERE = {
+  get: (k) => { try { return JSON.parse(localStorage.getItem("bonrein.where." + k) || "null"); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem("bonrein.where." + k, JSON.stringify(v)); } catch {} },
+};
+function hereIB() { return location.pathname.replace(/^\/ib$/, "/") + location.hash; }
+function saveIB() {
+  if (!S.tool) return;
+  saveValues();
+  WHERE.set("ib", { url: hereIB(), tool: S.tool.id, scroll: scrollY, at: Date.now() });
+  try { sessionStorage.setItem("bonrein.result", JSON.stringify({ url: hereIB(), tool: S.tool.id, result: S.result })); }
+  catch { sessionStorage.removeItem("bonrein.result"); }  // a very large result: the page simply reruns
+}
+(() => {  // came back to the same address? restore that tool's result and scroll position
+  const w = WHERE.get("ib");
+  if (!w || w.url !== hereIB()) return;
+  let r = null;
+  try { r = JSON.parse(sessionStorage.getItem("bonrein.result") || "null"); } catch {}
+  S.restore = { tool: w.tool, scroll: w.scroll, result: r && r.url === w.url && r.tool === w.tool ? r.result : null };
+})();
+addEventListener("pagehide", saveIB);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveIB(); });
+$(".world-btn").addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;  // new tab: let the browser handle it
+  e.preventDefault(); saveIB();
+  const w = WHERE.get("world");
+  location.href = "/world" + (w && w.hash ? w.hash : "");
 });
 
 init().catch((e) => { $("#tool-out").innerHTML = `<div class="err">Could not load the IB suite: ${esc(e.message)}</div>`; });
