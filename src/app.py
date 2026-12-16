@@ -704,11 +704,14 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
 @app.get("/")
-def index():
-    return FileResponse(WEB / "index.html")
-
-
 @app.get("/ib")
 def ib_page():
-    """Bonrein IB Suite."""
+    """Bonrein IB Suite: the home page (/ib kept so old bookmarks work)."""
     return FileResponse(WEB / "ib.html")
+
+
+@app.get("/world")
+@app.get("/globe")
+def world_view():
+    """World View: the 3D quant globe, one section of the Bonrein site."""
+    return FileResponse(WEB / "index.html")

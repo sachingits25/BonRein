@@ -1055,7 +1055,7 @@ async function openBot(prefill) {
   $("#bot").classList.add("show");
   aiStatus ||= await api("/api/ai/status").catch(() => ({ configured: false }));
   const log = $("#ai-log");
-  $(".bot-head .t").textContent = aiStatus.configured ? "yfinance AI · Claude" : "yfinance AI · built-in analyst";
+  $(".bot-head .t").textContent = aiStatus.configured ? "Bonrein AI · Claude" : "Bonrein AI · built-in analyst";
   if (!$(".sugs", log)) renderSugs();
   if (prefill) sendAI(prefill); else $("#ai-q").focus();
 }

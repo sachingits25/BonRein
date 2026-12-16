@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bonrein IB Suite</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="stylesheet" href="/static/ib.css">
 </head>
 <body>
 <header id="ib-top">
-  <a class="brand" href="/ib" title="Bonrein IB Suite home"><span class="mark">B</span><span class="word">BONREIN</span><span class="sub">IB Suite</span></a>
+  <a class="brand" href="/" title="Bonrein IB Suite home"><span class="mark">B</span><span class="word">BONREIN</span><span class="sub">IB Suite</span></a>
   <div class="gticker">
     <label for="g-ticker">Company</label>
     <input id="g-ticker" placeholder="Ticker or name, e.g. AAPL, RELIANCE.NS" autocomplete="off" spellcheck="false">
@@ -20,11 +21,11 @@
     <label class="switch" title="Show Indian amounts in lakh / crore (₹1,234 Cr) instead of millions / billions"><input type="checkbox" id="opt-crore" checked><span>₹ Cr</span></label>
     <label class="switch" title="Offline / demo mode: never call Yahoo; use cached data and the DEMO sample companies"><input type="checkbox" id="opt-offline"><span>Offline</span></label>
     <button id="theme-btn" class="btn ghost" title="Light / dark theme">◐</button>
-    <a class="btn ghost" href="/" title="Back to the original globe tracker">← Globe tracker</a>
+    <a class="world-btn" href="/world" title="World View: the live 3D market globe for the USA and India"><span class="globe-ic">🌐</span>World View</a>
   </div>
 </header>
 <div id="ib-shell">
-  <nav id="ib-nav"></nav>
+  <nav id="ib-nav-wrap"><a class="world-card" href="/world" title="Open the live 3D market globe"><span class="globe-ic">🌐</span><b>World View</b><small>Live 3D globe · USA &amp; India</small></a><div id="ib-nav"></div></nav>
   <main id="ib-main">
     <div id="tool-head"></div>
     <form id="tool-form" autocomplete="off"></form>

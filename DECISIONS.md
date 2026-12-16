@@ -24,3 +24,4 @@
 - Report scheduler runs inside the server process (a daemon thread that checks every minute) and writes files to the local reports/ folder; nothing is emailed or uploaded. It does not start under pytest.
 - User profiles live in their own store kind (user_profile) so editing them can never touch app settings.
 - The globe tracker gets one small gold "Bonrein IB Suite →" link under its logo; nothing else in the original page changed.
+- 2026-12-16, one website: Bonrein serves `/` and the globe moves to `/world` (with `/globe` and `/ib` kept as aliases so no bookmark breaks). The globe's code is untouched apart from its name (World View), its back button and the favicon. The 'Multiple instances of Three.js' console warning comes from the vendored globe.gl bundle and is harmless, so the third-party file is left as is.

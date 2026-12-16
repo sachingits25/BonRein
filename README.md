@@ -16,7 +16,7 @@ An interactive 3D globe (NASA Blue Marble imagery) of 1,000+ US and Indian compa
 - **Strategy Lab:** a backtest of 6 fund-style strategies across both markets with trading costs, plus what each would buy today.
 
 ## Bonrein IB Suite
-Open **http://localhost:8000/ib** (or click the gold **Bonrein IB Suite →** button under the globe's logo). It is a separate investment-banking workspace in the same app: 33 tools, no API keys, US ($) and Indian (₹, lakh/crore) companies, and every input can be typed by hand or loaded from an uploaded Excel/CSV file.
+One website, two sections. **http://localhost:8000** opens Bonrein, the investment-banking workspace. Its big gold **🌐 World View** button (top right, and the card at the top of the menu) opens the 3D market globe at **/world**, and the globe's **← Bonrein home** button brings you back. The old address /ib still works. Bonrein has 33 tools, no API keys, US ($) and Indian (₹, lakh/crore) companies, and every input can be typed by hand or loaded from an uploaded Excel/CSV file.
 
 | Area | Tools |
 |---|---|

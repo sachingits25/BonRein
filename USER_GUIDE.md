@@ -6,7 +6,7 @@ Bonrein is an investment-banking workspace that runs on your own computer. It ne
 
 ## Start it
 1. Double-click `run.bat` (or run `.venv\Scripts\python -m uvicorn app:app --app-dir src --port 8000`).
-2. Open http://localhost:8000/ib. The globe tracker is still at http://localhost:8000; its gold **Bonrein IB Suite →** button leads here.
+2. Open http://localhost:8000 (`run.bat` does this for you). Bonrein is the home page. Click the big **🌐 World View** button (top right, or the card at the top of the left menu) for the live 3D globe at http://localhost:8000/world; its **← Bonrein home** button brings you back. Old /ib bookmarks still work.
 
 ## The screen
 - **Top bar**

@@ -44,7 +44,7 @@ kbd { font-size: 10px; border: 1px solid var(--line2); border-radius: 4px; paddi
 
 /* layout */
 #ib-shell { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 56px); }
-#ib-nav { border-right: 1px solid var(--line); background: var(--panel); padding: 12px 0; position: sticky; top: 56px; height: calc(100vh - 56px); overflow: auto; }
+#ib-nav-wrap { border-right: 1px solid var(--line); background: var(--panel); padding: 12px 0; position: sticky; top: 56px; height: calc(100vh - 56px); overflow: auto; }
 #ib-nav .grp { font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); padding: 14px 16px 4px; font-weight: 700; }
 #ib-nav a { display: flex; gap: 8px; padding: 6px 16px; text-decoration: none; color: var(--ink); border-left: 3px solid transparent; font-size: 13.5px; }
 #ib-nav a:hover { background: var(--panel2); }
@@ -123,7 +123,7 @@ table.data tr.flag td { color: var(--muted); text-decoration: line-through; }
 .kv div span:first-child { color: var(--muted); }
 .textblock { line-height: 1.55; white-space: pre-wrap; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 1100px) { .row2 { grid-template-columns: 1fr; } #ib-shell { grid-template-columns: 1fr; } #ib-nav { position: static; height: auto; } }
+@media (max-width: 1100px) { .row2 { grid-template-columns: 1fr; } #ib-shell { grid-template-columns: 1fr; } #ib-nav-wrap { position: static; height: auto; } }
 
 /* RAG checklist */
 .rag { display: flex; flex-direction: column; gap: 6px; }
@@ -166,3 +166,15 @@ table.data tr.flag td { color: var(--muted); text-decoration: line-through; }
 #palette-list span { color: var(--muted); font-size: 12px; }
 .tip { position: fixed; z-index: 60; max-width: 320px; background: var(--navy); color: #fff; border: 1px solid var(--gold); padding: 7px 10px; border-radius: 6px; font-size: 12px; line-height: 1.4; pointer-events: none; opacity: 0; transition: opacity .12s; }
 .tip.show { opacity: 1; }
+
+/* World View (the 3D globe section) */
+.world-btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 99px; background: var(--gold); color: var(--navy);
+  font-weight: 800; font-size: 14px; letter-spacing: .04em; text-decoration: none; box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
+.world-btn:hover { filter: brightness(1.1); }
+.world-btn .globe-ic { font-size: 20px; line-height: 1; }
+.world-card { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 12px 8px; padding: 14px 8px; border-radius: 10px;
+  text-decoration: none; color: #fff; background: radial-gradient(circle at 30% 25%, #1f4e8c, var(--navy) 70%); border: 1px solid var(--gold); }
+.world-card:hover { filter: brightness(1.15); }
+.world-card .globe-ic { font-size: 40px; line-height: 1.1; }
+.world-card b { font-size: 15px; letter-spacing: .08em; color: var(--gold); }
+.world-card small { font-size: 11px; color: #c9d3e3; }
