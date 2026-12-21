@@ -358,3 +358,6 @@ table.data tr.flag td { color: var(--muted); text-decoration: line-through; }
 /* the top bar and the price tape stay dark in both themes: their quiet text and up/down use the dark-theme steps */
 #ib-top kbd { color: #9DB3B5; border-color: rgba(255,255,255,.25); }
 .tape .up { color: #3ECF8E; } .tape .down { color: #FF7B7B; }
+
+/* laptop widths: three section tabs need room, so Bookmarks shows its icon (it keeps its name for screen readers) */
+@media (max-width: 1500px) and (min-width: 801px) { #ib-top .bm-lbl, #palette-btn kbd { display: none; } .gticker .muted { max-width: 150px; } #ib-top { gap: 12px; } }

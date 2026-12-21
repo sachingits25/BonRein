@@ -44,3 +44,11 @@ def test_bookmarks_persist_in_store():
     finally:
         c.delete(f"/api/ib/store/bookmark/{b['id']}")
     assert store.get("bookmark", b["id"]) is None
+
+
+def test_personal_tracker_is_reachable_from_every_section():
+    """First-time-setup round: run.bat opens /, which had no way to reach /me."""
+    from pathlib import Path
+    web = Path(__file__).resolve().parents[1] / "web"
+    for f in ("ib.html", "index.html", "ib-home.js"):
+        assert 'href="/me"' in (web / f).read_text(encoding="utf-8"), f

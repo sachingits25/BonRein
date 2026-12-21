@@ -48,6 +48,7 @@ function renderHome() {
         <div class="h-cta">
           <a class="cta gold" href="#/dashboard">Enter dashboard <span>→</span></a>
           <a class="world-btn big" href="/world" title="The live 3D market globe"><span class="globe-ic">🌐</span><span class="wv-txt">World View</span></a>
+          <a class="cta glass" href="/me" title="Your own money: accounts, budget, investments, goals. Private and encrypted on this computer">₹ My money</a>
           <a class="cta glass" href="#/bookmarks">🔖 Bookmarks</a>
         </div>
         <div class="h-stats">

@@ -1,17 +1,33 @@
-# yfinance
+# Bonrein
+
+One finance app on your own computer, in three parts:
+- **My money** (`/me`): your accounts, budget, investments, insurance, goals and tax, encrypted on this computer. Drop a bank statement on the first screen to see where your money went before you set anything up.
+- **Bonrein IB suite** (`/`): 34 professional tools (DCF, comps, LBO, merger model and more) with Excel export.
+- **World View** (`/world`): a 3D globe of about 2,700 companies in 23 markets, with forecasts that show their own track record.
+
+## Quick start (Windows)
+1. Install Python 3.12, then in this folder run `py -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
+2. Double-click `run.bat`. Your browser opens at http://localhost:8000 once the app is ready (about 20 seconds).
+3. Click **₹ My money** (top right, or on the home page) to start your private tracker.
+
+Everything stays on this computer. Read **REPORT.md** for what is proven, including how accurate the forecasts really are, and **NEEDS_ME.md** for the few things that need your own accounts or keys. Tests: `.venv\Scripts\python -m pytest`.
+
+---
+
+## World View (formerly the yfinance globe)
 
 An interactive 3D globe (NASA Blue Marble imagery) of about 2,700 companies in 23 stock markets (USA, India, China, Hong Kong, Japan, Korea, Taiwan, UK, Germany, France, Netherlands, Switzerland, Italy, Spain, Sweden, Canada, Brazil, Mexico, Australia, Singapore, Saudi Arabia, South Africa, Indonesia): each glowing column sits at a company's headquarters with height set by its market value, or switch to "Land = value" to see each country's land divided between its companies by valuation. Click a company for a full-screen research page and an **AI analyst** that answers what-if questions using that company's own history.
 
 ## Features
 - **3D globe:** 1,000+ companies (S&P 500 and Nifty 500). Land is split between companies by a quota-based allocation, so each company's area matches its valuation share and grows outward from its headquarters.
 - **Live data:** digital New York and Mumbai clocks with market open/close countdowns, live index prices (S&P 500, NASDAQ, Dow, VIX, Nifty 50, Sensex, Bank Nifty, USD/INR) and a scrolling ticker tape.
-- **Wall Street look, scrollable home page:** black and white theme. The globe sits at the top with a slow-scrolling live news crawl and a price tape. Scrolling down reveals Markets today (gainers, losers, breadth, sector moves), AI/ML forecasts, a live news grid, and the Strategy Lab.
+- **Scrollable home page:** deep teal theme. The globe sits at the top with a slow-scrolling live news crawl and a price tape. Scrolling down reveals Markets today (gainers, losers, breadth, sector moves), AI/ML forecasts, a live news grid, and the Strategy Lab.
 - **AI/ML forecast:** gradient-boosted trees trained on about 1,000 stocks together (1.05 million examples) estimate the chance a stock rises, and the chance it beats the typical stock, over 1 week and 1 month. 4,000 Monte Carlo paths give the likely range, shown as an animation. The site shows the model's real test scores.
 - **Mini AI chatbot:** a floating button on every page. It knows which company you have open, or answers about any company from the home page.
 - **Built-in what-if analyst (no API key needed):** `src/local_ai.py` works out which company and what kind of question you mean (forecast, CEO change, recession, oil/rates/legal shock, worst crashes, comparison, risk), measures the answer from the stock's own history (how it behaved after its biggest past shocks, how it did in 2008/COVID/2022 against the index) and the ML forecast, then writes bear / base / bull scenarios.
 - **Optional Claude upgrade** (`claude-opus-5-5`): if an API key is ever added, the chat switches to Claude automatically. Ask "what if the CEO is removed?" and it finds this company's comparable past events (web search), **measures** how the stock actually moved after each one compared with its index (tool calls on the local price data), then gives bear / base / bull scenarios.
 - **Full company page:** candlestick chart of the entire history with 1M to MAX ranges, decade buttons (1980s, 1990s and so on) and a custom date picker, with stats that update for whatever period is on screen. Also 50- and 200-day moving averages, volume, yearly returns, a crash/drawdown chart, financial statements, dividends and splits, analyst targets and ratings, institutional owners, leadership, news, and every raw data field.
-- **Company deep-dive:** every company's **full** price history (back to 1962 for US stocks, 1990s for Indian), risk and return stats, a live quote, and a quant score.
+- **Company deep-dive:** every company's **full** price history (back to 1962 for US stocks, 1990s for Indian), risk and return stats, a live quote, and a style score (a description, not a forecast).
 - **Fund lenses:** how AQR (momentum, low-vol), Man AHL (trend), Renaissance / D.E. Shaw (mean reversion), Bridgewater (risk parity) and Berkshire (quality-value) style rules see the stock.
 - **Strategy Lab:** a backtest of 6 fund-style strategies across both markets with trading costs, plus what each would buy today.
 
@@ -28,7 +44,7 @@ One website, two sections. **http://localhost:8000** opens Bonrein's animated ho
 | Credit & derivatives | Bond calculator · Black-Scholes · Credit analysis · Capital structure optimiser |
 | Tools | Excel upload & auto charts · CAGR · Scenario manager · Report scheduler · User profiles |
 
-Every table exports to Excel, every chart to PNG, and most pages to PDF or PowerPoint. Tick **Offline** in the top bar for demo companies (DEMO, DEMO-A…E, DEMOIN.NS) that work without internet. Code: `bonrein/ib/`; tests: `.venv\Scripts\python -m pytest` (182 tests). Read **USER_GUIDE.md** for a walkthrough, **VALIDATION.md** for how the maths was checked (including against Excel's own PRICE, DURATION, YIELD and IRR), **DECISIONS.md** for design choices and **CHANGELOG.md** for what changed.
+Every table exports to Excel, every chart to PNG, and most pages to PDF or PowerPoint. Tick **Offline** in the top bar for demo companies (DEMO, DEMO-A…E, DEMOIN.NS) that work without internet. Code: `bonrein/ib/`; tests: `.venv\Scripts\python -m pytest` (over 400 tests). Read **USER_GUIDE.md** for a walkthrough, **VALIDATION.md** for how the maths was checked (including against Excel's own PRICE, DURATION, YIELD and IRR), **DECISIONS.md** for design choices and **CHANGELOG.md** for what changed.
 
 *For educational and analytical use only. Not investment advice.*
 
