@@ -399,3 +399,39 @@ table.wtable .muted { color: #6b7380; }
 /* shared switch in the bottom-left bar, where "← Bonrein" was */
 #ww-bar .sx-switch { background: rgba(10, 15, 23, .7); }
 #ww-bar .sx-switch a { cursor: none; }
+
+/* ---------- phone (mission Outcome 3: every screen at phone size) ---------- */
+@media (max-width: 700px) {
+  .cp-top { flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; }
+  .cp-top .grow { flex: 1 1 calc(100% - 90px); order: 1; }
+  .cp-top #cp-back { order: 0; }
+  .cp-top > div:nth-child(3) { order: 2; flex: 1 1 auto; }
+  .cp-top .cp-mini, .cp-top .score { display: none; }
+  .cp-top #cp-ask { order: 3; }
+  .co-name { font-size: 19px; }
+  .co-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp-body { padding: 12px !important; }
+  .card { padding: 14px !important; }
+  .three, .four, .newsgrid, .picks, .lenses { grid-template-columns: 1fr !important; }
+  .period { grid-template-columns: repeat(2, 1fr) !important; }
+  #ww-bar { left: 10px; bottom: 12px; transform: scale(.9); transform-origin: left bottom; }
+}
+@media (max-width: 700px) {
+  #top { flex-wrap: wrap; gap: 8px; padding: 10px !important; }
+  .clock { min-width: 0; flex: 1 1 calc(50% - 8px); padding: 10px 12px 8px; }
+  .clock-head { font-size: 9px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .digits { font-size: 24px; }
+  .clock-sub { font-size: 11px; flex-wrap: wrap; gap: 4px; }
+}
+
+/* the company page has its own Back button; the floating bar would cover the forecast text */
+body.cp-open #ww-bar { display: none; }
+@media (max-width: 700px) {
+  .intro, #intro { left: 10px !important; right: 10px !important; width: auto !important; max-width: calc(100vw - 20px); transform: none !important; }
+  .intro-title { font-size: 22px; }
+  .intro-cards { flex-direction: column; align-items: stretch; gap: 8px; }
+  .mk-card { width: auto; padding: 10px 14px; }
+}
+.hero-bottom { overflow: hidden; max-width: 100vw; }
+.crawl { min-width: 0; max-width: 100vw; }
+#trail { overflow: hidden; }

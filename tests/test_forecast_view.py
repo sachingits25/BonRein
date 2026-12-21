@@ -41,13 +41,15 @@ def test_numbers_come_from_the_model(fake):
     widths = [d["high"] - d["low"] for d in f["days"]]
     assert all(b > a for a, b in zip(widths, widths[1:]))
     assert len(f["days"]) == 20 and f["days"][0]["date"] == "2026-12-21"     # next business day after a Friday
+    dates = [d["date"] for d in f["days"]]
+    assert "2026-12-25" not in dates                                         # Christmas: Indian exchanges shut
 
 
 def test_explanation_order_and_words(fake):
     s = FV.build("ABC.NS", "ABC Ltd")["horizons"]["5"]["sentences"]
     assert list(s)[:6] == ["range", "sure", "money", "reasons", "wrong", "record"]
     assert "53 in 100" in s["sure"] and "coin toss" in s["sure"]
-    assert "Rs 10,000" in s["money"] and "₹" in s["money"]
+    assert "₹10,000" in s["money"] and "Rs " not in s["money"]
     assert "rose over the past week" in s["reasons"]
     assert "does not beat" in s["record"] and "Trust the range" in s["honest"]
 
@@ -69,3 +71,8 @@ def test_unknown_ticker_and_missing_files(fake, tmp_path, monkeypatch):
 @pytest.mark.parametrize("p,word", [(0.51, "coin toss"), (0.45, "slight lean"), (0.62, "a lean"), (0.80, "strong lean")])
 def test_sureness_words(p, word):
     assert word in FV.sureness(p)
+
+
+def test_rounding_matches_the_browser():
+    # half up, like JavaScript's toLocaleString: 1178.5 -> 1,179 (Python's default would give 1,178)
+    assert FV._money(1178.5, "₹") == "₹1,179" and FV._money(2.345, "$") == "$2.35"

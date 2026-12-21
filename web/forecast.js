@@ -27,9 +27,9 @@
       </div>
       <div class="qf-read" aria-live="polite"></div>
       <svg class="qf-chart" role="img" aria-label="Past prices, then the forecast range opening day by day"></svg>
-      <div class="qf-hint">Hover or drag across the shaded days to see any day.</div>
+      <div class="qf-hint">Hover or drag across the shaded days to see any day. Replay draws it again.</div>
       <div class="qf-explain"></div></div>`;
-    el.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { st.h = +b.dataset.h; press(el, "[data-h]", b); draw(true); }));
+    el.querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => { st.h = +b.dataset.h; press(el, "[data-h]", b); draw(true); explain(); }));
     el.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => { st.view = b.dataset.v; localStorage.setItem("qf.view", st.view); press(el, "[data-v]", b); explain(); }));
     el.querySelector("[data-replay]").addEventListener("click", () => draw(true));
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { draw(true); io.disconnect(); } }, { threshold: 0.3 });
@@ -87,7 +87,7 @@
       const [b, m] = bandPath(days.length); band.setAttribute("d", b); mid.setAttribute("d", m);
       wire(geo); readout(st.h - 1); return;
     }
-    svg.classList.remove("done"); svg.classList.add("play");
+    svg.classList.remove("done"); svg.classList.add("play"); wire(geo);
     const t0 = performance.now(), D1 = 900, D2 = 300, D3 = 1400;
     const step = (now) => {
       const t = now - t0;
@@ -95,7 +95,7 @@
         const k = Math.min(1, (t - D1 - D2) / D3), n = Math.max(1, Math.ceil((1 - (1 - k) ** 2) * days.length));
         const [b, m] = bandPath(n); band.setAttribute("d", b); mid.setAttribute("d", m);
         readout(n - 1, true);
-        if (k >= 1) { svg.classList.add("done"); wire(geo); readout(st.h - 1); return; }
+        if (k >= 1) { svg.classList.add("done"); readout(st.h - 1); return; }
       }
       st.raf = requestAnimationFrame(step);
     };
@@ -123,10 +123,10 @@
     const ch = d.mid / last - 1;
     const p = Math.round(d.p_up * 100);
     st.el.querySelector(".qf-read").innerHTML = `
-      <div class="qf-day">${esc(dWords(d.date))} <small>· ${d.day} trading day${d.day > 1 ? "s" : ""} ahead${d.model_horizon ? "" : " · between the model's 1-, 5- and 20-day forecasts"}</small></div>
-      <div class="qf-nums"><b class="qf-mid">${esc(fmt(d.mid, f))}</b> <span class="${ch >= 0 ? "up" : "down"}">${pctS(ch)}</span>
+      <div class="qf-day">${esc(dWords(d.date))} · ${d.day} market day${d.day > 1 ? "s" : ""} from now · today ${esc(fmt(last, f))}</div>
+      <div class="qf-nums"><span class="qf-lbl">Most likely</span> <b class="qf-mid">${esc(fmt(d.mid, f))}</b> <span class="${Math.abs(ch) < 0.005 ? "flat" : ch > 0 ? "up" : "down"}">${Math.abs(ch) < 0.005 ? "≈ no change" : pctS(ch)}</span>
         <span class="qf-rng">8 in 10: ${esc(fmt(d.low, f))} – ${esc(fmt(d.high, f))}</span>
-        <span class="qf-p">${p} in 100 higher <small>(${d.p_from}-day model)</small></span></div>
+        <span class="qf-p">${p} in 100 chance of higher <small>(from the ${HZ[d.p_from]} forecast)</small></span></div>
       ${opening ? "" : `<div class="qf-say">${esc(daySentence(d, last))}</div>`}`;
   }
   function daySentence(d, last) {
@@ -139,10 +139,10 @@
   function explain() {
     const f = st.f, h = f.horizons[String(st.h)], s = h.sentences, box = st.el.querySelector(".qf-explain");
     if (st.view === "simple") {
-      const blocks = [["Likely range", s.range], ["How sure", s.sure], ["What ₹10,000 could become", s.money], ["Three strongest reasons", s.reasons],
+      const blocks = [["Likely range (8 times in 10)", s.range], ["How sure", s.sure], ["What ₹10,000 could become", s.money], ["Three strongest reasons", s.reasons],
                       ["What could make it wrong", s.wrong], ["Track record", s.record]];
-      box.innerHTML = `<p class="qf-honest">${esc(s.honest)}</p><ol class="qf-steps">${blocks.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join("")}</ol>
-        <p class="qf-note">This is a statistical forecast, not advice. As of ${esc(f.as_of)} close · models trained ${esc(f.trained || "")}.</p>`;
+      box.innerHTML = `<p class="qf-honest">${esc(s.honest)}</p><p class="qf-note">About the next ${HZ[st.h]}:</p><ol class="qf-steps">${blocks.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join("")}</ol>
+        <p class="qf-note">This is a statistical forecast, not advice. Prices to the close on ${esc(dWords(f.as_of))} · models trained ${esc(f.trained || "")}.</p>`;
       return;
     }
     const rows = [1, 5, 20].map((k) => { const x = f.horizons[String(k)], r = x.record || {};

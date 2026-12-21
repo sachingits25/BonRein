@@ -3,7 +3,8 @@ Read MISSION.md, PLAN.md (ticks + Status), DECISIONS.md (Mission section), REPOR
 - 2026-12-21: quant pipeline, 20 experiments, sealed final test opened once (ranges 79-81% hold; direction = coin toss) -> EXPERIMENTS.md
 - 2026-12-21: vault (SQLCipher), passkey + TOTP, CSRF/CSP/host guards, importers (100k rows 7.3s -> 3.9s), feeds
 - 2026-12-21: ledger engine + /me tracker UI (Home/Money/Invest/Plan); 390 tests; screenshots _backup/shots_me_v2
-- NEXT: `python -m quant train` writes today's forecasts -> Outcome 2 forecast screen; then attacker + beginner subagent reviews.
+- 2026-12-21: attack review done (2 holes fixed + tests); quant train (2,654 forecasts, 23 markets); World View forecast card; beginner review explained it correctly; fixes: horizon sync, exchange holidays, rounding, wording, phone CSS.
+- NEXT: re-check World View phone width (last fix: #trail overflow, unverified); rerun full suite when CPU idle (one timing test flaked during training); insurance view; design pass on IB pages; improvement rounds.
 
 # Bonrein IB Suite: progress
 

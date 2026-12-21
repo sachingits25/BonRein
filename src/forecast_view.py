@@ -25,6 +25,28 @@ CUR = {"US": "$", "IN": "₹", "JP": "¥", "KR": "₩", "CN": "¥", "HK": "HK$",
        "CH": "CHF ", "IT": "€", "ES": "€", "SE": "kr ", "CA": "C$", "BR": "R$", "MX": "MX$", "AU": "A$", "SG": "S$", "SA": "SAR ",
        "ZA": "R ", "ID": "Rp "}
 MARKET_NAME = {"US": "US", "IN": "Indian"}
+CAL = {"US": "XNYS", "IN": "XBOM", "JP": "XTKS", "KR": "XKRX", "CN": "XSHG", "HK": "XHKG", "TW": "XTAI", "GB": "XLON", "DE": "XFRA",
+       "FR": "XPAR", "NL": "XAMS", "CH": "XSWX", "IT": "XMIL", "ES": "XMAD", "SE": "XSTO", "CA": "XTSE", "BR": "BVMF", "MX": "XMEX",
+       "AU": "XASX", "SG": "XSES", "SA": "XSAU", "ZA": "XJSE", "ID": "XIDX"}
+
+
+def trading_days(mk: str, after: pd.Timestamp, n: int) -> list[pd.Timestamp]:
+    """The next n sessions of the stock's own exchange (holidays skipped); plain weekdays if no calendar is known."""
+    start = after + pd.Timedelta(days=1)
+    days: list[pd.Timestamp] = []
+    try:
+        import exchange_calendars as xc
+        cal = xc.get_calendar(CAL[mk])          # holidays are only known as far as the exchange has published them
+        last = pd.Timestamp(cal.last_session).tz_localize(None) if pd.Timestamp(cal.last_session).tzinfo else pd.Timestamp(cal.last_session)
+        if start <= last:
+            s = cal.sessions_in_range(start, last)
+            days = [pd.Timestamp(d).tz_localize(None) if pd.Timestamp(d).tzinfo else pd.Timestamp(d) for d in s][:n]
+    except Exception:
+        days = []
+    if len(days) < n:                            # beyond the published calendar: weekdays
+        nxt = (days[-1] if days else after) + pd.Timedelta(days=1)
+        days += list(pd.bdate_range(nxt, periods=n - len(days)))
+    return days
 
 
 @lru_cache(maxsize=2)
@@ -43,7 +65,13 @@ def table():
     return _load(p.stat().st_mtime)
 
 
+def _half_up(v: float, places: int) -> float:
+    from decimal import ROUND_HALF_UP, Decimal
+    return float(Decimal(repr(v)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+
+
 def _money(v: float, sym: str) -> str:
+    v = _half_up(v, 2 if v < 1000 else 0)
     if sym == "₹":
         s = f"{v:,.2f}" if v < 1000 else f"{v:,.0f}"
         # Indian grouping for the integer part
@@ -102,7 +130,7 @@ def build(ticker: str, name: str | None = None) -> dict:
     asof = pd.Timestamp(r["date"])
     nm = name or ticker
     qz = {h: [float(r[f"q{a}_{h}"]) / (sigma * math.sqrt(h)) for a in (10, 50, 90)] for h in HORIZONS}
-    dates = pd.bdate_range(asof + pd.Timedelta(days=1), periods=20)
+    dates = trading_days(mk, asof, 20)
     days = []
     for d in range(1, 21):
         z = _interp_z(qz, d)
@@ -133,7 +161,7 @@ def _date_words(iso: str) -> str:
 
 
 def sentences(nm, h, date, p, base, lo, mid, hi, last, sym, sigma, why, rec, mk) -> dict:
-    days = f"{h} trading day{'s' if h != 1 else ''}"
+    days = f"{h} market day{'s' if h != 1 else ''}"
     out = {}
     out["range"] = (f"By {_date_words(date)} ({days}), {nm} will most likely be between {_money(lo, sym)} and {_money(hi, sym)}, "
                     f"around {_money(mid, sym)} in the middle. Today it is {_money(last, sym)}.")
@@ -141,25 +169,29 @@ def sentences(nm, h, date, p, base, lo, mid, hi, last, sym, sigma, why, rec, mk)
     out["sure"] = (f"{n} in 100 chance it ends higher: {sureness(p)}. "
                    f"For comparison, any stock in these markets ended higher {round(base * 100)} times in 100 over {days}.")
     a, m, b = (10000 * x / last for x in (lo, mid, hi))
-    fx = "" if mk == "IN" else " (before any change in the exchange rate)"
-    out["money"] = (f"Rs 10,000 put in today would most likely be about {_rs(m)} after {days}{fx}, "
+    fx = "" if mk == "IN" else f" (if the rupee's value against the {'dollar' if sym == '$' else 'local currency'} stays the same)"
+    out["money"] = (f"₹10,000 put in today would most likely be about {_rs(m)} after {days}{fx}, "
                     f"and 8 times in 10 somewhere between {_rs(a)} and {_rs(b)}.")
     if why:
-        parts = [f"{w['words']} (pushes {'up' if w['toward'] == 'up' else 'down'})" for w in why[:3]]
-        out["reasons"] = "The three things the model weighed most: " + "; ".join(parts) + "."
+        parts = [f"{w['words']} (points to {'higher' if w['toward'] == 'up' else 'lower'})" for w in why[:3]]
+        out["reasons"] = ("The three things the model weighed most: " + "; ".join(parts) + ". These are patterns it found in "
+                          "past prices of thousands of stocks (for example, a weak week is often followed by a small bounce), "
+                          "not facts about the company.")
     else:
         out["reasons"] = "This model does not break its call into reasons."
     swing = sigma * math.sqrt(h) * 100
-    out["wrong"] = (f"A normal {days} move for this stock is about ±{swing:.1f}%, so a surprise either way is ordinary. "
-                    "The model reads only prices and trading volumes: it knows nothing about results, news, announcements "
-                    "or a market-wide shock, any of which can push the price outside the range (2 times in 10 it lands outside anyway).")
+    out["wrong"] = (f"Over {days} this stock usually moves up or down by about {swing:.1f}%, so a surprise either way is ordinary. "
+                    "The model reads only past prices and how many shares were traded: it knows nothing about results, news, announcements "
+                    "or a crash of the whole market, any of which can push the price outside the range (2 times in 10 it lands outside anyway).")
     if rec:
         beats = rec.get("beats_best_rule")
         out["record"] = (f"Tested once on {rec.get('markets', 21)} markets it had never seen ({rec.get('period', '2020-2026')}): "
                          f"its up-or-down call was right {rec['right_per_100']:.0f} times in 100, against "
-                         f"{rec['best_rule_per_100']:.0f} for the best simple rule (\"always up\" or \"last week continues\"). "
-                         + ("It beats that rule, but only just. " if beats else "It does not beat that rule, so treat the up-or-down chance as a coin toss. ")
-                         + f"The 80% range held {rec['range80_holds_pct']:.0f} times in 100, as it should.")
+                         f"{rec['best_rule_per_100']:.0f} for "
+                         + ("simply guessing \"up\" every time. " if rec.get("always_up_per_100", 0) >= rec.get("last_week_per_100", 0)
+                            else "simply assuming last week's direction continues. ")
+                         + ("It beats that guess, but only just. " if beats else "It does not beat that guess, so treat the up-or-down chance as a coin toss. ")
+                         + f"Its 8-in-10 range really held {rec['range80_holds_pct']:.0f} times in 100, as it should.")
         out["honest"] = ("Trust the range, not the arrow." if not beats else "The range is reliable; the up-or-down lean is weak.")
     else:
         out["record"] = "No track record yet."

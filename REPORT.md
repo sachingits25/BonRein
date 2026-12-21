@@ -9,7 +9,9 @@
 
 **Proven:** 390 tests pass. Net worth matches a hand-totalled household to the paisa (-Rs 22,45,864.62). Importing the same 261-row statement twice adds 0 duplicates. 100,000-row CSV imports in 3.9 s (was 7.3 s). Every number carries Live / Delayed / End of day / Stale / No data / Your entry, and a broken feed shows "No price, shown at cost", never a made-up price. The vault is AES-256 (SQLCipher) with the key in Windows Credential Manager. Screens were checked in light and dark at phone and desktop size (`_backup/shots_me_v2`).
 
-**Still fails / not built:** the animated forecast screen (Outcome 2), insurance and tax, an outside attack review, and a "never bought a share" review.
+**Also done:** the forecast card in World View (open any stock), an income-tax estimate, an outside attack review (2 holes fixed) and a "never bought a share" review that explained the forecast correctly.
+
+**Still fails / not built:** the insurance policies view, a design pass on the IB pages, and the World View phone layout (partly fixed).
 
 **Needs you (NEEDS_ME.md):** a broker API key for true live prices, an NSE data licence for announcements, your choice of news RSS, an IBJA licence for Indian retail gold, and trusting a certificate to use it on your phone.
 

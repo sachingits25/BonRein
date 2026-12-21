@@ -29,3 +29,4 @@ segno
 webauthn
 argon2-cffi
 lightgbm
+exchange_calendars
