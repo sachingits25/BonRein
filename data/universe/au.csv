@@ -1,0 +1,201 @@
+ticker,symbol,name,sector,industry,market
+360.AX,360,Life360,Information Technology,Information Technology,AU
+4DX.AX,4DX,4DMedical,Healthcare,Healthcare,AU
+A2M.AX,A2M,a2 Milk Company,Consumer Staples,Consumer Staples,AU
+AAI.AX,AAI,Alcoa,Materials,Materials,AU
+AFI.AX,AFI,Australian Foundation Investment Company,Financials,Financials,AU
+AGL.AX,AGL,AGL Energy,Utilities,Utilities,AU
+AIA.AX,AIA,Auckland International Airport Limited,Industrials,Industrials,AU
+ALD.AX,ALD,Ampol,Energy,Energy,AU
+ALK.AX,ALK,Alkane Resources,Materials,Materials,AU
+ALL.AX,ALL,Aristocrat Leisure,Consumer Discretionary,Consumer Discretionary,AU
+ALQ.AX,ALQ,ALS,Industrials,Industrials,AU
+ALX.AX,ALX,Atlas Arteria,Industrials,Industrials,AU
+AMC.AX,AMC,Amcor,Materials,Materials,AU
+AMP.AX,AMP,AMP,Financials,Financials,AU
+ANN.AX,ANN,Ansell,Healthcare,Healthcare,AU
+ANZ.AX,ANZ,Australia & New Zealand Banking Group,Financials,Financials,AU
+APA.AX,APA,APA Group,Utilities,Utilities,AU
+APE.AX,APE,Eagers Automotive,Consumer Discretionary,Consumer Discretionary,AU
+ARB.AX,ARB,ARB Corporation,Consumer Discretionary,Consumer Discretionary,AU
+ARG.AX,ARG,Argo Investments,Financials,Financials,AU
+ASB.AX,ASB,Austal,Industrials,Industrials,AU
+ASK.AX,ASK,Abacus Storage King,Real Estate,Real Estate,AU
+ASX.AX,ASX,ASX,Financials,Financials,AU
+AUB.AX,AUB,AUB Group,Financials,Financials,AU
+AZJ.AX,AZJ,Aurizon,Industrials,Industrials,AU
+BEN.AX,BEN,Bendigo & Adelaide Bank,Financials,Financials,AU
+BFL.AX,BFL,BSP Financial Group,Financials,Financials,AU
+BGA.AX,BGA,Bega Cheese,Consumer Staples,Consumer Staples,AU
+BGL.AX,BGL,Bellevue Gold,Materials,Materials,AU
+BHP.AX,BHP,BHP,Materials,Materials,AU
+BOQ.AX,BOQ,Bank of Queensland,Financials,Financials,AU
+BPT.AX,BPT,Beach Energy,Energy,Energy,AU
+BRG.AX,BRG,Breville Group,Consumer Discretionary,Consumer Discretionary,AU
+BSL.AX,BSL,BlueScope,Materials,Materials,AU
+BWP.AX,BWP,BWP Trust,Real Estate,Real Estate,AU
+BXB.AX,BXB,Brambles,Industrials,Industrials,AU
+CAR.AX,CAR,CAR Group,Communication Services,Communication Services,AU
+CBA.AX,CBA,Commonwealth Bank,Financials,Financials,AU
+CDA.AX,CDA,Codan,Information Technology,Information Technology,AU
+CEN.AX,CEN,Contact Energy,Utilities,Utilities,AU
+CGF.AX,CGF,Challenger,Financials,Financials,AU
+CHC.AX,CHC,Charter Hall,Real Estate,Real Estate,AU
+CIA.AX,CIA,Champion Iron,Materials,Materials,AU
+CIP.AX,CIP,Centuria Industrial REIT,Real Estate,Real Estate,AU
+CLW.AX,CLW,Charter Hall Long WALE REIT,Real Estate,Real Estate,AU
+CMM.AX,CMM,Capricorn Metals,Materials,Materials,AU
+CNU.AX,CNU,Chorus,Communication Services,Communication Services,AU
+COH.AX,COH,Cochlear,Healthcare,Healthcare,AU
+COL.AX,COL,Coles Group,Consumer Staples,Consumer Staples,AU
+CPU.AX,CPU,Computershare,Information Technology,Information Technology,AU
+CQR.AX,CQR,Charter Hall Retail REIT,Real Estate,Real Estate,AU
+CSC.AX,CSC,Capstone Copper,Materials,Materials,AU
+CSL.AX,CSL,CSL,Healthcare,Healthcare,AU
+CTD.AX,CTD,Corporate Travel Management,Consumer Discretionary,Consumer Discretionary,AU
+CWY.AX,CWY,Cleanaway,Industrials,Industrials,AU
+CYL.AX,CYL,Catalyst Metals,Materials,Materials,AU
+DBI.AX,DBI,Dalrymple Bay Infrastructure,Industrials,Industrials,AU
+DNL.AX,DNL,Dyno Nobel,Materials,Materials,AU
+DOW.AX,DOW,Downer Group,Industrials,Industrials,AU
+DRO.AX,DRO,Droneshield,Industrials,Industrials,AU
+DRR.AX,DRR,Deterra Royalties,Materials,Materials,AU
+DXS.AX,DXS,Dexus,Real Estate,Real Estate,AU
+DYL.AX,DYL,Deep Yellow,Energy,Energy,AU
+EBO.AX,EBO,EBOS Group,Healthcare,Healthcare,AU
+EDV.AX,EDV,Endeavour Group,Consumer Staples,Consumer Staples,AU
+EMR.AX,EMR,Emerald Resources,Materials,Materials,AU
+EOS.AX,EOS,Electro Optic Systems Holdings,Industrials,Industrials,AU
+EVN.AX,EVN,Evolution Mining,Materials,Materials,AU
+EVT.AX,EVT,EVT,Communication Services,Communication Services,AU
+FBU.AX,FBU,Fletcher Building,Industrials,Industrials,AU
+FLT.AX,FLT,Flight Centre Travel Group,Consumer Discretionary,Consumer Discretionary,AU
+FMG.AX,FMG,Fortescue,Materials,Materials,AU
+FPH.AX,FPH,Fisher & Paykel Healthcare,Healthcare,Healthcare,AU
+FRW.AX,FRW,Freightways Group,Industrials,Industrials,AU
+GDG.AX,GDG,Generation Development Group,Financials,Financials,AU
+GGP.AX,GGP,Greatland Resources,Materials,Materials,AU
+GMD.AX,GMD,Genesis Minerals,Materials,Materials,AU
+GMG.AX,GMG,Goodman Group,Real Estate,Real Estate,AU
+GNE.AX,GNE,Genesis Energy,Utilities,Utilities,AU
+GPT.AX,GPT,GPT Group,Real Estate,Real Estate,AU
+GQG.AX,GQG,GQG Partners,Financials,Financials,AU
+HDN.AX,HDN,HomeCo Daily Needs REIT,Real Estate,Real Estate,AU
+HUB.AX,HUB,HUB24,Financials,Financials,AU
+HVN.AX,HVN,Harvey Norman,Consumer Discretionary,Consumer Discretionary,AU
+IAG.AX,IAG,Insurance Australia Group,Financials,Financials,AU
+IFL.AX,IFL,Insignia Financial,Financials,Financials,AU
+IFT.AX,IFT,Infratil,Financials,Financials,AU
+IGO.AX,IGO,IGO,Materials,Materials,AU
+ILU.AX,ILU,Iluka Resources,Materials,Materials,AU
+IMD.AX,IMD,IMDEX,Materials,Materials,AU
+JBH.AX,JBH,JB Hi-Fi,Consumer Discretionary,Consumer Discretionary,AU
+JHX.AX,JHX,James Hardie,Materials,Materials,AU
+L1G.AX,L1G,L1 Group,Financials,Financials,AU
+LLC.AX,LLC,Lendlease,Real Estate,Real Estate,AU
+LNW.AX,LNW,Light & Wonder,Consumer Discretionary,Consumer Discretionary,AU
+LOV.AX,LOV,Lovisa,Consumer Discretionary,Consumer Discretionary,AU
+LSF.AX,LSF,L1 Long Short Fund,Financials,Financials,AU
+LTR.AX,LTR,Liontown Resources,Materials,Materials,AU
+LYC.AX,LYC,Lynas Rare Earths,Materials,Materials,AU
+MCY.AX,MCY,Mercury NZ,Utilities,Utilities,AU
+MEZ.AX,MEZ,Meridian Energy,Utilities,Utilities,AU
+MFF.AX,MFF,MFF Capital Investments,Financials,Financials,AU
+MFG.AX,MFG,Magellan Financial Group,Financials,Financials,AU
+MGR.AX,MGR,Mirvac,Real Estate,Real Estate,AU
+MIN.AX,MIN,Mineral Resources,Materials,Materials,AU
+MND.AX,MND,Monadelphous Group,Industrials,Industrials,AU
+MPL.AX,MPL,Medibank,Financials,Financials,AU
+MQG.AX,MQG,Macquarie Group,Financials,Financials,AU
+MSB.AX,MSB,Mesoblast,Healthcare,Healthcare,AU
+MTS.AX,MTS,Metcash,Consumer Staples,Consumer Staples,AU
+MXT.AX,MXT,Metrics Master Income Trust,Financials,Financials,AU
+NAB.AX,NAB,National Australia Bank,Financials,Financials,AU
+NEM.AX,NEM,Newmont,Materials,Materials,AU
+NHC.AX,NHC,New Hope,Energy,Energy,AU
+NHF.AX,NHF,Nib,Financials,Financials,AU
+NIC.AX,NIC,Nickel Industries,Materials,Materials,AU
+NSR.AX,NSR,National Storage,Real Estate,Real Estate,AU
+NST.AX,NST,Northern Star Resources,Materials,Materials,AU
+NWH.AX,NWH,NRW Holdings,Industrials,Industrials,AU
+NWL.AX,NWL,Netwealth Group,Financials,Financials,AU
+NWS.AX,NWS,News Corp Class B,Communication Services,Communication Services,AU
+NXG.AX,NXG,Nexgen Energy,Energy,Energy,AU
+NXT.AX,NXT,NextDC,Information Technology,Information Technology,AU
+OBM.AX,OBM,Ora Banda Mining,Materials,Materials,AU
+ORA.AX,ORA,Orora,Materials,Materials,AU
+ORG.AX,ORG,Origin Energy,Utilities,Utilities,AU
+ORI.AX,ORI,Orica,Materials,Materials,AU
+PDI.AX,PDI,Predictive Discovery,Materials,Materials,AU
+PDN.AX,PDN,Paladin Energy,Energy,Energy,AU
+PLS.AX,PLS,PLS Group,Materials,Materials,AU
+PME.AX,PME,Pro Medicus,Healthcare,Healthcare,AU
+PMV.AX,PMV,Premier Investments,Consumer Discretionary,Consumer Discretionary,AU
+PNI.AX,PNI,Pinnacle Investment Management,Financials,Financials,AU
+PPT.AX,PPT,Perpetual,Financials,Financials,AU
+PRN.AX,PRN,Perenti,Materials,Materials,AU
+PRU.AX,PRU,Perseus Mining,Materials,Materials,AU
+PXA.AX,PXA,Pexa Group,Real Estate,Real Estate,AU
+QAN.AX,QAN,Qantas,Industrials,Industrials,AU
+QBE.AX,QBE,QBE Insurance,Financials,Financials,AU
+QUB.AX,QUB,Qube Holdings,Industrials,Industrials,AU
+RDX.AX,RDX,Redox,Industrials,Industrials,AU
+REA.AX,REA,REA Group,Communication Services,Communication Services,AU
+REG.AX,REG,Regis Healthcare,Healthcare,Healthcare,AU
+REH.AX,REH,Reece Group,Industrials,Industrials,AU
+RGN.AX,RGN,Region Group,Real Estate,Real Estate,AU
+RHC.AX,RHC,Ramsay Health Care,Healthcare,Healthcare,AU
+RIO.AX,RIO,Rio Tinto,Materials,Materials,AU
+RMD.AX,RMD,ResMed,Healthcare,Healthcare,AU
+RMS.AX,RMS,Ramelius Resources,Materials,Materials,AU
+RRL.AX,RRL,Regis Resources,Materials,Materials,AU
+RSG.AX,RSG,Resolute Mining,Materials,Materials,AU
+RWC.AX,RWC,Reliance Worldwide Corporation,Industrials,Industrials,AU
+RYM.AX,RYM,Ryman Healthcare,Healthcare,Healthcare,AU
+S32.AX,S32,South32,Materials,Materials,AU
+SCG.AX,SCG,Scentre Group,Real Estate,Real Estate,AU
+SDF.AX,SDF,Steadfast Group,Financials,Financials,AU
+SEK.AX,SEK,Seek,Communication Services,Communication Services,AU
+SFR.AX,SFR,Sandfire Resources,Materials,Materials,AU
+SGH.AX,SGH,SGH,Industrials,Industrials,AU
+SGM.AX,SGM,Sims Metal,Materials,Materials,AU
+SGP.AX,SGP,Stockland,Real Estate,Real Estate,AU
+SHL.AX,SHL,Sonic Healthcare,Healthcare,Healthcare,AU
+SIG.AX,SIG,Sigma Healthcare,Healthcare,Healthcare,AU
+SMR.AX,SMR,Stanmore Resources,Materials,Materials,AU
+SNZ.AX,SNZ,Summerset Group Holdings,Healthcare,Healthcare,AU
+SOL.AX,SOL,Soul Patts,Financials,Financials,AU
+SPK.AX,SPK,Spark New Zealand,Communication Services,Communication Services,AU
+STO.AX,STO,Santos,Energy,Energy,AU
+SUL.AX,SUL,Super Retail Group,Consumer Discretionary,Consumer Discretionary,AU
+SUN.AX,SUN,Suncorp,Financials,Financials,AU
+TAH.AX,TAH,Tabcorp,Consumer Discretionary,Consumer Discretionary,AU
+TCL.AX,TCL,Transurban,Industrials,Industrials,AU
+TLC.AX,TLC,The Lottery Corporation,Consumer Discretionary,Consumer Discretionary,AU
+TLS.AX,TLS,Telstra,Communication Services,Communication Services,AU
+TLX.AX,TLX,Telix Pharmaceuticals,Healthcare,Healthcare,AU
+TNE.AX,TNE,TechnologyOne,Information Technology,Information Technology,AU
+TPG.AX,TPG,TPG Telecom,Communication Services,Communication Services,AU
+TUA.AX,TUA,Tuas,Communication Services,Communication Services,AU
+TWE.AX,TWE,Treasury Wine Estates,Consumer Staples,Consumer Staples,AU
+VAU.AX,VAU,Vault Minerals,Materials,Materials,AU
+VCX.AX,VCX,Vicinity Centres,Real Estate,Real Estate,AU
+VEA.AX,VEA,Viva Energy,Energy,Energy,AU
+VGN.AX,VGN,Virgin Australia Holdings,Industrials,Industrials,AU
+VNT.AX,VNT,Ventia Services Group,Industrials,Industrials,AU
+WAF.AX,WAF,West African Resources,Materials,Materials,AU
+WAM.AX,WAM,WAM Capital,Financials,Financials,AU
+WBC.AX,WBC,Westpac,Financials,Financials,AU
+WDS.AX,WDS,Woodside Energy Group,Energy,Energy,AU
+WES.AX,WES,Wesfarmers,Consumer Discretionary,Consumer Discretionary,AU
+WGX.AX,WGX,Westgold Resources,Materials,Materials,AU
+WHC.AX,WHC,Whitehaven Coal,Energy,Energy,AU
+WLE.AX,WLE,WAM Leaders,Financials,Financials,AU
+WOR.AX,WOR,Worley,Energy,Energy,AU
+WOW.AX,WOW,Woolworths Group,Consumer Staples,Consumer Staples,AU
+WTC.AX,WTC,Wisetech Global,Information Technology,Information Technology,AU
+XRO.AX,XRO,Xero,Information Technology,Information Technology,AU
+XYX.AX,XYX,"Block, Inc.",Financials,Financials,AU
+YAL.AX,YAL,Yancoal Australia,Materials,Materials,AU
+ZIM.AX,ZIM,Zimplats Holdings,Materials,Materials,AU
+ZIP.AX,ZIP,Zip,Financials,Financials,AU

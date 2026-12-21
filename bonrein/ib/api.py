@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/ib")
 UPLOADS = data.ROOT / "data" / "uploads"
 
 # every tool module registers itself on import; a broken module must not take the others down
-MODULES = ["tearsheet", "statements", "upload", "comps", "precedents", "dcf", "lbo", "merger", "football", "forecasting",
+MODULES = ["benford", "tearsheet", "statements", "upload", "comps", "precedents", "dcf", "lbo", "merger", "football", "forecasting",
            "risk", "competitors", "pipeline", "diligence", "dashboard", "pitchbook", "stretch", "fixed_income", "workspace"]
 LOAD_ERRORS: dict[str, str] = {}
 for _m in MODULES:

@@ -83,7 +83,11 @@ def forecast(ticker: str) -> dict:
         return hit[1]
     df = load_ticker(ticker)
     c = df["Close"].dropna()
-    idx = load_ticker(INDEX["IN" if ticker.endswith(".NS") else "US"])["Close"]
+    from markets import market_of
+    try:
+        idx = load_ticker(INDEX[market_of(ticker)])["Close"]
+    except FileNotFoundError:  # benchmark not downloaded yet: compare against the S&P 500
+        idx = load_ticker(INDEX["US"])["Close"]
     if len(c) < 600:
         return {"ticker": ticker, "error": "Needs at least ~2.5 years of history to forecast."}
     f = per_stock_features(c, idx)

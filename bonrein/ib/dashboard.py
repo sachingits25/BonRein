@@ -112,7 +112,7 @@ def prefill_dashboard(x: dict) -> dict:
 
 
 register(Tool(
-    id="dashboard", name="Market dashboard", group="Home", icon="⌂", order=1,
+    id="dashboard", name="Market dashboard", group="Markets", icon="⌂", order=1,
     desc="Indices (Nifty, Sensex, Bank Nifty, S&P 500, Nasdaq), USD/INR, gold, crude and the US 10-year yield; your watchlist with gainers and losers; a sector heatmap; quick links, recent deals and alerts.",
     fields=[
         Field("watchlist", "Watchlist", "tickers", ["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS", "TATASTEEL.NS", "AAPL", "MSFT", "NVDA"],

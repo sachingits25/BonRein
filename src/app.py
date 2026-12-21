@@ -30,6 +30,7 @@ import download
 from backtest import RESULTS, backtest_market, month_ends
 from data import close_panel, daily_returns, load_ticker, universe
 from geo import locate
+import markets as MK
 from strategies import STRATEGIES, _vol
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # project root, for the bonrein package
@@ -39,11 +40,10 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 META_FILE = ROOT / "data" / "meta.json"
 
-LIVE_SYMBOLS = {
-    "US": [("^GSPC", "S&P 500"), ("^IXIC", "NASDAQ"), ("^DJI", "DOW JONES"), ("^VIX", "VIX")],
-    "IN": [("^NSEI", "NIFTY 50"), ("^BSESN", "SENSEX"), ("^NSEBANK", "BANK NIFTY"), ("INR=X", "USD/INR")],
-}
+LIVE_SYMBOLS = {k: m["live"] for k, m in MK.MARKETS.items()}
+PRIMARY = ("US", "IN")  # built first at startup; the ML model, forecasts and backtests cover these two
 TAPE_PER_MARKET = 18
+TAPE_OTHER = 5  # tape names per market for the other markets
 LIVE_EVERY = 20  # seconds between live refreshes
 
 STATE: dict = {"markets": {}, "live": {"quotes": {}, "updated": None}, "quote_cache": {}, "news": [], "news_updated": None, "top_fc": {}}
@@ -74,7 +74,8 @@ def load_meta() -> dict:
 def country_paths(iso: str) -> list[MplPath]:
     gj = json.loads((WEB / "vendor" / "countries.geojson").read_text(encoding="utf-8"))
     for f in gj["features"]:
-        if f["properties"].get("ISO_A3") == iso:
+        pr = f["properties"]
+        if iso in (pr.get("ISO_A3"), pr.get("ADM0_A3")):  # France is -99 in ISO_A3
             g = f["geometry"]
             polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
             return [MplPath(np.array(p[0])) for p in polys]  # outer rings, (lng, lat)
@@ -84,6 +85,8 @@ def country_paths(iso: str) -> list[MplPath]:
 def land_grid(iso: str, step: float) -> np.ndarray:
     """Roughly equal-area grid of (lat, lng) points that fall on the country's land."""
     paths = country_paths(iso)
+    if not paths:  # city states missing from the map (Hong Kong, Singapore): companies show as columns only
+        return np.zeros((0, 2))
     pts = []
     for lat in np.arange(-60, 75, step):
         lng_step = step / max(math.cos(math.radians(lat)), 0.2)
@@ -168,14 +171,18 @@ def build_market(market: str, meta: dict) -> dict:
     comp.loc[comp.mc <= 0, "mc"] = median_cap * 0.3
     comp = comp.sort_values("mc", ascending=False).reset_index(drop=True)
 
-    iso, step = ("USA", 0.75) if market == "US" else ("IND", 0.45)
-    cells = land_grid(iso, step)
-    home = comp["country"].fillna("United States" if market == "US" else "India")
-    home_mask = (home == ("United States" if market == "US" else "India")).to_numpy()
+    cfg = MK.MARKETS[market]
+    cells = land_grid(cfg["iso"], cfg["step"])
+    home = comp["country"].fillna(cfg["country"])
+    home_mask = home.isin(MK.home_countries(market)).to_numpy()
     idx_home = np.where(home_mask)[0]
-    owner = idx_home[assign_land(cells, comp.lat.to_numpy()[idx_home], comp.lng.to_numpy()[idx_home],
-                                 comp.mc.to_numpy()[idx_home].astype(float))]
+    if len(cells) and len(idx_home) and len(cells) >= len(idx_home):
+        owner = idx_home[assign_land(cells, comp.lat.to_numpy()[idx_home], comp.lng.to_numpy()[idx_home],
+                                     comp.mc.to_numpy()[idx_home].astype(float))]
+    else:
+        cells, owner = np.zeros((0, 2)), np.zeros(0, int)
     comp["cells"] = np.bincount(owner, minlength=len(comp))
+    comp["mc_usd"] = comp["mc"] / fx_per_usd(cfg["currency"])
 
     return {
         "px": px, "r": r, "m": m, "picks": picks, "mom": mom, "vol": vol,
@@ -184,15 +191,61 @@ def build_market(market: str, meta: dict) -> dict:
     }
 
 
-def rebuild_all():
-    meta = load_meta()
-    for mk in ["US", "IN"]:
-        t0 = time.time()
+FX: dict = {"USD": 1.0}
+
+
+def fx_per_usd(cur: str) -> float:
+    """Units of `cur` per US dollar (latest daily close, cached for the process). 1.0 when unknown."""
+    if cur not in FX:
+        try:
+            p = ROOT / "data" / "prices" / f"{cur}=X.parquet"
+            if p.exists():
+                FX[cur] = float(pd.read_parquet(p)["Close"].dropna().iloc[-1])
+            else:
+                h = yf.Ticker(f"{cur}=X").history(period="5d")["Close"].dropna()
+                FX[cur] = float(h.iloc[-1])
+        except Exception:
+            return 1.0  # try again next time
+    return FX.get(cur, 1.0)
+
+
+def build_one(mk: str, meta: dict) -> None:
+    t0 = time.time()
+    try:
+        if not len(universe(mk)):
+            return
         built = build_market(mk, meta)
-        with LOCK:
-            STATE["markets"][mk] = built
-        print(f"[startup] {mk} ready in {time.time() - t0:.1f}s, "
-              f"{len(built['companies'])} companies, {len(built['cells'])} land cells", flush=True)
+    except Exception as e:  # a market without data yet must not stop the others
+        print(f"[startup] {mk} skipped: {type(e).__name__}: {e}", flush=True)
+        return
+    with LOCK:
+        STATE["markets"][mk] = built
+    print(f"[startup] {mk} ready in {time.time() - t0:.1f}s, "
+          f"{len(built['companies'])} companies, {len(built['cells'])} land cells", flush=True)
+
+
+def rebuild_all(primary_only: bool = False, others_only: bool = False):
+    """USA and India first (the page needs them at once), then every other market."""
+    meta = load_meta()
+    if not others_only:
+        for mk in PRIMARY:
+            build_one(mk, meta)
+    if not primary_only:
+        for mk in MK.MARKETS:
+            if mk not in PRIMARY:
+                build_one(mk, meta)
+
+
+def market_open(mk: str, now: float | None = None) -> bool:
+    """Is the exchange in its normal trading hours right now (weekdays, local time; holidays not known)?"""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    cfg = MK.MARKETS[mk]
+    t = datetime.fromtimestamp(now or time.time(), ZoneInfo(cfg["tz"]))
+    if t.weekday() >= (5 if mk != "SA" else 7) or (mk == "SA" and t.weekday() in (4, 5)):
+        return False
+    hm = t.strftime("%H:%M")
+    return cfg["hours"][0] <= hm <= cfg["hours"][1]
 
 
 # ------------------------------------------------------------------ live prices
@@ -213,9 +266,10 @@ def live_loop():
         try:
             syms = [s for mk in LIVE_SYMBOLS.values() for s, _ in mk]
             with LOCK:
-                for mk in ("US", "IN"):
-                    if mk in STATE["markets"]:
-                        syms += STATE["markets"][mk]["companies"]["t"].head(TAPE_PER_MARKET).tolist()
+                for mk in list(STATE["markets"]):
+                    if mk in PRIMARY or market_open(mk):  # closed markets don't move: skip them to stay light
+                        syms += STATE["markets"][mk]["companies"]["t"].head(TAPE_PER_MARKET if mk in PRIMARY else TAPE_OTHER).tolist()
+            syms = list(dict.fromkeys(syms))
             with ThreadPoolExecutor(8) as ex:
                 res = dict(zip(syms, ex.map(quote, syms)))
             with LOCK:
@@ -230,10 +284,13 @@ def daily_refresh_loop():
     """Pull new daily candles, then rebuild models. Runs at startup and every 6 hours."""
     while True:
         try:
-            for mk in ["US", "IN"]:
-                download.update(mk)
+            for mk in MK.MARKETS:
+                try:
+                    download.update(mk)
+                except Exception as e:
+                    print(f"[daily] {mk} download error", e, flush=True)
             rebuild_all()
-            for mk in ["US", "IN"]:
+            for mk in PRIMARY:
                 backtest_market(mk)
             if (ml.OUT / "model.joblib").exists():
                 ml.predict()  # fresh probabilities from today's prices
@@ -286,9 +343,8 @@ def news_loop():
         try:
             tickers = ["^GSPC", "^IXIC", "^NSEI", "^BSESN"]
             with LOCK:
-                for mk in ("US", "IN"):
-                    if mk in STATE["markets"]:
-                        tickers += STATE["markets"][mk]["companies"]["t"].head(8).tolist()
+                for mk in list(STATE["markets"]):
+                    tickers += STATE["markets"][mk]["companies"]["t"].head(8 if mk in PRIMARY else 2).tolist()
             hits, items = {}, []
             with ThreadPoolExecutor(6) as ex:
                 for lst in ex.map(lambda t: _news_items(t) if True else [], tickers):
@@ -311,7 +367,7 @@ def forecast_loop():
     """Pre-compute forecasts for the 8 largest companies in each market (home page cards)."""
     time.sleep(5)
     while True:
-        for mk in ("US", "IN"):
+        for mk in PRIMARY:
             if mk not in STATE["markets"]:
                 continue
             comp = STATE["markets"][mk]["companies"]
@@ -332,7 +388,8 @@ def forecast_loop():
 
 @asynccontextmanager
 async def lifespan(_):
-    rebuild_all()
+    rebuild_all(primary_only=True)  # the other markets load in the background below
+    threading.Thread(target=rebuild_all, kwargs={"others_only": True}, daemon=True).start()
     threading.Thread(target=news_loop, daemon=True).start()
     threading.Thread(target=forecast_loop, daemon=True).start()
     threading.Thread(target=live_loop, daemon=True).start()
@@ -356,14 +413,30 @@ app.include_router(ib_router)
 
 
 def market_of(ticker: str) -> str:
-    return "IN" if ticker.endswith(".NS") else "US"
+    return MK.market_of(ticker)
 
 
 def get_market(mk: str) -> dict:
     mk = mk.upper()
     if mk not in STATE["markets"]:
-        raise HTTPException(404, "unknown market")
+        raise HTTPException(503 if mk in MK.MARKETS else 404, "market still loading" if mk in MK.MARKETS else "unknown market")
     return STATE["markets"][mk]
+
+
+@app.get("/api/markets")
+def api_markets():
+    """Every market in the registry, whether its data is ready, how big it is, and whether it is trading now."""
+    out = []
+    with LOCK:
+        ready = dict(STATE["markets"])
+    for m in MK.public():
+        M = ready.get(m["code"])
+        c = M["companies"] if M is not None else None
+        out.append({**m, "ready": M is not None, "open": market_open(m["code"]),
+                    "companies": int(len(c)) if c is not None else 0,
+                    "total_mc_usd": float(c["mc_usd"].sum()) if c is not None else 0.0,
+                    "chg": float((c["chg"] * c["mc"]).sum() / c["mc"].sum()) if c is not None and c["mc"].sum() else None})
+    return clean(out)
 
 
 # ------------------------------------------------------------------ API
@@ -371,7 +444,7 @@ def get_market(mk: str) -> dict:
 def api_globe(mk: str):
     M = get_market(mk)
     comp = M["companies"]
-    cols = ["t", "sym", "n", "s", "mc", "px", "chg", "lat", "lng", "cells", "city"]
+    cols = ["t", "sym", "n", "s", "mc", "mc_usd", "px", "chg", "lat", "lng", "cells", "city"]
     return clean({
         "companies": comp[cols].to_dict("records"),
         "cells": M["cells"].tolist(),
@@ -386,9 +459,9 @@ def api_live():
         q = dict(STATE["live"]["quotes"])
         upd = STATE["live"]["updated"]
         tape = []
-        for mk in ("US", "IN"):
+        for mk in STATE["markets"]:
             if mk in STATE["markets"]:
-                c = STATE["markets"][mk]["companies"].head(TAPE_PER_MARKET)
+                c = STATE["markets"][mk]["companies"].head(TAPE_PER_MARKET if mk in PRIMARY else TAPE_OTHER)
                 tape += [{"t": t, "sym": s, "mk": mk, **q.get(t, {"price": p, "chg": ch})}
                          for t, s, p, ch in zip(c.t, c.sym, c.px, c.chg)]
     idx = {mk: [{"t": s, "name": n, **q.get(s, {})} for s, n in lst] for mk, lst in LIVE_SYMBOLS.items()}
@@ -412,8 +485,8 @@ def api_search(q: str, limit: int = 12):
     for mk, M in STATE["markets"].items():
         c = M["companies"]
         hit = c[c.sym.str.lower().str.startswith(ql) | c.n.str.lower().str.contains(ql, regex=False)]
-        out += [{"t": r.t, "sym": r.sym, "n": r.n, "mk": mk, "mc": r.mc} for r in hit.itertuples()]
-    out.sort(key=lambda x: -x["mc"])
+        out += [{"t": r.t, "sym": r.sym, "n": r.n, "mk": mk, "mc": r.mc_usd} for r in hit.itertuples()]
+    out.sort(key=lambda x: -(x["mc"] or 0))
     return clean(out[:limit])
 
 
@@ -524,7 +597,7 @@ def api_company(ticker: str):
         "ticker": ticker, "sym": row.sym, "market": mk, "name": row.n, "sector": row.s,
         "industry": info.get("industry"), "city": info.get("city"), "country": info.get("country"),
         "website": info.get("website"), "employees": info.get("fullTimeEmployees"),
-        "summary": info.get("longBusinessSummary"), "currency": info.get("currency") or ("INR" if mk == "IN" else "USD"),
+        "summary": info.get("longBusinessSummary"), "currency": info.get("currency") or MK.CURRENCY_OF.get(mk, "USD"),
         "market_cap": row.mc, "pe": pe, "pb": info.get("priceToBook"), "div_yield": info.get("dividendYield"),
         "roe": roe, "margin": pm, "beta": info.get("beta"),
         "stats": stats, "trend_stats": trend_stats, "curves": curves,
@@ -664,7 +737,7 @@ def api_ml_report():
         raise HTTPException(404, "model not trained yet")
     pred = pd.read_parquet(ml.OUT / "predictions.parquet")
     ranks = {}
-    for mk in ("US", "IN"):
+    for mk in PRIMARY:
         comp = get_market(mk)["companies"].set_index("t")
         g = pred[(pred.mk == mk) & pred.t.isin(comp.index)].sort_values("p_beat_month", ascending=False)
         rows = [{"t": r.t, "sym": comp.at[r.t, "sym"], "n": comp.at[r.t, "n"], "p_beat": r.p_beat_month, "p_up": r.p_up_month} for r in g.itertuples()]

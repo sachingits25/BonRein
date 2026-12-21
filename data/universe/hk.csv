@@ -1,0 +1,86 @@
+ticker,symbol,name,sector,industry,market
+0005.HK,5,HSBC Holdings plc,Finance,Finance,HK
+0388.HK,388,HKEx Limited,Finance,Finance,HK
+0939.HK,939,China Construction Bank,Finance,Finance,HK
+1299.HK,1299,AIA Group Limited,Finance,Finance,HK
+1398.HK,1398,Industrial and Commercial Bank of China,Finance,Finance,HK
+2318.HK,2318,Ping An Insurance,Finance,Finance,HK
+2388.HK,2388,BOC Hong Kong (Holdings) Ltd,Finance,Finance,HK
+2628.HK,2628,China Life,Finance,Finance,HK
+3968.HK,3968,China Merchants Bank,Finance,Finance,HK
+3988.HK,3988,Bank of China Ltd,Finance,Finance,HK
+0002.HK,2,CLP Holdings Limited,Utilities,Utilities,HK
+0003.HK,3,Hong Kong and China Gas Company Limited,Utilities,Utilities,HK
+0006.HK,6,Power Assets Holdings Limited,Utilities,Utilities,HK
+0836.HK,836,China Resources Power,Utilities,Utilities,HK
+1038.HK,1038,Cheung Kong Infrastructure Holdings Limited,Utilities,Utilities,HK
+2688.HK,2688,ENN Energy,Utilities,Utilities,HK
+0012.HK,12,Henderson Land Development Company Limited,Properties,Properties,HK
+0016.HK,16,Sun Hung Kai Properties Limited,Properties,Properties,HK
+0101.HK,101,Hang Lung Properties Limited,Properties,Properties,HK
+0688.HK,688,China Overseas Land & Investment Limited,Properties,Properties,HK
+0823.HK,823,Link REIT,Properties,Properties,HK
+0960.HK,960,Longfor Properties,Properties,Properties,HK
+1109.HK,1109,China Resources Land Limited,Properties,Properties,HK
+1113.HK,1113,CK Asset Holdings,Properties,Properties,HK
+1209.HK,1209,China Resources Mixc Lifestyle,Properties,Properties,HK
+1997.HK,1997,Wharf Real Estate Investment Company Limited,Properties,Properties,HK
+0001.HK,1,CK Hutchison Holdings Limited,Commerce & Industry,Commerce & Industry,HK
+0027.HK,27,Galaxy Entertainment Group Ltd.,Commerce & Industry,Commerce & Industry,HK
+0066.HK,66,MTR Corporation Ltd,Commerce & Industry,Commerce & Industry,HK
+0175.HK,175,Geely Auto,Commerce & Industry,Commerce & Industry,HK
+0241.HK,241,Alibaba Health,Commerce & Industry,Commerce & Industry,HK
+0267.HK,267,CITIC Limited,Commerce & Industry,Commerce & Industry,HK
+0285.HK,285,BYD Electronics,Commerce & Industry,Commerce & Industry,HK
+0288.HK,288,WH Group,Commerce & Industry,Commerce & Industry,HK
+0291.HK,291,China Resources Beer,Commerce & Industry,Commerce & Industry,HK
+0300.HK,300,Midea Group,Commerce & Industry,Commerce & Industry,HK
+0316.HK,316,Orient Overseas (International) Limited,Commerce & Industry,Commerce & Industry,HK
+0322.HK,322,Tingyi,Commerce & Industry,Commerce & Industry,HK
+0386.HK,386,Sinopec Corp,Commerce & Industry,Commerce & Industry,HK
+0669.HK,669,Techtronic Industries,Commerce & Industry,Commerce & Industry,HK
+0700.HK,700,Tencent Holdings Limited,Commerce & Industry,Commerce & Industry,HK
+0762.HK,762,China Unicom,Commerce & Industry,Commerce & Industry,HK
+0857.HK,857,PetroChina Company Limited,Commerce & Industry,Commerce & Industry,HK
+0868.HK,868,Xinyi Glass,Commerce & Industry,Commerce & Industry,HK
+0881.HK,881,Zhongsheng Group,Commerce & Industry,Commerce & Industry,HK
+0883.HK,883,CNOOC Limited,Commerce & Industry,Commerce & Industry,HK
+0941.HK,941,China Mobile Ltd,Commerce & Industry,Commerce & Industry,HK
+0968.HK,968,Xinyi Solar,Commerce & Industry,Commerce & Industry,HK
+0981.HK,981,Semiconductor Manufacturing International Corporation,Commerce & Industry,Commerce & Industry,HK
+0992.HK,992,Lenovo,Commerce & Industry,Commerce & Industry,HK
+1024.HK,1024,Kuaishou,Commerce & Industry,Commerce & Industry,HK
+1044.HK,1044,Hengan International Group Co. Ltd,Commerce & Industry,Commerce & Industry,HK
+1088.HK,1088,China Shenhua Energy,Commerce & Industry,Commerce & Industry,HK
+1093.HK,1093,CSPC Pharmaceutical Group,Commerce & Industry,Commerce & Industry,HK
+1099.HK,1099,Sinopharm Group,Commerce & Industry,Commerce & Industry,HK
+1177.HK,1177,Sino Biopharm,Commerce & Industry,Commerce & Industry,HK
+1211.HK,1211,BYD Company,Commerce & Industry,Commerce & Industry,HK
+1378.HK,1378,China Hongqiao Group,Commerce & Industry,Commerce & Industry,HK
+1810.HK,1810,Xiaomi,Commerce & Industry,Commerce & Industry,HK
+1876.HK,1876,Budweiser Brewing Company APAC,Commerce & Industry,Commerce & Industry,HK
+1928.HK,1928,Sands China,Commerce & Industry,Commerce & Industry,HK
+1929.HK,1929,Chow Tai Fook,Commerce & Industry,Commerce & Industry,HK
+2015.HK,2015,Li Auto,Commerce & Industry,Commerce & Industry,HK
+2020.HK,2020,Anta Sports,Commerce & Industry,Commerce & Industry,HK
+2057.HK,2057,ZTO Express,Commerce & Industry,Commerce & Industry,HK
+2269.HK,2269,WuXi Biologics,Commerce & Industry,Commerce & Industry,HK
+2313.HK,2313,Shenzhou International,Commerce & Industry,Commerce & Industry,HK
+2319.HK,2319,Mengniu Dairy,Commerce & Industry,Commerce & Industry,HK
+2331.HK,2331,Li-Ning,Commerce & Industry,Commerce & Industry,HK
+2359.HK,2359,WuXi AppTec,Commerce & Industry,Commerce & Industry,HK
+2382.HK,2382,Sunny Optical,Commerce & Industry,Commerce & Industry,HK
+2618.HK,2618,JD Logistics,Commerce & Industry,Commerce & Industry,HK
+2899.HK,2899,Zijin Mining,Commerce & Industry,Commerce & Industry,HK
+3690.HK,3690,Meituan,Commerce & Industry,Commerce & Industry,HK
+3692.HK,3692,Hansoh Pharmaceutical Group,Commerce & Industry,Commerce & Industry,HK
+6618.HK,6618,JD Health,Commerce & Industry,Commerce & Industry,HK
+6690.HK,6690,Haier,Commerce & Industry,Commerce & Industry,HK
+6862.HK,6862,Haidilao,Commerce & Industry,Commerce & Industry,HK
+9618.HK,9618,JD.com,Commerce & Industry,Commerce & Industry,HK
+9633.HK,9633,Nongfu Spring,Commerce & Industry,Commerce & Industry,HK
+9888.HK,9888,Baidu,Commerce & Industry,Commerce & Industry,HK
+9961.HK,9961,Trip.com Group,Commerce & Industry,Commerce & Industry,HK
+9988.HK,9988,Alibaba Group,Commerce & Industry,Commerce & Industry,HK
+9992.HK,9992,Pop Mart,Commerce & Industry,Commerce & Industry,HK
+9999.HK,9999,NetEase,Commerce & Industry,Commerce & Industry,HK

@@ -1,23 +1,5 @@
 /* yfinance: black & white "Wall Street" theme */
-/* Real Helvetica (Mac) if installed, otherwise TeX Gyre Heros, a free Helvetica lookalike that we ship with the site */
-@font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-regular.otf"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-bold.otf"); font-weight: 600 800; font-display: swap; }
-:root {
-  --bg: #000;
-  --panel: #0b0b0b;
-  --panel2: #121212;
-  --line: #232323;
-  --line2: #333;
-  --ink: #f2f2f2;
-  --muted: #8d8d8d;
-  --accent: #ffffff;
-  --gold: #e3b341;
-  --up: #16c784;
-  --down: #ea3943;
-  --mono: "Helvetica Neue", "Helvetica Web", Helvetica, Arial, sans-serif;
-  --sans: "Helvetica Neue", "Helvetica Web", Helvetica, Arial, sans-serif;
-  --serif: "Helvetica Neue", "Helvetica Web", Helvetica, Arial, sans-serif;
-}
+/* Colours, fonts and shared pieces: theme.css (World View always uses the dark theme). */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-variant-numeric: tabular-nums; cursor: none; }
@@ -383,3 +365,37 @@ footer.site { max-width: 1320px; margin: 60px auto 0; padding: 30px 28px 120px; 
 #ww-toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); opacity: 0; z-index: 70; pointer-events: none; transition: all .3s;
   background: #0b1f3a; color: #fff; border: 1px solid #c9a227; padding: 9px 16px; border-radius: 99px; font-size: 13px; }
 #ww-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- world market picker (21 more markets) ---------- */
+.intro-more { margin-top: 18px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #cfd6df; }
+.intro-more span { text-transform: none; letter-spacing: 0; color: #8a94a3; }
+#world-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 900px; margin: 10px auto 0; pointer-events: auto; }
+#world-picker .wp { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font: inherit; font-size: 12.5px;
+  color: #eef2f8; background: rgba(10, 14, 22, .55); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(8px); cursor: pointer;
+  transition: border-color .15s, transform .15s, background .15s; }
+#world-picker .wp:hover { border-color: var(--gold, #e3b341); transform: translateY(-1px); background: rgba(10, 14, 22, .75); }
+#world-picker .wp.wait { opacity: .5; }
+#world-picker .fl { font-size: 15px; line-height: 1; }
+#world-picker .ch { font-variant-numeric: tabular-nums; font-size: 11.5px; }
+#world-picker .dot { width: 6px; height: 6px; border-radius: 50%; background: #555; }
+#world-picker .dot.on { background: #16c784; box-shadow: 0 0 6px #16c784; }
+select#switch { font: inherit; font-size: 13px; color: inherit; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 8px; padding: 5px 8px; max-width: 190px; }
+select#switch option { background: #0d1117; color: #eef2f8; }
+#wv-toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; z-index: 90; pointer-events: none;
+  background: #0d1117; color: #fff; border: 1px solid var(--gold, #e3b341); padding: 9px 16px; border-radius: 99px; transition: .25s; }
+#wv-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+#world-table { margin-bottom: 18px; }
+#world-table .wt-wrap { overflow-x: auto; }
+table.wtable { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.wtable th { text-align: left; font-weight: 600; color: #8a94a3; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.1); }
+table.wtable td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; }
+table.wtable .num { text-align: right; }
+table.wtable tbody tr { cursor: pointer; transition: background .12s; }
+table.wtable tbody tr:hover { background: rgba(227,179,65,.08); }
+table.wtable .muted { color: #6b7380; }
+
+/* shared switch in the bottom-left bar, where "← Bonrein" was */
+#ww-bar .sx-switch { background: rgba(10, 15, 23, .7); }
+#ww-bar .sx-switch a { cursor: none; }

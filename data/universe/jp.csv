@@ -1,0 +1,224 @@
+ticker,symbol,name,sector,industry,market
+9202.T,9202,ANA Holdings Inc.,,,JP
+9201.T,9201,"Japan Airlines Co., Ltd.",,,JP
+7267.T,7267,"Honda Motor Co., Ltd.",,,JP
+7202.T,7202,Isuzu Motors Ltd.,,,JP
+7261.T,7261,Mazda Motor Corp.,,,JP
+7211.T,7211,Mitsubishi Motors Corp.,,,JP
+7201.T,7201,"Nissan Motor Co., Ltd.",,,JP
+7270.T,7270,Subaru Corp.,,,JP
+7269.T,7269,Suzuki Motor Corp.,,,JP
+7203.T,7203,Toyota Motor Corp.,,,JP
+7272.T,7272,"Yamaha Motor Company, Ltd.",,,JP
+8304.T,8304,"Aozora Bank, Ltd.",,,JP
+8331.T,8331,"The Chiba Bank, Ltd.",,,JP
+8354.T,8354,"Fukuoka Financial Group, Inc.",,,JP
+8306.T,8306,"Mitsubishi UFJ Financial Group, Inc.",,,JP
+8411.T,8411,"Mizuho Financial Group, Inc.",,,JP
+8308.T,8308,"Resona Holdings, Inc.",,,JP
+5831.T,5831,Shizuoka Financial Group,,,JP
+8316.T,8316,"Sumitomo Mitsui Financial Group, Inc.",,,JP
+8309.T,8309,"Sumitomo Mitsui Trust Holdings, Inc.",,,JP
+7186.T,7186,Yokohama Financial Group,,,JP
+3407.T,3407,Asahi Kasei Corp.,,,JP
+4061.T,4061,"Denka Co., Ltd.",,,JP
+4901.T,4901,Fujifilm Holdings Corp.,,,JP
+4452.T,4452,Kao Corp.,,,JP
+3405.T,3405,"Kuraray Co., Ltd.",,,JP
+4188.T,4188,Mitsubishi Chemical Holdings Corp.,,,JP
+4183.T,4183,"Mitsui Chemicals, Inc.",,,JP
+4021.T,4021,"Nissan Chemical Industries, Ltd.",,,JP
+6988.T,6988,Nitto Denko,,,JP
+4004.T,4004,Resonac Corp.,,,JP
+4063.T,4063,"Shin-Etsu Chemical Co., Ltd.",,,JP
+4911.T,4911,"Shiseido Co., Ltd.",,,JP
+4005.T,4005,"Sumitomo Chemical Co., Ltd.",,,JP
+4043.T,4043,Tokuyama Corporation,,,JP
+4042.T,4042,Tosoh Corp.,,,JP
+4208.T,4208,"Ube Industries, Ltd.",,,JP
+9433.T,9433,KDDI Corp.,,,JP
+9432.T,9432,Nippon Telegraph &amp; Telephone Corp.,,,JP
+9434.T,9434,SoftBank Corp.,,,JP
+9984.T,9984,SoftBank Group Corp.,,,JP
+1721.T,1721,Comsys Holdings Corp.,,,JP
+1925.T,1925,"Daiwa House Industry Co., Ltd.",,,JP
+1808.T,1808,Haseko Corp.,,,JP
+1963.T,1963,JGC Corporation,,,JP
+1812.T,1812,Kajima Corp.,,,JP
+1802.T,1802,Obayashi Corp.,,,JP
+1928.T,1928,"Sekisui House, Ltd.",,,JP
+1803.T,1803,Shimizu Corp.,,,JP
+1801.T,1801,Taisei Corp.,,,JP
+6857.T,6857,Advantest Corp.,,,JP
+6770.T,6770,"Alps Alpine Co., Ltd.",,,JP
+7751.T,7751,Canon Inc.,,,JP
+6902.T,6902,Denso Corp.,,,JP
+6954.T,6954,FANUC Corp.,,,JP
+6504.T,6504,"Fuji Electric Co., Ltd.",,,JP
+6702.T,6702,Fujitsu Ltd.,,,JP
+6501.T,6501,"Hitachi, Ltd.",,,JP
+6861.T,6861,Keyence Corp.,,,JP
+6971.T,6971,Kyocera Corp.,,,JP
+6920.T,6920,Lasertec,,,JP
+6479.T,6479,"MinebeaMitsumi, Inc.",,,JP
+6503.T,6503,Mitsubishi Electric Corp.,,,JP
+6981.T,6981,"Murata Manufacturing Co., Ltd.",,,JP
+6701.T,6701,NEC Corp.,,,JP
+6594.T,6594,Nidec,,,JP
+6645.T,6645,Omron Corp.,,,JP
+6752.T,6752,Panasonic Corp.,,,JP
+6723.T,6723,Renesas Electronics,,,JP
+7752.T,7752,"Ricoh Co., Ltd.",,,JP
+6963.T,6963,"Rohm Co., Ltd.",,,JP
+7735.T,7735,SCREEN Holdings,,,JP
+6724.T,6724,Seiko Epson Corp.,,,JP
+6753.T,6753,Sharp Corporation,,,JP
+6758.T,6758,Sony Corp.,,,JP
+6526.T,6526,Socionext Inc.,,,JP
+6976.T,6976,"Taiyo Yuden Co., Ltd.",,,JP
+6762.T,6762,TDK Corp.,,,JP
+8035.T,8035,Tokyo Electron Ltd.,,,JP
+6506.T,6506,"Yaskawa Electric Corporation, Limited",,,JP
+6841.T,6841,Yokogawa Electric Corp.,,,JP
+9502.T,9502,"Chubu Electric Power Co., Inc.",,,JP
+9503.T,9503,"The Kansai Electric Power Co., Inc.",,,JP
+9501.T,9501,"Tokyo Electric Power Company Holdings, Incorporated",,,JP
+1332.T,1332,Nissui Corporation,,,JP
+2802.T,2802,"Ajinomoto Co., Inc.",,,JP
+2502.T,2502,"Asahi Group Holdings, Ltd.",,,JP
+2914.T,2914,Japan Tobacco Inc.,,,JP
+2801.T,2801,Kikkoman Corp.,,,JP
+2503.T,2503,"Kirin Holdings Co, Ltd",,,JP
+2269.T,2269,"Meiji Holdings Company, Limited",,,JP
+2282.T,2282,NH Foods Ltd.,,,JP
+2871.T,2871,Nichirei Corp.,,,JP
+2002.T,2002,Nisshin Seifun Group Inc.,,,JP
+2501.T,2501,Sapporo Holdings Ltd.,,,JP
+9532.T,9532,"Osaka Gas Co., Ltd.",,,JP
+9531.T,9531,"Tokyo Gas Co., Ltd.",,,JP
+5201.T,5201,AGC Inc.,,,JP
+5333.T,5333,"NGK Insulators, Ltd.",,,JP
+5214.T,5214,"Nippon Electric Glass Co., Ltd.",,,JP
+5233.T,5233,Taiheiyo Cement Corp.,,,JP
+5301.T,5301,"Tokai Carbon Co., Ltd.",,,JP
+5332.T,5332,Toto Ltd.,,,JP
+8750.T,8750,"Dai-ichi Life Insurance Company, Limited",,,JP
+8725.T,8725,"MS&amp;AD Insurance Group, Inc.",,,JP
+8630.T,8630,"Sompo Holdings, Inc.",,,JP
+8795.T,8795,"T&amp;D Holdings, Inc.",,,JP
+8766.T,8766,"Tokio Marine Holdings, Inc.",,,JP
+9147.T,9147,Nippon Express Holdings Inc.,,,JP
+9064.T,9064,"Yamato Holdings Co., Ltd.",,,JP
+6113.T,6113,Amada Co. Ltd.,,,JP
+6367.T,6367,"Daikin Industries, Ltd.",,,JP
+6361.T,6361,Ebara Corp.,,,JP
+6305.T,6305,"Hitachi Construction Machinery Co., Ltd.",,,JP
+7004.T,7004,Kanadevia Corp.,,,JP
+7013.T,7013,IHI Corp.,,,JP
+5631.T,5631,"The Japan Steel Works, Ltd.",,,JP
+6473.T,6473,JTEKT Corp.,,,JP
+6301.T,6301,Komatsu Ltd.,,,JP
+6326.T,6326,Kubota Corp.,,,JP
+7011.T,7011,"Mitsubishi Heavy Industries, Ltd.",,,JP
+6471.T,6471,NSK Ltd.,,,JP
+6472.T,6472,NTN Corp.,,,JP
+6103.T,6103,"Okuma Holdings, Inc.",,,JP
+6302.T,6302,"Sumitomo Heavy Industries, Ltd.",,,JP
+6273.T,6273,SMC Corporation,,,JP
+9107.T,9107,"Kawasaki Kisen Kaisha, Ltd.",,,JP
+9104.T,9104,"Mitsui O.S.K. Lines, Ltd.",,,JP
+9101.T,9101,Nippon Yusen K.K.,,,JP
+1605.T,1605,Inpex Corp.,,,JP
+5714.T,5714,"Dowa Holdings Co., Ltd.",,,JP
+5803.T,5803,Fujikura Ltd.,,,JP
+5801.T,5801,"The Furukawa Electric Co., Ltd.",,,JP
+5711.T,5711,Mitsubishi Materials Corp.,,,JP
+5706.T,5706,"Mitsui Mining &amp; Smelting Co., Ltd.",,,JP
+3436.T,3436,SUMCO Corp.,,,JP
+5802.T,5802,"Sumitomo Electric Industries, Ltd.",,,JP
+5713.T,5713,"Sumitomo Metal Mining Co., Ltd.",,,JP
+8253.T,8253,"Credit Saison Co., Ltd.",,,JP
+8697.T,8697,Japan Exchange Group Inc.,,,JP
+8591.T,8591,Orix Co.,,,JP
+7832.T,7832,"Bandai Namco Holdings, Inc.",,,JP
+7912.T,7912,"Dai Nippon Printing Co., Ltd.",,,JP
+7911.T,7911,"Toppan Printing Co., Ltd.",,,JP
+7951.T,7951,Yamaha Corporation,,,JP
+5020.T,5020,Eneos Holdings,,,JP
+5019.T,5019,"Idemitsu Kosan Co., Ltd",,,JP
+4503.T,4503,Astellas Pharma Inc.,,,JP
+4519.T,4519,"Chugai Pharmaceutical Co., Ltd.",,,JP
+4568.T,4568,"Daiichi Sankyo Company, Limited",,,JP
+4523.T,4523,"Eisai Co., Ltd.",,,JP
+4151.T,4151,"Kyowa Hakko Kirin Co., Ltd.",,,JP
+4578.T,4578,"Otsuka Holdings Co., Ltd.",,,JP
+4506.T,4506,"Sumitomo Dainippon Pharma Co., Ltd.",,,JP
+4507.T,4507,"Shionogi &amp; Co., Ltd.",,,JP
+4502.T,4502,Takeda Pharmaceutical Company Limited,,,JP
+6146.T,6146,Disco Corporation Ltd.,,,JP
+7741.T,7741,Hoya Corporation,,,JP
+4902.T,4902,"Konica Minolta Holdings, Inc.",,,JP
+7731.T,7731,Nikon Corp.,,,JP
+7733.T,7733,Olympus Corp.,,,JP
+4543.T,4543,Terumo Corp.,,,JP
+3861.T,3861,Oji Holdings Corporation,,,JP
+9022.T,9022,Central Japan Railway Company,,,JP
+9020.T,9020,East Japan Railway Company,,,JP
+9008.T,9008,Keio Corp.,,,JP
+9009.T,9009,"Keisei Electric Railway Co., Ltd.",,,JP
+9007.T,9007,"Odakyu Electric Railway Co., Ltd.",,,JP
+9001.T,9001,"Tobu Railway Co., Ltd.",,,JP
+9005.T,9005,Tokyu Corp.,,,JP
+9021.T,9021,West Japan Railway Company,,,JP
+8802.T,8802,"Mitsubishi Estate Co., Ltd.",,,JP
+8801.T,8801,"Mitsui Fudosan Co., Ltd",,,JP
+8830.T,8830,"Sumitomo Realty &amp; Development Co., Ltd.",,,JP
+8804.T,8804,"Tokyo Tatemono Co., Ltd.",,,JP
+3289.T,3289,Tokyu Land Corp.,,,JP
+8267.T,8267,"Aeon Co., Ltd.",,,JP
+9983.T,9983,"Fast Retailing Co., Ltd.",,,JP
+3099.T,3099,Isetan Mitsukoshi Holdings Ltd.,,,JP
+3086.T,3086,"J. Front Retailing Co., Ltd.",,,JP
+8252.T,8252,"Marui Group Co., Ltd.",,,JP
+7453.T,7453,"Muji Co., Ltd",,,JP
+9843.T,9843,"Nitori Holdings Co., Ltd.",,,JP
+7532.T,7532,Pan Pacific International Holdings Corp.,,,JP
+3382.T,3382,"Seven &amp; I Holdings Co., Ltd.",,,JP
+8233.T,8233,"Takashimaya Co., Ltd.",,,JP
+3092.T,3092,"ZOZO Co., Ltd",,,JP
+5108.T,5108,Bridgestone Corp.,,,JP
+5101.T,5101,"The Yokohama Rubber Co., Ltd.",,,JP
+8601.T,8601,Daiwa Securities Group Inc.,,,JP
+8604.T,8604,"Nomura Holdings, Inc.",,,JP
+6532.T,6532,Baycurrent Inc.,,,JP
+4751.T,4751,CyberAgent Inc.,,,JP
+2432.T,2432,"Dena Co., Ltd.",,,JP
+4324.T,4324,Dentsu Inc.,,,JP
+6178.T,6178,"Japan Post Holdings Co., Ltd.",,,JP
+9766.T,9766,Konami Corp.,,,JP
+4689.T,4689,LY Corporation,,,JP
+4385.T,4385,Mercari Inc.,,,JP
+2413.T,2413,M3 Inc.,,,JP
+3659.T,3659,"Nexon Co., Ltd.",,,JP
+7974.T,7974,"Nintendo Co., Ltd.",,,JP
+4307.T,4307,Nomura Research Institute Ltd.,,,JP
+4661.T,4661,"Oriental Land Co., Ltd.",,,JP
+4755.T,4755,Rakuten Inc.,,,JP
+6098.T,6098,"Recruit Holdings Co., Ltd.",,,JP
+9735.T,9735,"Secom Co., Ltd.",,,JP
+3697.T,3697,SHIFT Inc.,,,JP
+9602.T,9602,"Toho Co., Ltd.",,,JP
+4704.T,4704,Trend Micro Inc.,,,JP
+7012.T,7012,"Kawasaki Heavy Industries, Ltd.",,,JP
+5411.T,5411,"JFE Holdings, Inc.",,,JP
+5406.T,5406,"Kobe Steel, Ltd.",,,JP
+5401.T,5401,Nippon Steel Corp.,,,JP
+3401.T,3401,Teijin Ltd.,,,JP
+3402.T,3402,"Toray Industries, Inc.",,,JP
+8001.T,8001,Itochu Corp.,,,JP
+8002.T,8002,Marubeni Corp.,,,JP
+8058.T,8058,Mitsubishi Corp.,,,JP
+8031.T,8031,"Mitsui &amp; Co., Ltd.",,,JP
+2768.T,2768,Sojitz Corp.,,,JP
+8053.T,8053,Sumitomo Corp.,,,JP
+8015.T,8015,Toyota Tsusho Corp.,,,JP

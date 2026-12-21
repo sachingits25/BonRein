@@ -1,0 +1,89 @@
+ticker,symbol,name,sector,industry,market
+ALPA4.SA,ALPA4,Alpargatas,clothing,clothing,BR
+ABEV3.SA,ABEV3,Ambev,beverages,beverages,BR
+AMER3.SA,AMER3,Americanas,retail,retail,BR
+AZUL4.SA,AZUL4,Azul,airlines,airlines,BR
+B3SA3.SA,B3SA3,B3,stock exchange,stock exchange,BR
+BBAS3.SA,BBAS3,Banco do Brasil,banking,banking,BR
+BBSE3.SA,BBSE3,BB Seguridade [pt],insurance,insurance,BR
+BBDC3.SA,BBDC3,Bradesco,banking,banking,BR
+BBDC4.SA,BBDC4,Bradesco,banking,banking,BR
+BIDI11.SA,BIDI11,Banco Inter [pt],banking,banking,BR
+BPAN4.SA,BPAN4,Banco Pan,banking,banking,BR
+BRAP4.SA,BRAP4,Bradespar,holding,holding,BR
+BRML3.SA,BRML3,BRMalls,real estate,real estate,BR
+BRKM5.SA,BRKM5,Braskem,petrochemicals,petrochemicals,BR
+BRFS3.SA,BRFS3,BRF,foods,foods,BR
+BPAC11.SA,BPAC11,BTG Pactual,banking,banking,BR
+CRFB3.SA,CRFB3,Carrefour Brasil,retail,retail,BR
+CCRO3.SA,CCRO3,CCR,transportation,transportation,BR
+CVCB3.SA,CVCB3,CVC Brasil,travel and tourism,travel and tourism,BR
+CMIG4.SA,CMIG4,CEMIG,electric utility,electric utility,BR
+CIEL3.SA,CIEL3,Cielo,payment system,payment system,BR
+COGN3.SA,COGN3,Cogna,higher education,higher education,BR
+CPLE6.SA,CPLE6,Copel,electric utility,electric utility,BR
+CSAN3.SA,CSAN3,Cosan,conglomerate,conglomerate,BR
+CPFE3.SA,CPFE3,CPFL Energia,electric utility,electric utility,BR
+CSNA3.SA,CSNA3,CSN,siderurgy and metallurgy,siderurgy and metallurgy,BR
+CYRE3.SA,CYRE3,Cyrela Brazil Realty,real estate,real estate,BR
+DXCO3.SA,DXCO3,Dexco,wood,wood,BR
+ECOR3.SA,ECOR3,EcoRodovias,transportation,transportation,BR
+ENBR3.SA,ENBR3,EDP - Energias do Brasil,electric utility,electric utility,BR
+AXIA3.SA,AXIA3,Eletrobras,electric utility,electric utility,BR
+AXIA7.SA,AXIA7,Eletrobras,electric utility,electric utility,BR
+EMBJ3.SA,EMBJ3,Embraer,aerospace/defense,aerospace/defense,BR
+ENGI11.SA,ENGI11,Energisa [pt],electric utility,electric utility,BR
+ENEV3.SA,ENEV3,Eneva,electric utility,electric utility,BR
+EGIE3.SA,EGIE3,ENGIE Brasil,electric utility,electric utility,BR
+EQTL3.SA,EQTL3,Equatorial Energia [pt],electric utility,electric utility,BR
+EZTC3.SA,EZTC3,Eztec [pt],real estate,real estate,BR
+GGBR4.SA,GGBR4,Gerdau,siderurgy and metallurgy,siderurgy and metallurgy,BR
+GOLL4.SA,GOLL4,Gol,airlines,airlines,BR
+PCAR3.SA,PCAR3,GPA,retail,retail,BR
+SOMA3.SA,SOMA3,Grupo Soma,clothing,clothing,BR
+FLRY3.SA,FLRY3,Grupo Fleury [pt],healthcare,healthcare,BR
+HAPV3.SA,HAPV3,Grupo Hapvida [pt],healthcare,healthcare,BR
+HYPE3.SA,HYPE3,Hypera Pharma,pharmaceutical,pharmaceutical,BR
+IGTI11.SA,IGTI11,Iguatemi,shopping malls,shopping malls,BR
+IRBR3.SA,IRBR3,IRB Brasil RE,insurance,insurance,BR
+ITUB4.SA,ITUB4,Itaú Unibanco,banking,banking,BR
+ITSA4.SA,ITSA4,Itaúsa,holding,holding,BR
+JBSS3.SA,JBSS3,JBS,food and beverages,food and beverages,BR
+JHSF3.SA,JHSF3,JHSF Participações,real estate,real estate,BR
+KLBN11.SA,KLBN11,Klabin,pulp and paper,pulp and paper,BR
+RENT3.SA,RENT3,Localiza,rental car,rental car,BR
+LWSA3.SA,LWSA3,LocaWeb [pt],internet services,internet services,BR
+LREN3.SA,LREN3,Lojas Renner,department store,department store,BR
+MGLU3.SA,MGLU3,Magazine Luiza,department store,department store,BR
+MRFG3.SA,MRFG3,Marfrig,foods,foods,BR
+CASH3.SA,CASH3,Méliuz [pt],cashback,cashback,BR
+GOAU4.SA,GOAU4,Metalúrgica Gerdau,holding,holding,BR
+BEEF3.SA,BEEF3,Minerva Foods,foods,foods,BR
+MRVE3.SA,MRVE3,MRV,real estate,real estate,BR
+MULT3.SA,MULT3,Multiplan,shopping malls,shopping malls,BR
+NTCO3.SA,NTCO3,Natura & Co,cosmetics,cosmetics,BR
+PETR3.SA,PETR3,Petrobras,oil and gas,oil and gas,BR
+PETR4.SA,PETR4,Petrobras,oil and gas,oil and gas,BR
+VBBR3.SA,VBBR3,Petrobras Distribuidora,oil and gas,oil and gas,BR
+PRIO3.SA,PRIO3,PetroRio [pt],oil and gas,oil and gas,BR
+PETZ3.SA,PETZ3,Petz [pt],retail,retail,BR
+QUAL3.SA,QUAL3,Qualicorp,insurance,insurance,BR
+RADL3.SA,RADL3,RaiaDrogasil,drugstore,drugstore,BR
+RDOR3.SA,RDOR3,Rede D'Or São Luiz [pt],healthcare,healthcare,BR
+RAIL3.SA,RAIL3,Rumo,logistics,logistics,BR
+SBSP3.SA,SBSP3,Sabesp,waste management,waste management,BR
+SANB11.SA,SANB11,Santander Brasil,banking,banking,BR
+ASAI3.SA,ASAI3,Sendas Distribuidora,retail,retail,BR
+SULA11.SA,SULA11,SulAmérica Seguros,insurance,insurance,BR
+SUZB3.SA,SUZB3,Suzano Papel e Celulose,pulp and paper,pulp and paper,BR
+TAEE11.SA,TAEE11,Taesa S.A.,electric utility,electric utility,BR
+VIVT3.SA,VIVT3,Telefônica Brasil,telecommunications,telecommunications,BR
+TIMS3.SA,TIMS3,TIM Brasil,telecommunications,telecommunications,BR
+TOTS3.SA,TOTS3,TOTVS,software,software,BR
+UGPA3.SA,UGPA3,Ultrapar,conglomerate,conglomerate,BR
+LCAM3.SA,LCAM3,Unidas [pt],rental car,rental car,BR
+USIM5.SA,USIM5,Usiminas,siderurgy and metallurgy,siderurgy and metallurgy,BR
+VALE3.SA,VALE3,Vale,mining,mining,BR
+VIIA3.SA,VIIA3,Via,retail,retail,BR
+YDUQ3.SA,YDUQ3,YDUQS,higher education,higher education,BR
+WEGE3.SA,WEGE3,WEG,industrial engineering,industrial engineering,BR

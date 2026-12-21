@@ -1,0 +1,101 @@
+ticker,symbol,name,sector,industry,market
+III.L,III,3i,Investment Banking and Brokerage Services,Investment Banking and Brokerage Services,GB
+ABDN.L,ABDN,Aberdeen Group,Investment Banking and Brokerage Services,Investment Banking and Brokerage Services,GB
+ADM.L,ADM,Admiral Group,Non-life Insurance,Non-life Insurance,GB
+AAF.L,AAF,Airtel Africa,Telecommunications Service Providers,Telecommunications Service Providers,GB
+ALW.L,ALW,Alliance Witan,Closed End Investments,Closed End Investments,GB
+AAL.L,AAL,Anglo American plc,Industrial Metals and Mining,Industrial Metals and Mining,GB
+ANTO.L,ANTO,Antofagasta plc,Industrial Metals and Mining,Industrial Metals and Mining,GB
+ABF.L,ABF,Associated British Foods,Food Producers,Food Producers,GB
+AZN.L,AZN,AstraZeneca,"Pharmaceuticals, Biotechnology and Marijuana Producers","Pharmaceuticals, Biotechnology and Marijuana Producers",GB
+AUTO.L,AUTO,Autotrader Group,Software and Computer Services,Software and Computer Services,GB
+AV.L,AV,Aviva,Life Insurance,Life Insurance,GB
+BAB.L,BAB,Babcock International,Aerospace and Defense,Aerospace and Defense,GB
+BA.L,BA,BAE Systems,Aerospace and Defense,Aerospace and Defense,GB
+BBY.L,BBY,Balfour Beatty,Construction and Materials,Construction and Materials,GB
+BARC.L,BARC,Barclays,Banks,Banks,GB
+BTRW.L,BTRW,Barratt Redrow,Household Goods and Home Construction,Household Goods and Home Construction,GB
+BP.L,BP,BP,Non-Renewable Energy,Non-Renewable Energy,GB
+BATS.L,BATS,British American Tobacco,Tobacco,Tobacco,GB
+BLND.L,BLND,British Land,Real Estate Investment Trusts,Real Estate Investment Trusts,GB
+BT-A.L,BT.A,BT Group,Telecommunications Service Providers,Telecommunications Service Providers,GB
+BNZL.L,BNZL,Bunzl,General Industrials,General Industrials,GB
+BRBY.L,BRBY,Burberry Group,Personal Goods,Personal Goods,GB
+CNA.L,CNA,Centrica,"Gas, Water and Multi-utilities","Gas, Water and Multi-utilities",GB
+CCEP.L,CCEP,Coca-Cola Europacific Partners,Beverages,Beverages,GB
+CCH.L,CCH,Coca-Cola HBC,Beverages,Beverages,GB
+CPG.L,CPG,Compass Group,Consumer Services,Consumer Services,GB
+CCC.L,CCC,Computacenter,Software and Computer Services,Software and Computer Services,GB
+CTEC.L,CTEC,Convatec,Medical Equipment and Services,Medical Equipment and Services,GB
+CRDA.L,CRDA,Croda International,Chemicals,Chemicals,GB
+DCC.L,DCC,DCC Energy,Industrial Support Services,Industrial Support Services,GB
+DGE.L,DGE,Diageo,Beverages,Beverages,GB
+DPLM.L,DPLM,Diploma,Industrial Support Services,Industrial Support Services,GB
+EZJ.L,EZJ,EasyJet,Travel and Leisure,Travel and Leisure,GB
+EDV.L,EDV,Endeavour Mining,Precious Metals and Mining,Precious Metals and Mining,GB
+EXPN.L,EXPN,Experian,Industrial Support Services,Industrial Support Services,GB
+FCIT.L,FCIT,F & C Investment Trust,Closed End Investments,Closed End Investments,GB
+FRES.L,FRES,Fresnillo plc,Precious Metals and Mining,Precious Metals and Mining,GB
+GAW.L,GAW,Games Workshop,Leisure Goods,Leisure Goods,GB
+GLEN.L,GLEN,Glencore,Industrial Metals and Mining,Industrial Metals and Mining,GB
+GSK.L,GSK,GSK plc,"Pharmaceuticals, Biotechnology and Marijuana Producers","Pharmaceuticals, Biotechnology and Marijuana Producers",GB
+HLN.L,HLN,Haleon,"Pharmaceuticals, Biotechnology and Marijuana Producers","Pharmaceuticals, Biotechnology and Marijuana Producers",GB
+HLMA.L,HLMA,Halma plc,Electronic and Electrical Equipment,Electronic and Electrical Equipment,GB
+HSX.L,HSX,Hiscox,Non-life Insurance,Non-life Insurance,GB
+HWDN.L,HWDN,Howdens Joinery,Retailers,Retailers,GB
+HSBA.L,HSBA,HSBC,Banks,Banks,GB
+ICG.L,ICG,ICG,Investment Banking and Brokerage Services,Investment Banking and Brokerage Services,GB
+IGG.L,IGG,IG Group,Investment Banking and Brokerage Services,Investment Banking and Brokerage Services,GB
+IHG.L,IHG,IHG Hotels & Resorts,Travel and Leisure,Travel and Leisure,GB
+IMI.L,IMI,IMI,Electronic and Electrical Equipment,Electronic and Electrical Equipment,GB
+IMB.L,IMB,Imperial Brands,Tobacco,Tobacco,GB
+INF.L,INF,Informa,Media,Media,GB
+IAG.L,IAG,International Airlines Group,Travel and Leisure,Travel and Leisure,GB
+ITRK.L,ITRK,Intertek,Industrial Support Services,Industrial Support Services,GB
+INVP.L,INVP,Investec,Banks,Banks,GB
+ITH.L,ITH,Ithaca Energy,Non-Renewable Energy,Non-Renewable Energy,GB
+JD.L,JD,JD Sports,Retailers,Retailers,GB
+BGEO.L,BGEO,Lion Finance Group,Banks,Banks,GB
+KGF.L,KGF,Kingfisher plc,Retailers,Retailers,GB
+LAND.L,LAND,Land Securities,Real Estate Investment Trusts,Real Estate Investment Trusts,GB
+LGEN.L,LGEN,Legal & General,Life Insurance,Life Insurance,GB
+LLOY.L,LLOY,Lloyds Banking Group,Banks,Banks,GB
+LMP.L,LMP,LondonMetric Property,Real Estate Investment Trusts,Real Estate Investment Trusts,GB
+LSEG.L,LSEG,London Stock Exchange Group,Finance and Credit Services,Finance and Credit Services,GB
+MNG.L,MNG,M&G,Investment Banking and Brokerage Services,Investment Banking and Brokerage Services,GB
+MKS.L,MKS,Marks & Spencer,"Personal Care, Drug and Grocery Stores","Personal Care, Drug and Grocery Stores",GB
+MRO.L,MRO,Melrose Industries,Aerospace and Defense,Aerospace and Defense,GB
+MTLN.L,MTLN,Metlen Energy & Metals,"Gas, Water and Multi-utilities","Gas, Water and Multi-utilities",GB
+NG.L,NG,National Grid plc,"Gas, Water and Multi-utilities","Gas, Water and Multi-utilities",GB
+NWG.L,NWG,NatWest Group,Banks,Banks,GB
+NXT.L,NXT,Next plc,Retailers,Retailers,GB
+PSON.L,PSON,Pearson plc,Media,Media,GB
+PSH.L,PSH,Pershing Square Holdings,Closed End Investments,Closed End Investments,GB
+PCT.L,PCT,Polar Capital Technology Trust,Closed End Investments,Closed End Investments,GB
+PRU.L,PRU,Prudential plc,Life Insurance,Life Insurance,GB
+RKT.L,RKT,Reckitt,"Personal Care, Drug and Grocery Stores","Personal Care, Drug and Grocery Stores",GB
+REL.L,REL,RELX,Software and Computer Services,Software and Computer Services,GB
+RTO.L,RTO,Rentokil Initial,Industrial Support Services,Industrial Support Services,GB
+RIO.L,RIO,Rio Tinto,Industrial Metals and Mining,Industrial Metals and Mining,GB
+RR.L,RR,Rolls-Royce Holdings,Aerospace and Defense,Aerospace and Defense,GB
+SGE.L,SGE,Sage Group,Software and Computer Services,Software and Computer Services,GB
+SBRY.L,SBRY,Sainsbury's,"Personal Care, Drug and Grocery Stores","Personal Care, Drug and Grocery Stores",GB
+SMT.L,SMT,Scottish Mortgage Investment Trust,Closed End Investments,Closed End Investments,GB
+SGRO.L,SGRO,Segro,Real Estate Investment Trusts,Real Estate Investment Trusts,GB
+SVT.L,SVT,Severn Trent,"Gas, Water and Multi-utilities","Gas, Water and Multi-utilities",GB
+SHEL.L,SHEL,Shell plc,Non-Renewable Energy,Non-Renewable Energy,GB
+SMIN.L,SMIN,Smiths Group,General Industrials,General Industrials,GB
+SN.L,SN,Smith & Nephew,Medical Equipment and Services,Medical Equipment and Services,GB
+SPX.L,SPX,Spirax Group,Industrial Engineering,Industrial Engineering,GB
+SSE.L,SSE,SSE plc,Electricity,Electricity,GB
+STAN.L,STAN,Standard Chartered,Banks,Banks,GB
+SDLF.L,SDLF,Standard Life,Life Insurance,Life Insurance,GB
+STJ.L,STJ,St. James's Place,Investment Banking and Brokerage Services,Investment Banking and Brokerage Services,GB
+TSCO.L,TSCO,Tesco,"Personal Care, Drug and Grocery Stores","Personal Care, Drug and Grocery Stores",GB
+BBOX.L,BBOX,Tritax Big Box REIT,Real Estate Investment Trusts,Real Estate Investment Trusts,GB
+ULVR.L,ULVR,Unilever,"Personal Care, Drug and Grocery Stores","Personal Care, Drug and Grocery Stores",GB
+UU.L,UU,United Utilities,"Gas, Water and Multi-utilities","Gas, Water and Multi-utilities",GB
+VOD.L,VOD,Vodafone Group,Telecommunications Service Providers,Telecommunications Service Providers,GB
+WEIR.L,WEIR,Weir,Industrial Engineering,Industrial Engineering,GB
+WTB.L,WTB,Whitbread,Travel and Leisure,Travel and Leisure,GB
+WPP.L,WPP,WPP,Media,Media,GB

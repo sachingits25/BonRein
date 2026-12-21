@@ -1,12 +1,12 @@
 /* Bonrein home page (animated landing) and Bookmarks page. Loaded after ib.js and uses its helpers ($, S, apiGet, ...). */
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const GROUP_ICON = { Home: "⌂", Company: "🏢", Valuation: "∑", Markets: "📈", Deals: "🤝", "Credit & derivatives": "🏦", Tools: "🛠" };
+const GROUP_ICON = { "Forensic audit": "🔍", Company: "🏢", Valuation: "∑", Markets: "📈", Deals: "🤝", "Credit & derivatives": "🏦", Tools: "🛠" };
 const GROUP_BLURB = {
-  Home: "Indices, currencies, commodities and your watchlist at a glance.",
+  "Forensic audit": "Fraud detector: tests any ledger's amounts with Benford's Law.",
   Company: "Tearsheets, statements, ratios, DuPont and who owns the stock.",
   Valuation: "Comps, precedents, DCF, LBO, mergers, DDM, SOTP, IPO pricing.",
-  Markets: "Forecasts with honest backtests, risk, VaR and portfolio optimisation.",
+  Markets: "Market dashboard, forecasts with honest backtests, risk, VaR and portfolio optimisation.",
   Deals: "Pipeline board, due diligence, one-click pitch books and analyst notes.",
   "Credit & derivatives": "Bonds, Black-Scholes, synthetic ratings and capital structure.",
   Tools: "Excel upload, scenarios, scheduled reports, profiles.",
@@ -39,6 +39,7 @@ function renderHome() {
   <section class="home">
     <div class="hero">
       <canvas id="home-bg" aria-hidden="true"></canvas>
+      <div class="hero-reveal" id="hero-reveal" aria-hidden="true"><div class="rv-wall" id="rv-wall"></div></div>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-in">
         <div class="kicker"><span class="pulse"></span>Investment banking suite · USA &amp; India · live data, no API keys</div>
@@ -78,7 +79,8 @@ function renderHome() {
       <p class="home-foot">For educational and analytical use only. Not investment advice. Data: Yahoo Finance (free, may be delayed) or your own uploads.</p>
     </div>
   </section>`;
-  homeAnim = startHeroCanvas($("#home-bg"));
+  const stopCanvas = startHeroCanvas($("#home-bg")), stopReveal = startReveal($(".home .hero"));
+  homeAnim = () => { stopCanvas && stopCanvas(); stopReveal(); };
   typeLoop($("#type-txt"), ["Value any company in seconds.", "Build a pitch book in one click.", "Track every deal from pitch to close.",
     "See two markets on a live 3D globe.", "Export everything to Excel, PDF and PowerPoint."]);
   $$(".h-stats b").forEach((b, i) => setTimeout(() => countUp(b), 900 + i * 120));
@@ -138,6 +140,45 @@ function tiltCards() {
   });
 }
 
+/* The reveal: under the hero sits a wall of live quotes from every market. A radial mask follows the cursor (smoothed),
+   so the data shows through like a torch. Touch screens get a slow automatic sweep; reduced motion turns it off. */
+function startReveal(hero) {
+  const layer = $("#hero-reveal");
+  if (!hero || !layer || REDUCED) { if (layer) layer.remove(); return () => {}; }
+  let tx = -999, ty = -999, x = -999, y = -999, r = 0, rt = 0, raf = 0, last = 0, auto = !matchMedia("(pointer: fine)").matches;
+  const move = (e) => { const b = hero.getBoundingClientRect(); tx = e.clientX - b.left; ty = e.clientY - b.top; rt = 190; last = performance.now(); auto = false; };
+  const leave = () => { rt = 0; };
+  hero.addEventListener("pointermove", move); hero.addEventListener("pointerleave", leave);
+  const tick = (t) => {
+    if (auto || (t - last > 4000 && !rt)) {  // no mouse: drift slowly across the hero
+      const w = hero.clientWidth, h = hero.clientHeight;
+      tx = w / 2 + Math.sin(t / 2600) * w * 0.34; ty = h / 2 + Math.sin(t / 1900) * h * 0.22; rt = auto ? 150 : rt;
+    }
+    if (x < -900) { x = tx; y = ty; }
+    x += (tx - x) * 0.14; y += (ty - y) * 0.14; r += (rt - r) * 0.1;
+    layer.style.setProperty("--mx", x.toFixed(1) + "px"); layer.style.setProperty("--my", y.toFixed(1) + "px"); layer.style.setProperty("--mr", r.toFixed(1) + "px");
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  fillRevealWall();
+  return () => { cancelAnimationFrame(raf); hero.removeEventListener("pointermove", move); hero.removeEventListener("pointerleave", leave); };
+}
+async function fillRevealWall() {
+  const wall = $("#rv-wall"); if (!wall) return;
+  let d;
+  try { d = await apiGet("/api/live"); } catch { return; }
+  const cells = [];
+  for (const [mk, list] of Object.entries(d.indices || {})) for (const x of list) if (x.price) cells.push({ a: x.name, b: x.price, c: x.chg, k: mk });
+  for (const x of d.tape || []) if (x.price) cells.push({ a: x.sym, b: x.price, c: x.chg, k: x.mk });
+  if (!cells.length) return;
+  const cell = (x) => `<span class="rv-c"><i>${esc(x.k)}</i><b>${esc(x.a)}</b><span>${x.b.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>`
+    + `<em class="${x.c >= 0 ? "up" : "down"}">${x.c == null ? "" : (x.c >= 0 ? "+" : "") + (x.c * 100).toFixed(2) + "%"}</em></span>`;
+  const need = Math.ceil((innerWidth * innerHeight) / (150 * 34)) + 20;  // enough cells to cover the screen
+  const out = [];
+  for (let i = 0; out.length < need; i++) out.push(cell(cells[i % cells.length]));
+  wall.innerHTML = out.join("");
+}
+
 async function loadTape() {
   const el = $("#home-tape");
   try {
@@ -189,12 +230,11 @@ async function loadRecentBookmarks() {
   $$("[data-bm]", box).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openBookmark(items.find((x) => x.id === +a.dataset.bm)); }));
 }
 
-/* Hero background: a drifting network of gold points over scrolling candlesticks, with a glowing price line. Custom canvas, no libraries. */
+/* Hero background: a slowly drifting network of gold points that leans towards the mouse. Custom canvas, no libraries. */
 function startHeroCanvas(cv) {
   const ctx = cv.getContext("2d");
   let W = 0, H = 0, dpr = 1, raf = 0, alive = true, mouse = { x: -1e4, y: -1e4 };
-  const pts = [], candles = [];
-  let price = 100, shift = 0;
+  const pts = [];
   const resize = () => {
     dpr = Math.min(2, devicePixelRatio || 1);
     W = cv.clientWidth; H = cv.clientHeight;
@@ -203,45 +243,14 @@ function startHeroCanvas(cv) {
     while (pts.length < want) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: Math.random() * 1.6 + 0.6 });
     pts.length = want;
   };
-  const newCandle = () => {
-    const o = price, c = Math.max(20, o + (Math.random() - 0.48) * 6);
-    candles.push({ o, c, h: Math.max(o, c) + Math.random() * 3, l: Math.min(o, c) - Math.random() * 3 });
-    price = c;
-  };
-  for (let i = 0; i < 90; i++) newCandle();
   const onMove = (e) => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const onLeave = () => { mouse = { x: -1e4, y: -1e4 }; };
   addEventListener("resize", resize);
   cv.parentElement.addEventListener("mousemove", onMove);
   cv.parentElement.addEventListener("mouseleave", onLeave);
   resize();
-  const CW = 16;  // candle spacing in px
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
-    // candlesticks along the lower part, scrolling left
-    const vis = Math.ceil(W / CW) + 2, seg = candles.slice(-vis);
-    const lo = Math.min(...seg.map((c) => c.l)), hi = Math.max(...seg.map((c) => c.h));
-    const top = H * 0.52, bot = H * 0.95, y = (v) => bot - (v - lo) / (hi - lo || 1) * (bot - top);
-    seg.forEach((c, i) => {
-      const x = i * CW - shift;
-      const up = c.c >= c.o;
-      ctx.strokeStyle = ctx.fillStyle = up ? "rgba(34,197,94,.22)" : "rgba(239,68,68,.22)";
-      ctx.beginPath(); ctx.moveTo(x + CW / 2, y(c.h)); ctx.lineTo(x + CW / 2, y(c.l)); ctx.stroke();
-      const y1 = y(Math.max(c.o, c.c)), y2 = y(Math.min(c.o, c.c));
-      ctx.fillRect(x + 3, y1, CW - 6, Math.max(1.5, y2 - y1));
-    });
-    // glowing price line through the closes, with a pulsing head
-    ctx.save();
-    ctx.shadowColor = "rgba(227,194,90,.9)"; ctx.shadowBlur = 14;
-    const grad = ctx.createLinearGradient(0, 0, W, 0);
-    grad.addColorStop(0, "rgba(227,194,90,0)"); grad.addColorStop(0.6, "rgba(227,194,90,.55)"); grad.addColorStop(1, "rgba(255,230,150,1)");
-    ctx.strokeStyle = grad; ctx.lineWidth = 2;
-    ctx.beginPath();
-    seg.forEach((c, i) => { const x = i * CW - shift + CW / 2; i ? ctx.lineTo(x, y(c.c)) : ctx.moveTo(x, y(c.c)); });
-    ctx.stroke();
-    const last = seg[seg.length - 1], lx = (seg.length - 1) * CW - shift + CW / 2, ly = y(last.c), pulse = 4 + Math.sin(performance.now() / 260) * 2;
-    if (lx < W) { ctx.fillStyle = "#ffe69a"; ctx.beginPath(); ctx.arc(lx, ly, pulse, 0, 7); ctx.fill(); }
-    ctx.restore();
     // network of points; lines between near neighbours; points lean towards the mouse
     for (const p of pts) {
       const dx = mouse.x - p.x, dy = mouse.y - p.y, d2 = dx * dx + dy * dy;
@@ -260,8 +269,6 @@ function startHeroCanvas(cv) {
       ctx.fillStyle = near ? "rgba(255,230,150,.95)" : "rgba(227,194,90,.6)";
       ctx.beginPath(); ctx.arc(a.x, a.y, a.r + (near ? 1.2 : 0), 0, 7); ctx.fill();
     }
-    shift += 0.45;
-    if (shift >= CW) { shift -= CW; newCandle(); if (candles.length > 400) candles.splice(0, 200); }
     if (alive && !REDUCED) raf = requestAnimationFrame(draw);
   };
   const vis = () => { if (document.hidden) cancelAnimationFrame(raf); else if (alive && !REDUCED) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); } };

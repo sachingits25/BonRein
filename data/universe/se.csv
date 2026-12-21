@@ -1,0 +1,31 @@
+ticker,symbol,name,sector,industry,market
+ABB.ST,ABB.ST,ABB Ltd,Industrials,Industrials,SE
+ADDT-B.ST,ADDT-B.ST,Addtech B,Industrials,Industrials,SE
+ALFA.ST,ALFA.ST,Alfa Laval,Industrials,Industrials,SE
+ASSA-B.ST,ASSA-B.ST,Assa Abloy B,Industrials,Industrials,SE
+AZN.ST,AZN.ST,AstraZeneca,Health Care,Health Care,SE
+ATCO-A.ST,ATCO-A.ST,Atlas Copco A,Industrials,Industrials,SE
+BOL.ST,BOL.ST,Boliden,Materials,Materials,SE
+EPI-A.ST,EPI-A.ST,Epiroc A,Industrials,Industrials,SE
+EQT.ST,EQT.ST,EQT,Financials,Financials,SE
+ERIC-B.ST,ERIC-B.ST,Ericsson B,Information Technology,Information Technology,SE
+ESSITY-B.ST,ESSITY-B.ST,Essity B,Consumer Staples,Consumer Staples,SE
+EVO.ST,EVO.ST,Evolution,Consumer Discretionary,Consumer Discretionary,SE
+SHB-A.ST,SHB-A.ST,Handelsbanken A,Financials,Financials,SE
+HM-B.ST,HM-B.ST,Hennes & Mauritz B,Consumer Discretionary,Consumer Discretionary,SE
+HEXA-B.ST,HEXA-B.ST,Hexagon B,Information Technology,Information Technology,SE
+INDU-C.ST,INDU-C.ST,Industrivärden C,Financials,Financials,SE
+INVE-B.ST,INVE-B.ST,Investor B,Financials,Financials,SE
+LIFCO-B.ST,LIFCO-B.ST,Lifco B,Industrials,Industrials,SE
+NIBE-B.ST,NIBE-B.ST,Nibe Industrier B,Industrials,Industrials,SE
+NDA-SE.ST,NDA-SE.ST,Nordea Bank Abp,Financials,Financials,SE
+SAAB-B.ST,SAAB-B.ST,Saab B,Industrials,Industrials,SE
+SAND.ST,SAND.ST,Sandvik,Industrials,Industrials,SE
+SCA-B.ST,SCA-B.ST,SCA B,Materials,Materials,SE
+SEB-A.ST,SEB-A.ST,SEB A,Financials,Financials,SE
+SKA-B.ST,SKA-B.ST,Skanska B,Industrials,Industrials,SE
+SKF-B.ST,SKF-B.ST,SKF B,Industrials,Industrials,SE
+SWED-A.ST,SWED-A.ST,Swedbank A,Financials,Financials,SE
+TEL2-B.ST,TEL2-B.ST,Tele2 B,Communication Services,Communication Services,SE
+TELIA.ST,TELIA.ST,Telia Company,Communication Services,Communication Services,SE
+VOLV-B.ST,VOLV-B.ST,Volvo B,Industrials,Industrials,SE

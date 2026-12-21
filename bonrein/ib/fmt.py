@@ -4,6 +4,12 @@ from __future__ import annotations
 import math
 
 INR_SUFFIXES = (".NS", ".BO")
+# Yahoo suffix -> currency for the markets in src/markets.py (so a currency is known without asking Yahoo)
+SUFFIX_CURRENCY = {".SS": "CNY", ".SZ": "CNY", ".HK": "HKD", ".T": "JPY", ".KS": "KRW", ".TW": "TWD", ".L": "GBP", ".DE": "EUR", ".PA": "EUR",
+                   ".AS": "EUR", ".SW": "CHF", ".MI": "EUR", ".MC": "EUR", ".ST": "SEK", ".TO": "CAD", ".SA": "BRL", ".MX": "MXN", ".AX": "AUD",
+                   ".SI": "SGD", ".SR": "SAR", ".JO": "ZAR", ".JK": "IDR"}
+SYMBOLS = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥", "CNY": "¥", "HKD": "HK$", "KRW": "₩", "TWD": "NT$", "CHF": "CHF ",
+           "SEK": "kr ", "CAD": "C$", "BRL": "R$", "MXN": "MX$", "AUD": "A$", "SGD": "S$", "SAR": "SAR ", "ZAR": "R ", "IDR": "Rp "}
 INR_INDICES = {"^NSEI", "^BSESN", "^NSEBANK", "^CRSLDX", "^CNXIT", "^NSMIDCP"}
 
 
@@ -14,11 +20,13 @@ def currency_of(ticker: str, info_currency: str | None = None) -> str:
         return "INR"
     if info_currency:
         return info_currency.upper()
+    if "." in t:
+        return SUFFIX_CURRENCY.get("." + t.rsplit(".", 1)[1], "USD")
     return "USD"
 
 
 def symbol(cur: str) -> str:
-    return {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£", "JPY": "¥"}.get((cur or "USD").upper(), (cur or "") + " ")
+    return SYMBOLS.get((cur or "USD").upper(), (cur or "") + " ")
 
 
 def add_suffix(sym: str, exchange: str = "") -> str:

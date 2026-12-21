@@ -1,0 +1,41 @@
+ticker,symbol,name,sector,industry,market
+AC.PA,AC.PA,Accor,Consumer Services,Consumer Services,FR
+AI.PA,AI.PA,Air Liquide,Basic Materials,Basic Materials,FR
+AIR.PA,AIR.PA,Airbus,Industrials,Industrials,FR
+MT.PA,MT.AS,ArcelorMittal,Basic Materials,Basic Materials,FR
+CS.PA,CS.PA,Axa,Financial Services,Financial Services,FR
+BNP.PA,BNP.PA,BNP Paribas,Financial Services,Financial Services,FR
+EN.PA,EN.PA,Bouygues,Industrials,Industrials,FR
+BVI.PA,BVI.PA,Bureau Veritas,Industrials,Industrials,FR
+CAP.PA,CAP.PA,Capgemini,Technology,Technology,FR
+CA.PA,CA.PA,Carrefour,Consumer Defensive,Consumer Defensive,FR
+ACA.PA,ACA.PA,Crédit Agricole,Financial Services,Financial Services,FR
+BN.PA,BN.PA,Danone,Consumer Defensive,Consumer Defensive,FR
+DSY.PA,DSY.PA,Dassault Systèmes,Technology,Technology,FR
+FGR.PA,FGR.PA,Eiffage,Industrials,Industrials,FR
+ENGI.PA,ENGI.PA,Engie,Utilities,Utilities,FR
+EL.PA,EL.PA,EssilorLuxottica,Healthcare,Healthcare,FR
+ERF.PA,ERF.PA,Eurofins Scientific,Healthcare,Healthcare,FR
+ENX.PA,ENX.PA,Euronext,Financial Services,Financial Services,FR
+RMS.PA,RMS.PA,Hermès,Consumer Cyclical,Consumer Cyclical,FR
+KER.PA,KER.PA,Kering,Consumer Cyclical,Consumer Cyclical,FR
+OR.PA,OR.PA,L'Oréal,Consumer Defensive,Consumer Defensive,FR
+LR.PA,LR.PA,Legrand,Industrials,Industrials,FR
+MC.PA,MC.PA,LVMH,Consumer Cyclical,Consumer Cyclical,FR
+ML.PA,ML.PA,Michelin,Industrials,Industrials,FR
+ORA.PA,ORA.PA,Orange,Communication Services,Communication Services,FR
+RI.PA,RI.PA,Pernod Ricard,Consumer Defensive,Consumer Defensive,FR
+PUB.PA,PUB.PA,Publicis,Communication Services,Communication Services,FR
+RNO.PA,RNO.PA,Renault,Consumer Cyclical,Consumer Cyclical,FR
+SAF.PA,SAF.PA,Safran,Industrials,Industrials,FR
+SGO.PA,SGO.PA,Saint-Gobain,Industrials,Industrials,FR
+SAN.PA,SAN.PA,Sanofi,Healthcare,Healthcare,FR
+SU.PA,SU.PA,Schneider Electric,Industrials,Industrials,FR
+GLE.PA,GLE.PA,Société Générale,Financial Services,Financial Services,FR
+STLAP.PA,STLAP.PA,Stellantis,Consumer Cyclical,Consumer Cyclical,FR
+STMPA.PA,STMPA.PA,STMicroelectronics,Technology,Technology,FR
+HO.PA,HO.PA,Thales,Industrials,Industrials,FR
+TTE.PA,TTE.PA,TotalEnergies,Energy,Energy,FR
+URW.PA,URW.PA,Unibail-Rodamco-Westfield,Real Estate,Real Estate,FR
+VIE.PA,VIE.PA,Veolia,Industrials,Industrials,FR
+DG.PA,DG.PA,Vinci,Industrials,Industrials,FR

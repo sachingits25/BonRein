@@ -1,0 +1,60 @@
+ticker,symbol,name,sector,industry,market
+AEM.TO,AEM,Agnico Eagle Mines Limited,Basic Materials,Basic Materials,CA
+ATD.TO,ATD,Alimentation Couche-Tard Inc.,Consumer Cyclical,Consumer Cyclical,CA
+BMO.TO,BMO,Bank of Montreal,Financial Services,Financial Services,CA
+BNS.TO,BNS,Bank of Nova Scotia,Financial Services,Financial Services,CA
+ABX.TO,ABX,Barrick Mining Corporation,Basic Materials,Basic Materials,CA
+BCE.TO,BCE,BCE Inc.,Communication Services,Communication Services,CA
+BAM.TO,BAM,Brookfield Asset Management Ltd.,Financial Services,Financial Services,CA
+BN.TO,BN,Brookfield Corporation,Financial Services,Financial Services,CA
+BIP-UN.TO,BIP.UN,Brookfield Infrastructure Partners L.P.,Utilities,Utilities,CA
+CAE.TO,CAE,CAE Inc.,Industrials,Industrials,CA
+CCO.TO,CCO,Cameco Corporation,Energy,Energy,CA
+CM.TO,CM,Canadian Imperial Bank of Commerce,Financial Services,Financial Services,CA
+CNR.TO,CNR,Canadian National Railway Company,Industrials,Industrials,CA
+CNQ.TO,CNQ,Canadian Natural Resources Limited,Energy,Energy,CA
+CP.TO,CP,Canadian Pacific Kansas City Limited,Industrials,Industrials,CA
+CTC-A.TO,CTC.A,Canadian Tire Corporation Limited,Consumer Cyclical,Consumer Cyclical,CA
+CCL-B.TO,CCL.B,CCL Industries Inc.,Consumer Cyclical,Consumer Cyclical,CA
+CLS.TO,CLS,Celestica Inc.,Information Technology,Information Technology,CA
+CVE.TO,CVE,Cenovus Energy Inc.,Energy,Energy,CA
+GIB-A.TO,GIB.A,CGI Inc.,Information Technology,Information Technology,CA
+CSU.TO,CSU,Constellation Software Inc.,Information Technology,Information Technology,CA
+DOL.TO,DOL,Dollarama Inc.,Consumer Staples,Consumer Staples,CA
+EMA.TO,EMA,Emera Incorporated,Utilities,Utilities,CA
+ENB.TO,ENB,Enbridge Inc.,Energy,Energy,CA
+FFH.TO,FFH,Fairfax Financial Holdings Limited,Financial Services,Financial Services,CA
+FM.TO,FM,First Quantum Minerals Ltd.,Basic Materials,Basic Materials,CA
+FSV.TO,FSV,FirstService Corporation,Real Estate,Real Estate,CA
+FTS.TO,FTS,Fortis Inc.,Utilities,Utilities,CA
+FNV.TO,FNV,Franco-Nevada Corporation,Basic Materials,Basic Materials,CA
+WN.TO,WN,George Weston Limited,Consumer Staples,Consumer Staples,CA
+GIL.TO,GIL,Gildan Activewear Inc.,Consumer Cyclical,Consumer Cyclical,CA
+H.TO,H,Hydro One Limited,Utilities,Utilities,CA
+IMO.TO,IMO,Imperial Oil Limited,Energy,Energy,CA
+IFC.TO,IFC,Intact Financial Corporation,Financial Services,Financial Services,CA
+K.TO,K,Kinross Gold Corporation,Basic Materials,Basic Materials,CA
+L.TO,L,Loblaw Companies Limited,Consumer Staples,Consumer Staples,CA
+MG.TO,MG,Magna International Inc.,Consumer Cyclical,Consumer Cyclical,CA
+MFC.TO,MFC,Manulife Financial Corporation,Financial Services,Financial Services,CA
+MRU.TO,MRU,Metro Inc.,Consumer Staples,Consumer Staples,CA
+NTR.TO,NTR,Nutrien Ltd.,Basic Materials,Basic Materials,CA
+OTEX.TO,OTEX,Open Text Corporation,Information Technology,Information Technology,CA
+PPL.TO,PPL,Pembina Pipeline Corporation,Energy,Energy,CA
+POW.TO,POW,Power Corporation of Canada,Financial Services,Financial Services,CA
+QSR.TO,QSR,Restaurant Brands International Inc.,Consumer Cyclical,Consumer Cyclical,CA
+RCI-B.TO,RCI.B,Rogers Communications Inc.,Communication Services,Communication Services,CA
+RY.TO,RY,Royal Bank of Canada,Financial Services,Financial Services,CA
+SAP.TO,SAP,Saputo Inc.,Consumer Staples,Consumer Staples,CA
+SHOP.TO,SHOP,Shopify Inc.,Information Technology,Information Technology,CA
+SLF.TO,SLF,Sun Life Financial Inc.,Financial Services,Financial Services,CA
+SU.TO,SU,Suncor Energy Inc.,Energy,Energy,CA
+TRP.TO,TRP,TC Energy Corporation,Energy,Energy,CA
+TECK-B.TO,TECK.B,Teck Resources Limited,Basic Materials,Basic Materials,CA
+T.TO,T,Telus Corporation,Communication Services,Communication Services,CA
+TRI.TO,TRI,Thomson Reuters Corporation,Industrials,Industrials,CA
+TD.TO,TD,Toronto-Dominion Bank,Financial Services,Financial Services,CA
+TOU.TO,TOU,Tourmaline Oil Corp.,Energy,Energy,CA
+WCN.TO,WCN,Waste Connections Inc.,Industrials,Industrials,CA
+WPM.TO,WPM,Wheaton Precious Metals Corp.,Basic Materials,Basic Materials,CA
+WSP.TO,WSP,WSP Global Inc.,Industrials,Industrials,CA

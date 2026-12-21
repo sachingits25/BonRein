@@ -1,0 +1,36 @@
+ticker,symbol,name,sector,industry,market
+ACS.MC,ACS.MC,ACS,Construction,Construction,ES
+ACX.MC,ACX.MC,Acerinox,Steel,Steel,ES
+AMS.MC,AMS.MC,Amadeus IT Group,Tourism,Tourism,ES
+ANA.MC,ANA.MC,Acciona,Construction,Construction,ES
+ANE.MC,ANE.MC,Acciona Energía,Energy,Energy,ES
+BBVA.MC,BBVA.MC,BBVA,Financial Services,Financial Services,ES
+BKT.MC,BKT.MC,Bankinter,Financial Services,Financial Services,ES
+CABK.MC,CABK.MC,CaixaBank,Financial Services,Financial Services,ES
+CLNX.MC,CLNX.MC,Cellnex Telecom,Telecommunications,Telecommunications,ES
+COL.MC,COL.MC,Inmobiliaria Colonial,Real Estate,Real Estate,ES
+AENA.MC,AENA.MC,AENA,Aviation,Aviation,ES
+ELE.MC,ELE.MC,Endesa,Energy,Energy,ES
+ENG.MC,ENG.MC,Enagás,Energy,Energy,ES
+FDR.MC,FDR.MC,Fluidra,Manufacturing,Manufacturing,ES
+FER.MC,FER.MC,Ferrovial,Infrastructure,Infrastructure,ES
+GRF.MC,GRF.MC,Grifols,Pharmaceuticals,Pharmaceuticals,ES
+IAG.MC,IAG.MC,International Airlines Group,Aviation,Aviation,ES
+IBE.MC,IBE.MC,Iberdrola,Energy,Energy,ES
+IDR.MC,IDR.MC,Indra,Information Technology,Information Technology,ES
+ITX.MC,ITX.MC,Inditex,Textile,Textile,ES
+LOG.MC,LOG.MC,Logista,Logistics,Logistics,ES
+MAP.MC,MAP.MC,Mapfre,Insurance,Insurance,ES
+MRL.MC,MRL.MC,Merlin Properties,Real Estate,Real Estate,ES
+MTS.MC,MTS.MC,ArcelorMittal,Steel,Steel,ES
+NTGY.MC,NTGY.MC,Naturgy,Energy,Energy,ES
+PUIG.MC,PUIG.MC,Puig,Clothes and Cosmetics,Clothes and Cosmetics,ES
+RED.MC,RED.MC,Redeia Corporación,Energy,Energy,ES
+REP.MC,REP.MC,Repsol,Oil and Gas,Oil and Gas,ES
+ROVI.MC,ROVI.MC,Laboratorios Rovi [es],Pharmaceuticals,Pharmaceuticals,ES
+SAB.MC,SAB.MC,Banco Sabadell,Financial Services,Financial Services,ES
+SAN.MC,SAN.MC,Santander,Financial Services,Financial Services,ES
+SCYR.MC,SCYR.MC,Sacyr,Construction,Construction,ES
+SLR.MC,SLR.MC,Solaria,Solar Energy,Solar Energy,ES
+TEF.MC,TEF.MC,Telefónica,Telecommunications,Telecommunications,ES
+UNI.MC,UNI.MC,Unicaja,Financial Services,Financial Services,ES

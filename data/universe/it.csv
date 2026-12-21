@@ -1,0 +1,41 @@
+ticker,symbol,name,sector,industry,market
+A2A.MI,A2A.MI,A2A,Utilities,Utilities,IT
+AMP.MI,AMP.MI,Amplifon,Health Care,Health Care,IT
+AVIO.MI,AVIO.MI,Avio,Aerospace,Aerospace,IT
+AZM.MI,AZM.MI,Azimut,Financial Services,Financial Services,IT
+BGN.MI,BGN.MI,Banca Generali,Banks,Banks,IT
+BMED.MI,BMED.MI,Banca Mediolanum,Financial Services,Financial Services,IT
+BMPS.MI,BMPS.MI,Banca Monte dei Paschi di Siena,Banks,Banks,IT
+BAMI.MI,BAMI.MI,Banco BPM,Banks,Banks,IT
+BPE.MI,BPE.MI,BPER Banca,Banks,Banks,IT
+BC.MI,BC.MI,Brunello Cucinelli,Consumer Products and Services,Consumer Products and Services,IT
+BZU.MI,BZU.MI,Buzzi,Construction and Materials,Construction and Materials,IT
+CPR.MI,CPR.MI,Campari,"Food, Beverage and Tobacco","Food, Beverage and Tobacco",IT
+ENEL.MI,ENEL.MI,Enel,Utilities,Utilities,IT
+ENI.MI,ENI.MI,Eni,Energy,Energy,IT
+RACE.MI,RACE.MI,Ferrari,Automobiles and Parts,Automobiles and Parts,IT
+FCT.MI,FCT.MI,Fincantieri,Shipbuilding,Shipbuilding,IT
+FBK.MI,FBK.MI,FinecoBank,Banks,Banks,IT
+G.MI,G.MI,Generali,Insurance,Insurance,IT
+HER.MI,HER.MI,Hera,Utilities,Utilities,IT
+ISP.MI,ISP.MI,Intesa Sanpaolo,Banks,Banks,IT
+INW.MI,INW.MI,INWIT,Telecommunications,Telecommunications,IT
+IG.MI,IG.MI,Italgas,Utilities,Utilities,IT
+LDO.MI,LDO.MI,Leonardo,Industrial Goods and Services,Industrial Goods and Services,IT
+LTMC.MI,LTMC.MI,Lottomatica Group,Gambling,Gambling,IT
+MB.MI,MB.MI,Mediobanca,Banks,Banks,IT
+MONC.MI,MONC.MI,Moncler,Consumer Products and Services,Consumer Products and Services,IT
+NEXI.MI,NEXI.MI,Nexi,Industrial Goods and Services,Industrial Goods and Services,IT
+PIRC.MI,PIRC.MI,Pirelli & C.,Automobiles and Parts,Automobiles and Parts,IT
+PST.MI,PST.MI,Poste italiane,Financial Services,Financial Services,IT
+PRY.MI,PRY.MI,Prysmian,Industrial Goods and Services,Industrial Goods and Services,IT
+SPM.MI,SPM.MI,Saipem,Energy,Energy,IT
+SRG.MI,SRG.MI,Snam,Energy,Energy,IT
+STLAM.MI,STLAM.MI,Stellantis,Automobiles and Parts,Automobiles and Parts,IT
+STMMI.MI,STMMI.MI,STMicroelectronics,Technology,Technology,IT
+TPRO.MI,TPRO.MI,Technoprobe,Technology,Technology,IT
+TIT.MI,TIT.MI,Telecom Italia,Telecommunications,Telecommunications,IT
+TEN.MI,TEN.MI,Tenaris,Energy,Energy,IT
+TRN.MI,TRN.MI,Terna,Utilities,Utilities,IT
+UCG.MI,UCG.MI,UniCredit,Banks,Banks,IT
+UNI.MI,UNI.MI,Unipol,Insurance,Insurance,IT

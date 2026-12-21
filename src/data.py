@@ -8,13 +8,18 @@ ROOT = Path(__file__).resolve().parent.parent
 PRICES = ROOT / "data" / "prices"
 UNIVERSE = ROOT / "data" / "universe"
 
-UNIVERSE_FILES = {"US": "us_sp500.csv", "IN": "in_nifty500.csv"}
-INDEX = {"US": "^GSPC", "IN": "^CRSLDX"}  # S&P 500 / Nifty 500
-INDEX_NAME = {"US": "S&P 500 index", "IN": "Nifty 500 index"}
+from markets import MARKETS
+
+UNIVERSE_FILES = {k: m["file"] for k, m in MARKETS.items()}
+INDEX = {k: m["index"] for k, m in MARKETS.items()}  # benchmark index per market (S&P 500, Nifty 500, Nikkei 225...)
+INDEX_NAME = {k: m["index_name"] for k, m in MARKETS.items()}
 
 
 def universe(market: str) -> pd.DataFrame:
-    return pd.read_csv(UNIVERSE / UNIVERSE_FILES[market])
+    f = UNIVERSE / UNIVERSE_FILES[market]
+    if not f.exists():
+        return pd.DataFrame(columns=["ticker", "symbol", "name", "sector", "industry", "market"])
+    return pd.read_csv(f, dtype={"ticker": str, "symbol": str}).fillna({"sector": "", "name": ""})
 
 
 def bad_ticks(close: pd.Series) -> pd.Series:

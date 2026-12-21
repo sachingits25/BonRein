@@ -1,0 +1,41 @@
+ticker,symbol,name,sector,industry,market
+ADS.DE,ADS.DE,Adidas,Apparel,Apparel,DE
+AIR.DE,AIR.PA,Airbus,Aerospace & Defence,Aerospace & Defence,DE
+ALV.DE,ALV.DE,Allianz,Financial Services,Financial Services,DE
+BAS.DE,BAS.DE,BASF,Chemicals,Chemicals,DE
+BAYN.DE,BAYN.DE,Bayer,Pharmaceuticals,Pharmaceuticals,DE
+BEI.DE,BEI.DE,Beiersdorf,Consumer goods,Consumer goods,DE
+BMW.DE,BMW.DE,BMW,Automotive,Automotive,DE
+BNR.DE,BNR.DE,Brenntag,Distribution,Distribution,DE
+CBK.DE,CBK.DE,Commerzbank,Financial Services,Financial Services,DE
+CON.DE,CON.DE,Continental,Automotive,Automotive,DE
+DTG.DE,DTG.DE,Daimler Truck,Automotive,Automotive,DE
+DBK.DE,DBK.DE,Deutsche Bank,Financial Services,Financial Services,DE
+DB1.DE,DB1.DE,Deutsche Börse,Financial Services,Financial Services,DE
+DHL.DE,DHL.DE,Deutsche Post,Logistics,Logistics,DE
+DTE.DE,DTE.DE,Deutsche Telekom,Telecommunication,Telecommunication,DE
+EOAN.DE,EOAN.DE,E.ON,Utilities,Utilities,DE
+FRE.DE,FRE.DE,Fresenius,Healthcare,Healthcare,DE
+FME.DE,FME.DE,Fresenius Medical Care,Healthcare,Healthcare,DE
+G1A.DE,G1A.DE,GEA Group,Mechanical Engineering,Mechanical Engineering,DE
+HNR1.DE,HNR1.DE,Hannover Re,Insurance,Insurance,DE
+HEI.DE,HEI.DE,Heidelberg Materials,Construction Materials,Construction Materials,DE
+HEN3.DE,HEN3.DE,Henkel,Consumer Goods,Consumer Goods,DE
+IFX.DE,IFX.DE,Infineon Technologies,Technology,Technology,DE
+MBG.DE,MBG.DE,Mercedes-Benz Group,Automotive,Automotive,DE
+MRK.DE,MRK.DE,Merck,Pharmaceuticals,Pharmaceuticals,DE
+MTX.DE,MTX.DE,MTU Aero Engines,Aerospace & Defence,Aerospace & Defence,DE
+MUV2.DE,MUV2.DE,Munich Re,Financial Services,Financial Services,DE
+PAH3.DE,PAH3.DE,Porsche SE,Automotive,Automotive,DE
+QIA.DE,QIA.DE,Qiagen,Biotech,Biotech,DE
+RHM.DE,RHM.DE,Rheinmetall,Aerospace & Defence,Aerospace & Defence,DE
+RWE.DE,RWE.DE,RWE,Utilities,Utilities,DE
+SAP.DE,SAP.DE,SAP,Technology,Technology,DE
+G24.DE,G24.DE,Scout24,E-Commerce,E-Commerce,DE
+SIE.DE,SIE.DE,Siemens,Industrials,Industrials,DE
+ENR.DE,ENR.DE,Siemens Energy,Energy technology,Energy technology,DE
+SHL.DE,SHL.DE,Siemens Healthineers,Medical Equipment,Medical Equipment,DE
+SY1.DE,SY1.DE,Symrise,Chemicals,Chemicals,DE
+VOW3.DE,VOW3.DE,Volkswagen Group,Automotive,Automotive,DE
+VNA.DE,VNA.DE,Vonovia,Real Estate,Real Estate,DE
+ZAL.DE,ZAL.DE,Zalando,E-Commerce,E-Commerce,DE

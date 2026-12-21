@@ -29,9 +29,13 @@ def fetch(ticker: str) -> tuple[str, dict]:
 
 
 if __name__ == "__main__":
+    import sys
+    from markets import MARKETS
     tickers = []
-    for f in ["us_sp500.csv", "in_nifty500.csv"]:
-        tickers += pd.read_csv(ROOT / "data" / "universe" / f)["ticker"].tolist()
+    for mk in sys.argv[1:] or list(MARKETS):
+        f = ROOT / "data" / "universe" / MARKETS[mk]["file"]
+        if f.exists():
+            tickers += pd.read_csv(f, dtype={"ticker": str})["ticker"].tolist()
     meta = json.loads(OUT.read_text()) if OUT.exists() else {}
     todo = [t for t in tickers if not meta.get(t, {}).get("marketCap")]
     print(f"fetching {len(todo)} of {len(tickers)}")

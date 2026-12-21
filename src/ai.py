@@ -55,7 +55,8 @@ def configured() -> bool:
 
 # ------------------------------------------------------------------ tool implementations
 def _market(t: str) -> str:
-    return "IN" if t.endswith(".NS") else "US"
+    from markets import market_of
+    return market_of(t)
 
 
 def _close(t: str) -> pd.Series:

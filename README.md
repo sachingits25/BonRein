@@ -1,6 +1,6 @@
 # yfinance
 
-An interactive 3D globe (NASA Blue Marble imagery) of 1,000+ US and Indian companies: each glowing column sits at a company's headquarters with height set by its market value, or switch to "Land = value" to see each country's land divided between its companies by valuation. Click a company for a full-screen research page and an **AI analyst** that answers what-if questions using that company's own history.
+An interactive 3D globe (NASA Blue Marble imagery) of about 2,700 companies in 23 stock markets (USA, India, China, Hong Kong, Japan, Korea, Taiwan, UK, Germany, France, Netherlands, Switzerland, Italy, Spain, Sweden, Canada, Brazil, Mexico, Australia, Singapore, Saudi Arabia, South Africa, Indonesia): each glowing column sits at a company's headquarters with height set by its market value, or switch to "Land = value" to see each country's land divided between its companies by valuation. Click a company for a full-screen research page and an **AI analyst** that answers what-if questions using that company's own history.
 
 ## Features
 - **3D globe:** 1,000+ companies (S&P 500 and Nifty 500). Land is split between companies by a quota-based allocation, so each company's area matches its valuation share and grows outward from its headquarters.
@@ -16,19 +16,19 @@ An interactive 3D globe (NASA Blue Marble imagery) of 1,000+ US and Indian compa
 - **Strategy Lab:** a backtest of 6 fund-style strategies across both markets with trading costs, plus what each would buy today.
 
 ## Bonrein IB Suite
-One website, two sections. **http://localhost:8000** opens Bonrein's animated home page. From there, **Enter dashboard** goes to the tools, **🔖 Bookmarks** opens your saved pages (stored in the app's database), and the animated **🌐 World View** button (top right of every page) opens the 3D market globe at **/world**. The globe's floating **← Bonrein** button, on every globe screen, brings you back. Each side reopens exactly where you left it: same tool, inputs, result and scroll position, or the same market, company, tab and scroll. The old address /ib still works. Bonrein has 33 tools, no API keys, US ($) and Indian (₹, lakh/crore) companies, and every input can be typed by hand or loaded from an uploaded Excel/CSV file.
+One website, two sections. **http://localhost:8000** opens Bonrein's animated home page. From there, **Enter dashboard** goes to the tools, **🔖 Bookmarks** opens your saved pages (stored in the app's database), and the animated **🌐 World View** button (top right of every page) opens the 3D market globe at **/world**. The globe's floating **← Bonrein** button, on every globe screen, brings you back. Each side reopens exactly where you left it: same tool, inputs, result and scroll position, or the same market, company, tab and scroll. The old address /ib still works. Bonrein has 34 tools, including a Benford's Law fraud detector for ledgers and invoices,, no API keys, US ($) and Indian (₹, lakh/crore) companies, and every input can be typed by hand or loaded from an uploaded Excel/CSV file.
 
 | Area | Tools |
 |---|---|
-| Home | Market dashboard (indices, USD/INR, gold, crude, US 10-year, watchlist movers, sector heatmap) |
+| Forensic audit | Fraud detector (Benford's Law: first-digit and first-two-digit tests, MAD verdict, vendors and records to review) |
 | Company | Tearsheet · Shareholders · Financial statements · Ratios & DuPont |
 | Valuation | Trading comps · Precedent transactions · DCF (live-formula Excel) · LBO · Merger accretion/dilution · Football field · Dividend discount · Sum of the parts · Residual income & EVA · IPO pricing |
-| Markets | Forecasting (ARIMA, Holt-Winters, ML, Prophet, Monte Carlo, walk-forward backtest) · Risk & VaR · Portfolio optimiser · Competitor tracker with alerts · Earnings calendar |
+| Markets | Market dashboard (indices, USD/INR, gold, crude, US 10-year, watchlist movers, sector heatmap) · Forecasting (ARIMA, Holt-Winters, ML, Prophet, Monte Carlo, walk-forward backtest) · Risk & VaR · Portfolio optimiser · Competitor tracker with alerts · Earnings calendar |
 | Deals | Deal pipeline (Kanban, Gantt, tasks) · Due diligence red flags (Altman, Piotroski, Beneish) · Pitch book (PowerPoint/PDF/Excel) · Analyst note |
 | Credit & derivatives | Bond calculator · Black-Scholes · Credit analysis · Capital structure optimiser |
 | Tools | Excel upload & auto charts · CAGR · Scenario manager · Report scheduler · User profiles |
 
-Every table exports to Excel, every chart to PNG, and most pages to PDF or PowerPoint. Tick **Offline** in the top bar for demo companies (DEMO, DEMO-A…E, DEMOIN.NS) that work without internet. Code: `bonrein/ib/`; tests: `.venv\Scripts\python -m pytest` (164 tests). Read **USER_GUIDE.md** for a walkthrough, **VALIDATION.md** for how the maths was checked (including against Excel's own PRICE, DURATION, YIELD and IRR), **DECISIONS.md** for design choices and **CHANGELOG.md** for what changed.
+Every table exports to Excel, every chart to PNG, and most pages to PDF or PowerPoint. Tick **Offline** in the top bar for demo companies (DEMO, DEMO-A…E, DEMOIN.NS) that work without internet. Code: `bonrein/ib/`; tests: `.venv\Scripts\python -m pytest` (182 tests). Read **USER_GUIDE.md** for a walkthrough, **VALIDATION.md** for how the maths was checked (including against Excel's own PRICE, DURATION, YIELD and IRR), **DECISIONS.md** for design choices and **CHANGELOG.md** for what changed.
 
 *For educational and analytical use only. Not investment advice.*
 
@@ -62,6 +62,9 @@ Tested on 2020-2026, which it never saw in training (`src/ml.py`; 95% ranges res
 Retrain with `.venv\Scripts\python src\ml.py train` (about 20 minutes). Predictions refresh daily by themselves.
 
 ## Limitations (read this)
+- **Not a professional market-data terminal.** Paid terminals run on licensed real-time feeds, messaging and trade execution. This app uses Yahoo Finance: free, delayed for most exchanges, unofficial, and **not licensed for commercial use**. For a business, `bonrein/ib/data.py` is the single place to plug in a licensed data provider.
+- Market lists come from each country's main index (Wikipedia) or a hand-kept list of the largest companies (Taiwan, Mexico, Saudi Arabia, South Africa: `src/markets.py`). Tickers Yahoo has no data for are skipped.
+- The ML model, forecasts and Strategy Lab cover the USA and India only (that is what they were trained and tested on).
 - **Survivorship bias:** the backtests use *today's* index members, so returns are overstated. Compare strategies with the equal-weight baseline, not with the index.
 - Index benchmarks are price-only (no dividends).
 - Yahoo data has occasional corporate-action glitches. NSE quotes are about 15 minutes delayed.

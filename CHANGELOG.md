@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0: 23 markets, one design, command line (2026-12-17)
+- **World View covers 23 stock markets** (about 2,700 companies), from a single registry, `src/markets.py`:
+  - each market's index members (Wikipedia, or a hand-kept list), Yahoo suffix, currency, time zone, trading hours, camera view, benchmark and FX pair;
+  - every former USA/India special case now reads from it: downloads, company details, placement on the globe (new business cities), land
+    division (city states without a map outline show columns only), live quotes (closed markets are skipped), search and currencies;
+  - USA and India load first at startup and the rest build in the background; the globe adds each market as it becomes ready;
+  - a country picker under the USA/India cards (green dot = trading now), a market drop-down and ← → keys in the side panel,
+    and a **World markets** table (index, today's move, companies, total value in US dollars) in Markets today.
+  - `GET /api/markets` lists every market with its readiness, size, open/closed state and today's move.
+- **Downloads retry** tickers Yahoo refused (rate limits) in small, slow batches.
+- **One design system** (`web/theme.css`) for both halves: same colours, type and the same **Bonrein | World View** switch in the same spot,
+  with a circular page transition from where you click (`web/shell.js`).
+- **Home page reveal:** a wall of live quotes from every market shows through under the cursor like a torch (slow sweep on touch screens; off with reduced motion).
+- **Command line** in Ctrl K: `AAPL DCF`, `RELIANCE.NS comps`, `7203.T` (open a company), `japan` (fly there on World View), or any tool name.
+- Bonrein search covers every market; currencies for all 23 markets (¥, £, €, HK$, ₩, NT$, R$, A$, ...).
+- Tests: `tests/test_markets.py` (registry, ticker forms, hand-kept lists).
+
+## 1.3.0: fraud detector, simpler menu (2026-12-17)
+- **Fraud detector** (Benford's Law, `#/benford`, `bonrein/ib/benford.py`) in a new Forensic audit group:
+  - upload any ledger, invoice or expense file (or use the sample ledger with one planted fraudulent vendor);
+  - first-digit and first-two-digit tests, Nigrini MAD verdict, chi-square, z-test per digit;
+  - ranks vendors/users by MAD, lists the records to review, and finds repeated exact amounts.
+- **Simpler left menu:** a "Find a tool" box, the last 3 tools used, and groups that fold
+  (only the group you are in opens). The one-tool "Home" group is merged into Markets.
+
 ## 1.2.0: home page, bookmarks, seamless switching (2026-12-16)
 - **Animated home page** at `/`:
   - a custom canvas background (a drifting gold network over scrolling candlesticks with a glowing price line, which reacts to the mouse);

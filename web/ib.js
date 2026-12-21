@@ -17,7 +17,8 @@ async function apiPost(u, body) {
 async function errText(r) { try { const j = await r.json(); return j.detail || JSON.stringify(j); } catch { return r.status + " " + r.statusText; } }
 
 /* ------------------------------------------------------------------ number formatting */
-const curSym = (c) => ({ INR: "₹", USD: "$", EUR: "€", GBP: "£", JPY: "¥" }[c] ?? (c ? c + " " : ""));
+const curSym = (c) => ({ INR: "₹", USD: "$", EUR: "€", GBP: "£", JPY: "¥", CNY: "¥", HKD: "HK$", KRW: "₩", TWD: "NT$", CHF: "CHF ", SEK: "kr ",
+  CAD: "C$", BRL: "R$", MXN: "MX$", AUD: "A$", SGD: "S$", SAR: "SAR ", ZAR: "R ", IDR: "Rp " }[c] ?? (c ? c + " " : ""));
 function indian(n, d = 0) { return n.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }); }
 function money(v, cur = "USD") {
   if (v == null || isNaN(v)) return "N/A";
@@ -71,14 +72,70 @@ async function init() {
   S.tools = t.tools; S.tools.forEach((x) => (S.byId[x.id] = x));
   $("#opt-offline").checked = t.offline;
   if (Object.keys(t.errors || {}).length) console.warn("tool load errors", t.errors);
-  const groups = {};
-  S.tools.forEach((x) => (groups[x.group] = groups[x.group] || []).push(x));
-  $("#ib-nav").innerHTML = `<div class="grp">Bonrein</div><a href="#/home" data-id="home"><span class="ic">✦</span>Home</a><a href="#/bookmarks" data-id="bookmarks"><span class="ic">🔖</span>Bookmarks</a>` +
-    Object.entries(groups).map(([g, ts]) => `<div class="grp">${esc(g)}</div>` +
-    ts.map((x) => `<a href="#/${x.id}" data-id="${x.id}" title="${esc(x.desc)}"><span class="ic">${esc(x.icon || "•")}</span>${esc(x.name)}</a>`).join("")).join("");
+  drawNav();
   setGlobalTicker(S.ticker, false);
   addEventListener("hashchange", route);
   route();
+}
+
+/* Left menu: a filter box, recent tools, then groups that fold so only a few lines show at once. */
+const NAV_ICON = { Markets: "📈", Company: "🏢", Valuation: "∑", Deals: "🤝", "Credit & derivatives": "🏦", Tools: "🛠", "Forensic audit": "🔍" };
+const navLink = (x, cls = "") => `<a href="#/${x.id}" data-id="${x.id}" class="${cls}" title="${esc(x.desc)}"><span class="ic">${esc(x.icon || "•")}</span><span class="nm">${esc(x.name)}</span></a>`;
+function drawNav() {
+  const groups = {};
+  S.tools.forEach((x) => (groups[x.group] = groups[x.group] || []).push(x));
+  const open = new Set(LS.get("navOpen", []));
+  $("#ib-nav").innerHTML = `
+    <div class="nav-search"><input id="nav-q" placeholder="Find a tool…" autocomplete="off" spellcheck="false" aria-label="Find a tool"></div>
+    <div class="nav-main">
+      <a href="#/home" data-id="home"><span class="ic">✦</span><span class="nm">Home</span></a>
+      <a href="#/bookmarks" data-id="bookmarks"><span class="ic">🔖</span><span class="nm">Bookmarks</span></a>
+    </div>
+    <div id="nav-recent"></div>
+    <div id="nav-groups">${Object.entries(groups).map(([g, ts]) => `
+      <div class="ngrp ${open.has(g) ? "open" : ""}" data-g="${esc(g)}">
+        <button type="button" class="nhead"><span class="ic">${NAV_ICON[g] || "◆"}</span><span class="nm">${esc(g)}</span><small>${ts.length}</small><i>›</i></button>
+        <div class="nbody">${ts.map((x) => navLink(x)).join("")}</div>
+      </div>`).join("")}
+    </div>
+    <div id="nav-hits" hidden></div>
+    <div class="nav-foot"><kbd>Ctrl K</kbd> jump to any tool</div>`;
+  $$("#ib-nav .nhead").forEach((b) => b.addEventListener("click", () => {
+    const g = b.parentElement;
+    g.classList.toggle("open");
+    LS.set("navOpen", $$("#ib-nav .ngrp.open").map((e) => e.dataset.g));
+  }));
+  const q = $("#nav-q"), hits = $("#nav-hits");
+  q.addEventListener("input", () => {
+    const s = q.value.trim().toLowerCase();
+    $("#nav-groups").hidden = !!s; $("#nav-recent").hidden = !!s; hits.hidden = !s;
+    if (!s) return;
+    const list = S.tools.filter((t) => (t.name + " " + t.group + " " + t.desc).toLowerCase().includes(s));
+    hits.innerHTML = list.length ? list.map((x) => navLink(x)).join("") : `<div class="muted nav-none">No tool matches "${esc(q.value)}"</div>`;
+  });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { const a = $("a", hits); if (a) { location.hash = a.getAttribute("href"); q.value = ""; q.dispatchEvent(new Event("input")); q.blur(); } }
+    else if (e.key === "Escape") { q.value = ""; q.dispatchEvent(new Event("input")); q.blur(); }
+  });
+  drawRecent();
+}
+function drawRecent() {
+  const el = $("#nav-recent");
+  if (!el) return;
+  const cur = S.tool?.id;
+  const ids = LS.get("recent", []).filter((id) => S.byId[id] && id !== cur).slice(0, 3);
+  el.innerHTML = ids.length ? `<div class="grp">Recent</div>` + ids.map((id) => navLink(S.byId[id], "recent")).join("") : "";
+}
+function markNav(id) {
+  $$("#ib-nav a").forEach((a) => a.classList.toggle("on", a.dataset.id === id));
+  const t = S.byId[id];
+  if (!t) return;
+  LS.set("recent", [id, ...LS.get("recent", []).filter((x) => x !== id)].slice(0, 8));
+  const g = $$("#ib-nav .ngrp").find((e) => e.dataset.g === t.group);
+  if (g && !g.classList.contains("open")) { g.classList.add("open"); LS.set("navOpen", $$("#ib-nav .ngrp.open").map((e) => e.dataset.g)); }
+  drawRecent();
+  const on = $(`#nav-groups a[data-id="${id}"]`);
+  if (on) on.scrollIntoView({ block: "nearest" });
 }
 
 function route() {
@@ -96,7 +153,7 @@ function openTool(id) {
   if (!t) return;
   S.tool = t; S.result = null;
   WHERE.set("lasttool", { url: "/#/" + id, tool: id, at: Date.now() });  // for the home page's "pick up where you left off"
-  $$("#ib-nav a").forEach((a) => a.classList.toggle("on", a.dataset.id === id));
+  markNav(id);
   $("#tool-head").innerHTML = `<h1>${esc(t.name)}</h1><p>${esc(t.desc)}</p>`;
   document.title = t.name + " · Bonrein IB Suite";
   renderForm(t);
@@ -584,21 +641,53 @@ $("#theme-btn").addEventListener("click", () => {
 const pal = $("#palette"), pq = $("#palette-q"), pl = $("#palette-list");
 let psel = 0;
 function openPalette() { pal.classList.remove("hidden"); pq.value = ""; drawPalette(); pq.focus(); }
+/* Command line. "AAPL DCF" opens DCF for AAPL; "7203.T" sets the company; "japan" or "JP" flies World View there;
+   anything else filters tools. Each result is an action with a link. */
+const WORLD_CODES = { us: "US", usa: "US", america: "US", "united states": "US", in: "IN", india: "IN", cn: "CN", china: "CN", hk: "HK", "hong kong": "HK",
+  jp: "JP", japan: "JP", kr: "KR", korea: "KR", "south korea": "KR", tw: "TW", taiwan: "TW", gb: "GB", uk: "GB", "united kingdom": "GB", britain: "GB",
+  de: "DE", germany: "DE", fr: "FR", france: "FR", nl: "NL", netherlands: "NL", ch: "CH", switzerland: "CH", it: "IT", italy: "IT", es: "ES", spain: "ES",
+  se: "SE", sweden: "SE", ca: "CA", canada: "CA", br: "BR", brazil: "BR", mx: "MX", mexico: "MX", au: "AU", australia: "AU", sg: "SG", singapore: "SG",
+  sa: "SA", saudi: "SA", "saudi arabia": "SA", za: "ZA", "south africa": "ZA", id: "ID", indonesia: "ID" };
+const TICKERISH = /^(\^?[A-Z0-9][A-Z0-9&\-]{0,11}(\.[A-Z]{1,3})?|DEMO(-[A-E])?)$/;
+function toolMatch(word) {
+  const w = word.toLowerCase();
+  return S.tools.find((t) => t.id === w) || S.tools.find((t) => t.name.toLowerCase().startsWith(w))
+    || S.tools.find((t) => t.name.toLowerCase().split(/[^a-z]+/).includes(w));
+}
+function paletteActions(raw) {
+  const q = raw.trim(), ql = q.toLowerCase(), acts = [];
+  if (WORLD_CODES[ql]) acts.push({ href: "/world#" + WORLD_CODES[ql], label: `Fly to ${ql.length <= 2 ? WORLD_CODES[ql] : q} on World View`, tag: "World View" });
+  const parts = q.split(/\s+/);
+  if (parts.length >= 2 && TICKERISH.test(parts[0].toUpperCase()) && !toolMatch(parts[0])) {
+    const t = toolMatch(parts.slice(1).join(" "));
+    if (t) acts.push({ href: `#/${t.id}?ticker=${encodeURIComponent(parts[0].toUpperCase())}`, label: `${t.name} for ${parts[0].toUpperCase()}`, tag: "Run" });
+  }
+  if (parts.length === 1 && q && TICKERISH.test(q.toUpperCase()) && !toolMatch(q))
+    acts.push({ href: `#/${S.tool ? S.tool.id : "tearsheet"}?ticker=${encodeURIComponent(q.toUpperCase())}`, label: `Open ${q.toUpperCase()}${S.tool ? " in " + S.tool.name : " tearsheet"}`, tag: "Company" });
+  for (const t of S.tools.filter((t) => !ql || (t.name + " " + t.group + " " + t.desc + " " + t.id).toLowerCase().includes(ql)))
+    acts.push({ href: "#/" + t.id, label: t.name, tag: t.group });
+  return acts.slice(0, 40);
+}
+let PACTS = [];
 function drawPalette() {
-  const q = pq.value.toLowerCase();
-  const list = S.tools.filter((t) => !q || (t.name + " " + t.group + " " + t.desc).toLowerCase().includes(q));
-  psel = Math.min(psel, Math.max(0, list.length - 1));
-  pl.innerHTML = list.map((t, i) => `<div data-id="${t.id}" class="${i === psel ? "on" : ""}">${esc(t.name)}<span>${esc(t.group)}</span></div>`).join("");
+  PACTS = paletteActions(pq.value);
+  psel = Math.min(psel, Math.max(0, PACTS.length - 1));
+  pl.innerHTML = PACTS.map((x, i) => `<div data-i="${i}" class="${i === psel ? "on" : ""}">${esc(x.label)}<span>${esc(x.tag)}</span></div>`).join("")
+    || `<div class="muted">Try "AAPL DCF", "RELIANCE.NS comps", "7203.T" or "japan"</div>`;
+}
+function runAction(x) {
+  pal.classList.add("hidden");
+  if (!x) return;
+  if (x.href.startsWith("/world")) { saveIB(); location.href = x.href; } else location.hash = x.href;
 }
 pq.addEventListener("input", () => { psel = 0; drawPalette(); });
 pq.addEventListener("keydown", (e) => {
-  const items = $$("[data-id]", pl);
-  if (e.key === "ArrowDown") { psel = Math.min(items.length - 1, psel + 1); drawPalette(); e.preventDefault(); }
+  if (e.key === "ArrowDown") { psel = Math.min(PACTS.length - 1, psel + 1); drawPalette(); e.preventDefault(); }
   else if (e.key === "ArrowUp") { psel = Math.max(0, psel - 1); drawPalette(); e.preventDefault(); }
-  else if (e.key === "Enter" && items[psel]) { location.hash = "#/" + items[psel].dataset.id; pal.classList.add("hidden"); }
+  else if (e.key === "Enter" && PACTS[psel]) runAction(PACTS[psel]);
   else if (e.key === "Escape") pal.classList.add("hidden");
 });
-pl.addEventListener("click", (e) => { const d = e.target.closest("[data-id]"); if (d) { location.hash = "#/" + d.dataset.id; pal.classList.add("hidden"); } });
+pl.addEventListener("click", (e) => { const d = e.target.closest("[data-i]"); if (d) runAction(PACTS[+d.dataset.i]); });
 pal.addEventListener("click", (e) => { if (e.target === pal) pal.classList.add("hidden"); });
 $("#palette-btn").addEventListener("click", openPalette);
 document.addEventListener("keydown", (e) => {
@@ -642,7 +731,7 @@ function saveIB() {
 addEventListener("pagehide", saveIB);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveIB(); });
 document.addEventListener("click", (e) => {  // every World View link (top bar, home page) returns to the globe as you left it
-  const a = e.target.closest("a.world-btn");
+  const a = e.target.closest("a.world-btn, a.world-btn-sx");
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;  // new tab: let the browser handle it
   e.preventDefault(); saveIB();
   const w = WHERE.get("world");

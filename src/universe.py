@@ -1,9 +1,12 @@
-"""Step 1a: build the list of stocks to analyse.
+"""Step 1a: build the list of stocks to analyse, for every market in src/markets.py.
 
 USA   -> S&P 500 constituents (from Wikipedia)
 India -> Nifty 500 constituents (from NSE's official CSV)
+Others -> their main index (Wikipedia) or a hand-kept list of the largest companies (markets.LISTS)
 
-Saves data/universe/us_sp500.csv and data/universe/in_nifty500.csv
+Saves data/universe/<file> for each market (us_sp500.csv, in_nifty500.csv, jp.csv, ...).
+Usage:  python src/universe.py            # every market
+        python src/universe.py JP GB      # only these
 """
 from io import StringIO
 from pathlib import Path
@@ -51,11 +54,20 @@ def get_nifty500() -> pd.DataFrame:
     return df[["ticker", "symbol", "name", "sector", "industry", "market"]]
 
 
+def build(mk: str) -> pd.DataFrame:
+    from markets import MARKETS, members
+    src = MARKETS[mk]["source"]
+    df = get_sp500() if src == "sp500" else get_nifty500() if src == "nifty500" else members(mk)
+    df.to_csv(OUT / MARKETS[mk]["file"], index=False)
+    return df
+
+
 if __name__ == "__main__":
+    import sys
+    from markets import MARKETS
     OUT.mkdir(parents=True, exist_ok=True)
-    us = get_sp500()
-    us.to_csv(OUT / "us_sp500.csv", index=False)
-    print(f"USA:   {len(us)} stocks")
-    ind = get_nifty500()
-    ind.to_csv(OUT / "in_nifty500.csv", index=False)
-    print(f"India: {len(ind)} stocks")
+    for mk in sys.argv[1:] or list(MARKETS):
+        try:
+            print(f"{mk}: {len(build(mk))} stocks", flush=True)
+        except Exception as e:  # keep the old file if a page changed shape
+            print(f"{mk}: FAILED ({e}); keeping the previous list if there is one", flush=True)

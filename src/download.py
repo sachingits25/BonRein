@@ -4,9 +4,9 @@
 - Later runs: only fetches the days after the last saved date (incremental update)
 
 Usage:
-    python src/download.py            # both markets
+    python src/download.py            # every market in src/markets.py
     python src/download.py US         # only USA
-    python src/download.py IN         # only India
+    python src/download.py JP GB      # only these
 """
 import sys
 import time
@@ -19,13 +19,22 @@ import yfinance as yf
 ROOT = Path(__file__).resolve().parent.parent
 UNIVERSE = ROOT / "data" / "universe"
 PRICES = ROOT / "data" / "prices"
-BENCHMARKS = {"US": ["^GSPC"], "IN": ["^NSEI", "^CRSLDX"]}  # S&P 500, Nifty 50, Nifty 500
 CHUNK = 40
 
 
+def benchmarks(market: str) -> list[str]:
+    """The market's benchmark index plus its index strip symbols (not FX pairs)."""
+    from markets import MARKETS
+    m = MARKETS[market]
+    return list(dict.fromkeys([m["index"]] + [s for s, _ in m["live"] if s.startswith("^") or s[0].isdigit() or ".MI" in s]))
+
+
 def tickers_for(market: str) -> list[str]:
-    f = {"US": "us_sp500.csv", "IN": "in_nifty500.csv"}[market]
-    return pd.read_csv(UNIVERSE / f)["ticker"].tolist() + BENCHMARKS[market]
+    from markets import MARKETS
+    f = UNIVERSE / MARKETS[market]["file"]
+    if not f.exists():
+        return []
+    return pd.read_csv(f, dtype={"ticker": str})["ticker"].tolist() + benchmarks(market)
 
 
 def path_for(ticker: str) -> Path:
@@ -78,11 +87,21 @@ def update(market: str) -> None:
         print(f"[{market}] updating {len(existing)} tickers since {start}")
         fetch(existing, start=start)
     missing = [t for t in tickers if not path_for(t).exists()]
+    for round_ in range(2):  # Yahoo rate-limits big batches ("possibly delisted"): retry slowly in small groups
+        if not missing:
+            break
+        print(f"[{market}] retry {round_ + 1}: {len(missing)} tickers in small batches")
+        time.sleep(20)
+        for i in range(0, len(missing), 8):
+            fetch(missing[i:i + 8], period="max")
+            time.sleep(4)
+        missing = [t for t in missing if not path_for(t).exists()]
     if missing:
         print(f"[{market}] no data for {len(missing)}: {missing}")
 
 
 if __name__ == "__main__":
-    markets = sys.argv[1:] or ["US", "IN"]
+    from markets import MARKETS
+    markets = sys.argv[1:] or list(MARKETS)
     for m in markets:
         update(m)

@@ -1,0 +1,26 @@
+ticker,symbol,name,sector,industry,market
+ABN.AS,ABN.AS,ABN AMRO,Financials,Financials,NL
+ADYEN.AS,ADYEN.AS,Adyen,Industrials,Industrials,NL
+AGN.AS,AGN.AS,Aegon,Financials,Financials,NL
+AD.AS,AD.AS,Ahold Delhaize,Consumer Staples,Consumer Staples,NL
+AKZA.AS,AKZA.AS,AkzoNobel,Basic Materials,Basic Materials,NL
+MT.AS,MT.AS,ArcelorMittal,Basic Materials,Basic Materials,NL
+ASM.AS,ASM.AS,ASM International,Technology,Technology,NL
+ASML.AS,ASML.AS,ASML Holding,Technology,Technology,NL
+ASRNL.AS,ASRNL.AS,ASR Nederland,Financials,Financials,NL
+BESI.AS,BESI.AS,BE Semiconductors,Technology,Technology,NL
+DSFIR.AS,DSFIR.AS,DSM Firmenich AG,Consumer Staples,Consumer Staples,NL
+EXO.AS,EXO.AS,Exor,Financials,Financials,NL
+HEIA.AS,HEIA.AS,Heineken,Consumer Staples,Consumer Staples,NL
+IMCD.AS,IMCD.AS,IMCD,Basic Materials,Basic Materials,NL
+INGA.AS,INGA.AS,ING Group,Financials,Financials,NL
+KPN.AS,KPN.AS,KPN,Telecommunications,Telecommunications,NL
+NN.AS,NN.AS,NN Group,Financials,Financials,NL
+PHIA.AS,PHIA.AS,Philips,Health Care,Health Care,NL
+PRX.AS,PRX.AS,Prosus,Technology,Technology,NL
+RAND.AS,RAND.AS,Randstad,Industrials,Industrials,NL
+REN.AS,REN.AS,RELX,Consumer Discretionary,Consumer Discretionary,NL
+SHELL.AS,SHELL.AS,Shell plc,Energy,Energy,NL
+UMG.AS,UMG.AS,Universal Music Group,Consumer Discretionary,Consumer Discretionary,NL
+UNA.AS,UNA.AS,Unilever,Consumer Staples,Consumer Staples,NL
+WKL.AS,WKL.AS,Wolters Kluwer,Consumer Discretionary,Consumer Discretionary,NL

@@ -1,0 +1,56 @@
+/* Bonrein design system: one set of colours, type, spacing and shared pieces for both halves of the site
+   (Bonrein at / and World View at /world). Each page's own stylesheet loads after this and only adds layout. */
+@font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-regular.otf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-bold.otf"); font-weight: 600 800; font-display: swap; }
+
+:root, [data-theme="dark"] {
+  /* surfaces: deep ink, layered */
+  --bg: #070a10; --panel: #0d121b; --panel2: #141b27; --input: #0a0f17;
+  --line: #1d2533; --line2: #2a3446;
+  /* text */
+  --ink: #eef1f6; --muted: #8b95a6;
+  /* one warm accent, plus market colours */
+  --gold: #d9ab37; --gold2: #f0c95c; --accent: #ffffff;
+  --up: #1fc68b; --down: #ec4d4d; --amber: #e5a33a;
+  /* chrome */
+  --navy: #0a0f17;  /* top bar */
+  --shadow: 0 10px 34px rgba(0, 0, 0, .45);
+  --radius: 10px; --radius-lg: 14px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --sans: "Helvetica Neue", "Helvetica Web", Helvetica, Arial, sans-serif;
+  --mono: var(--sans); --serif: var(--sans);
+}
+[data-theme="light"] {
+  --bg: #f3f5f9; --panel: #ffffff; --panel2: #edf1f6; --input: #ffffff;
+  --line: #dfe4ec; --line2: #c9d1dd;
+  --ink: #0c1320; --muted: #5b6678;
+  --gold: #a87f12; --gold2: #c99a22; --accent: #0c1320;
+  --up: #12895c; --down: #c83a32; --amber: #b9770e;
+  --navy: #0a0f17;
+  --shadow: 0 10px 30px rgba(12, 19, 32, .12);
+}
+
+/* ---------- shared: the Bonrein | World View switch (same place, same look, on both pages) ---------- */
+.sx-switch { position: relative; display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; isolation: isolate;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.sx-switch a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 99px;
+  font: 600 13px/1 var(--sans); letter-spacing: .02em; color: #c8d0dc; text-decoration: none; white-space: nowrap; transition: color .2s; }
+.sx-switch a:hover { color: #fff; }
+.sx-switch a.on { color: #0a0f17; }
+.sx-switch .pill { position: absolute; z-index: 0; top: 3px; bottom: 3px; border-radius: 99px; background: linear-gradient(135deg, var(--gold2), var(--gold));
+  box-shadow: 0 4px 18px rgba(217, 171, 55, .35); transition: left .35s var(--ease), width .35s var(--ease); }
+.sx-switch .ic { font-size: 14px; line-height: 1; }
+.sx-switch .globe { display: inline-block; animation: sx-spin 8s linear infinite; }
+@keyframes sx-spin { to { transform: rotate(360deg); } }
+
+/* ---------- shared: page transition (a circle that grows from where you clicked) ---------- */
+#sx-wipe { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: var(--bg);
+  clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); }
+#sx-wipe.go { transition: clip-path .55s var(--ease); clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+#sx-wipe.out { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+#sx-wipe.out.gone { transition: clip-path .6s var(--ease); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-switch .globe { animation: none; }
+  .sx-switch .pill, #sx-wipe.go, #sx-wipe.out.gone { transition: none; }
+}

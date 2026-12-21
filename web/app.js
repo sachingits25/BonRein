@@ -13,8 +13,29 @@ const SECTOR_COLORS = {
 const OTHER = "#9e9e9e";
 const UP = "#16c784", DOWN = "#ea3943", GOLD = "#e3b341";
 const HOME = { lat: 28, lng: -80, altitude: 2.4 };
+/* Markets come from the server's registry (src/markets.py); USA and India are known up front so nothing waits on it. */
 const VIEW = { US: { lat: 37, lng: -96, altitude: 1.1 }, IN: { lat: 21, lng: 79, altitude: 0.75 } };
 const NAME = { US: "United States", IN: "India" };
+const MKT = { US: { code: "US", step: 0.75, scale: 1, currency: "USD", flag: "🇺🇸" }, IN: { code: "IN", step: 0.45, scale: 0.8, currency: "INR", flag: "🇮🇳" } };
+const SUFFIX = { ".NS": "IN", ".BO": "IN", ".SZ": "CN" };
+const SYM = { USD: "$", INR: "₹", EUR: "€", GBP: "£", JPY: "¥", CNY: "¥", HKD: "HK$", KRW: "₩", TWD: "NT$", CHF: "CHF ", SEK: "kr ",
+  CAD: "C$", BRL: "R$", MXN: "MX$", AUD: "A$", SGD: "S$", SAR: "SAR ", ZAR: "R ", IDR: "Rp " };
+const PRIMARY = ["US", "IN"];
+let REGISTRY = [];
+function setRegistry(list) {
+  REGISTRY = list;
+  for (const m of list) {
+    MKT[m.code] = m; NAME[m.code] = m.name;
+    VIEW[m.code] = { lat: m.view[0], lng: m.view[1], altitude: m.view[2] };
+    if (m.suffix) SUFFIX[m.suffix] = m.code;
+    const [o, c] = m.hours.map((h) => +h.slice(0, 2) * 60 + +h.slice(3));
+    HOURS[m.tz] = [o, c];
+  }
+}
+const sym = (mk) => SYM[(MKT[mk] || {}).currency] ?? "$";
+const stepOf = (mk) => (MKT[mk] || {}).step ?? 0.5;
+const colRadius = (mk) => Math.max(0.07, 0.373 * stepOf(mk));  // USA 0.28, India 0.17, as before
+const cellRadius = (mk) => 0.48 * stepOf(mk);
 const STRAT_COLORS = ["#8d8d8d", "#ffffff", UP, GOLD, DOWN, "#6aa9ff", "#c792ea", "#4dd0e1"];
 
 const S = { data: {}, market: null, mode: "sector", view: "columns", selected: null, hover: null, quoteTimer: null,
@@ -29,19 +50,20 @@ function money(v, mk, digits = 1) {
     if (v >= 1e7) return neg + "₹" + (v / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 0 }) + " Cr";
     return neg + "₹" + v.toLocaleString("en-IN");
   }
-  if (v >= 1e12) return neg + "$" + (v / 1e12).toFixed(digits) + "T";
-  if (v >= 1e9) return neg + "$" + (v / 1e9).toFixed(digits) + "B";
-  if (v >= 1e6) return neg + "$" + (v / 1e6).toFixed(digits) + "M";
-  return neg + "$" + v.toFixed(2);
+  const cs = mk === "USD" ? "$" : sym(mk);  // money(v, "USD") formats a US-dollar amount whatever the market
+  if (v >= 1e12) return neg + cs + (v / 1e12).toFixed(digits) + "T";
+  if (v >= 1e9) return neg + cs + (v / 1e9).toFixed(digits) + "B";
+  if (v >= 1e6) return neg + cs + (v / 1e6).toFixed(digits) + "M";
+  return neg + cs + v.toFixed(2);
 }
-const price = (v, mk) => v == null ? "–" : (mk === "IN" ? "₹" : "$") + v.toLocaleString(mk === "IN" ? "en-IN" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const price = (v, mk) => v == null ? "–" : sym(mk) + v.toLocaleString(mk === "IN" ? "en-IN" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = (v, d = 2) => v == null || isNaN(v) ? "–" : (v >= 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
 const pp = (v) => v == null ? "–" : Math.round(v * 100) + "%";
 const cls = (v) => v == null ? "" : v >= 0 ? "up" : "down";
 const num = (v, d = 2) => v == null ? "–" : (+v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
-const marketOf = (t) => t.endsWith(".NS") ? "IN" : "US";
+const marketOf = (t) => { const i = t.lastIndexOf("."); return (i > 0 && SUFFIX[t.slice(i)]) || "US"; };
 const big = (v, mk) => v == null ? "–" : Math.abs(v) >= 1e6 ? money(v, mk) : num(v, 0);
-const inUniverse = (t) => ["US", "IN"].some((mk) => S.data[mk] && S.data[mk].companies.some((c) => c.t === t));
+const inUniverse = (t) => Object.keys(S.data).some((mk) => S.data[mk] && S.data[mk].companies.some((c) => c.t === t));
 
 /* ------------------------------------------------------------------ cursor + trail
    Real blur (backdrop-filter) over the spinning globe cut it from 138 to 28 fps on laptop graphics, so there the
@@ -229,21 +251,21 @@ function fade(c, a = 0.25) {
   if (c.startsWith("#")) { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
   return c.replace("rgb(", "rgba(").replace(")", `,${a})`);
 }
-const colHeight = (c, maxCap, mk) => 0.008 + 0.11 * Math.sqrt(c.mc / maxCap) * (mk === "IN" ? 0.8 : 1);
+const colHeight = (c, maxCap, mk) => 0.008 + 0.11 * Math.sqrt(c.mc / maxCap) * ((MKT[mk] || {}).scale ?? 1);
 function renderPoints() {
   const pts = [];
-  for (const mk of ["US", "IN"]) {
+  for (const mk of Object.keys(S.data)) {
     const D = S.data[mk]; if (!D) continue;
     const dim = S.market && S.market !== mk, maxCap = D.companies[0].mc;
     if (S.view === "land") {
       for (const [lat, lng, owner] of D.cells) {
         const comp = D.companies[owner], sel = comp.t === S.selected, col = compColor(comp);
-        pts.push({ lat, lng, alt: sel ? 0.05 : 0.006, r: mk === "US" ? 0.36 : 0.22, col: dim ? "rgba(200,200,200,.25)" : S.selected && !sel ? fade(col, .3) : col });
+        pts.push({ lat, lng, alt: sel ? 0.05 : 0.006, r: cellRadius(mk), col: dim ? "rgba(200,200,200,.25)" : S.selected && !sel ? fade(col, .3) : col });
       }
     } else {
       for (const comp of D.companies) {
         const sel = comp.t === S.selected, col = compColor(comp);
-        pts.push({ lat: comp.lat, lng: comp.lng, alt: colHeight(comp, maxCap, mk), r: (mk === "US" ? 0.28 : 0.17) * (sel ? 1.8 : 1),
+        pts.push({ lat: comp.lat, lng: comp.lng, alt: colHeight(comp, maxCap, mk), r: colRadius(mk) * (sel ? 1.8 : 1),
           col: dim ? "rgba(200,200,200,.3)" : S.selected && !sel ? fade(col, .35) : col });
       }
     }
@@ -252,9 +274,9 @@ function renderPoints() {
 }
 function renderRings() {
   const rings = [];
-  for (const mk of ["US", "IN"]) {
+  for (const mk of Object.keys(S.data)) {
     const D = S.data[mk]; if (!D) continue;
-    D.companies.slice(0, 2).forEach((c, k) => rings.push({ lat: c.lat, lng: c.lng, r: 3 + (3 - k) * .4, p: 1700 + k * 300, c: "rgba(255,255,255,ALPHA)" }));
+    D.companies.slice(0, PRIMARY.includes(mk) ? 2 : 1).forEach((c, k) => rings.push({ lat: c.lat, lng: c.lng, r: 3 + (3 - k) * .4, p: 1700 + k * 300, c: "rgba(255,255,255,ALPHA)" }));
   }
   globe.ringsData(rings);
 }
@@ -263,15 +285,15 @@ function renderLabels() {
   const D = S.data[mk], maxCap = D.companies[0].mc, L = [];
   for (const c of D.companies) {
     if (L.length >= 10) break;
-    if (L.some((p) => Math.hypot(p.lat - c.lat, p.lng - c.lng) < (mk === "IN" ? 1.6 : 2.5))) continue;
+    if (L.some((p) => Math.hypot(p.lat - c.lat, p.lng - c.lng) < Math.max(0.25, 3.4 * stepOf(mk)))) continue;
     L.push({ lat: c.lat, lng: c.lng, sym: c.sym, cap: money(c.mc, mk, 1), alt: S.view === "land" ? 0.02 : colHeight(c, maxCap, mk) });
   }
   globe.htmlElementsData(L);
 }
 function renderArcs() {
-  if (!S.data.US || !S.data.IN) return;
-  const us = S.data.US.companies.slice(0, 5), ind = S.data.IN.companies.slice(0, 5);
-  globe.arcsData(us.map((a, k) => ({ a: a.lat, b: a.lng, c: ind[k].lat, d: ind[k].lng })));
+  if (!S.data.US) return;  // routes from America's largest company to every other market's largest
+  const a = S.data.US.companies[0];
+  globe.arcsData(Object.keys(S.data).filter((mk) => mk !== "US").map((mk) => { const c = S.data[mk].companies[0]; return { a: a.lat, b: a.lng, c: c.lat, d: c.lng }; }));
 }
 /* Which company is under the mouse? Each column's 3D position is worked out once, then projected with one
    matrix multiply, so checking all 1,000 companies takes well under a millisecond. */
@@ -296,17 +318,18 @@ function pickScreen(x, y) {
   let best = null, bd = 14 ** 2;
   if (S.view === "land") {
     const g = globe.toGlobeCoords(x, y); if (!g) return null;
-    for (const mk of ["US", "IN"]) {
+    for (const mk of Object.keys(S.data)) {
       const D = S.data[mk]; if (!D) continue;
+      const lim = (cellRadius(mk) * 1.67) ** 2;
       for (const [lat, lng, o] of D.cells) {
         const d = (lat - g.lat) ** 2 + ((lng - g.lng) * Math.cos(lat * Math.PI / 180)) ** 2;
-        if (d < (mk === "US" ? 0.6 : 0.35) ** 2 && (!best || d < best.d)) best = { mk, comp: D.companies[o], d };
+        if (d < lim && (!best || d < best.d)) best = { mk, comp: D.companies[o], d };
       }
     }
     return best;
   }
   const cam = globe.camera().position, R2 = globe.getGlobeRadius() ** 2, proj = projector();
-  for (const mk of ["US", "IN"]) {
+  for (const mk of Object.keys(S.data)) {
     const D = S.data[mk]; if (!D) continue;
     const maxCap = D.companies[0].mc;
     for (const c of D.companies) {
@@ -356,12 +379,51 @@ $("#globe").addEventListener("pointerup", (e) => {
 
 /* ------------------------------------------------------------------ market selection + side panel */
 async function loadMarkets() {
-  for (const mk of ["US", "IN"]) {
+  for (const mk of PRIMARY) {
     S.data[mk] = await api("/api/globe/" + mk);
     $(`[data-count=${mk}]`).textContent = S.data[mk].companies.length;
     $(`[data-cap=${mk}]`).textContent = money(S.data[mk].total_mc, mk);
   }
   renderPoints(); renderRings(); renderArcs();
+  loadWorld();
+}
+/* The other markets load in the background (the server builds them after USA and India), one by one. */
+async function loadWorld() {
+  let reg = [];
+  try { reg = await api("/api/markets"); } catch { setTimeout(loadWorld, 10000); return; }
+  setRegistry(reg);
+  drawPicker(reg);
+  let added = false;
+  for (const m of reg) {
+    if (!m.ready || S.data[m.code]) continue;
+    try { S.data[m.code] = await api("/api/globe/" + m.code); added = true; } catch { /* still loading */ }
+  }
+  if (added) { renderPoints(); renderRings(); renderArcs(); drawSwitch(); }
+  if (reg.some((m) => !m.ready)) setTimeout(loadWorld, 15000);
+}
+function drawPicker(reg) {
+  const box = $("#world-picker"); if (!box) return;
+  const others = reg.filter((m) => !PRIMARY.includes(m.code));
+  box.innerHTML = others.map((m) => `<button class="wp interactive ${m.ready ? "" : "wait"}" data-mk="${m.code}" title="${esc(m.index_name)} · ${m.companies} companies">
+      <span class=fl>${m.flag}</span><span class=nm>${esc(m.name)}</span>
+      <span class="ch ${cls(m.chg)}">${m.ready ? pct(m.chg, 1) : "…"}</span><i class="dot ${m.open ? "on" : ""}"></i></button>`).join("");
+  $$(".wp", box).forEach((b) => b.addEventListener("click", () => S.data[b.dataset.mk] ? chooseMarket(b.dataset.mk) : toast(NAME[b.dataset.mk] + " is still loading…")));
+  const n = reg.reduce((a, m) => a + m.companies, 0);
+  if (n) $("#brand-tag").textContent = `${n.toLocaleString()} companies · ${reg.filter((m) => m.ready).length} markets · column height = market value`;
+}
+function readyMarkets() { return (REGISTRY.length ? REGISTRY.map((m) => m.code) : PRIMARY).filter((mk) => S.data[mk]); }
+function drawSwitch() {
+  const sel = $("#switch"); if (!sel) return;
+  sel.innerHTML = readyMarkets().map((mk) => `<option value="${mk}" ${mk === S.market ? "selected" : ""}>${(MKT[mk] || {}).flag || ""} ${esc(NAME[mk] || mk)}</option>`).join("");
+}
+function stepMarket(dir) {
+  const ready = readyMarkets();
+  if (!S.market || ready.length < 2) return;
+  chooseMarket(ready[(ready.indexOf(S.market) + dir + ready.length) % ready.length]);
+}
+function toast(msg) {  // the same toast as "Saved to Bonrein Bookmarks"
+  const t = $("#ww-toast"); if (!t) return;
+  t.textContent = msg; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2200);
 }
 function chooseMarket(mk) {
   S.market = mk;
@@ -370,7 +432,8 @@ function chooseMarket(mk) {
   $("#intro").classList.add("hide");
   renderPoints(); renderLabels();
   const D = S.data[mk];
-  $("#panel-title").textContent = NAME[mk];
+  drawSwitch();
+  $("#panel-title").textContent = ((MKT[mk] || {}).flag ? MKT[mk].flag + " " : "") + NAME[mk];
   $("#panel-sub").textContent = `${D.companies.length} companies · ${money(D.total_mc, mk)} total · prices as of ${D.as_of}`;
   const sectors = {}; D.companies.forEach((c) => sectors[c.s] = (sectors[c.s] || 0) + c.mc);
   $("#legend").innerHTML = S.mode === "sector"
@@ -392,7 +455,11 @@ function backToGlobe() {
 }
 $$(".mk-card").forEach((b) => b.addEventListener("click", () => chooseMarket(b.dataset.mk)));
 $("#back").addEventListener("click", backToGlobe);
-$("#switch").addEventListener("click", () => chooseMarket(S.market === "US" ? "IN" : "US"));
+$("#switch").addEventListener("change", (e) => chooseMarket(e.target.value));
+addEventListener("keydown", (e) => {  // left / right arrows step through markets while one is open
+  if (!S.market || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.body.classList.contains("cp-open")) return;
+  if (e.key === "ArrowRight") stepMarket(1); else if (e.key === "ArrowLeft") stepMarket(-1);
+});
 $$("#color-mode button").forEach((b) => b.addEventListener("click", () => {
   $$("#color-mode button").forEach((x) => x.classList.toggle("on", x === b));
   S.mode = b.dataset.mode; renderPoints(); if (S.market) chooseMarket(S.market);
@@ -453,8 +520,33 @@ async function loadMarketsToday() {
   }
   $("#markets-body").innerHTML = cols.join("");
   $$("#markets-body .mrow").forEach((el) => el.addEventListener("click", () => openCompany(el.dataset.t)));
+  renderWorldTable();
   renderBigIndices();
   if ($("#s-markets").classList.contains("in")) $$("#s-markets .sbar .track i").forEach((i) => i.style.width = i.dataset.w);
+}
+
+/* World markets: one row per market, biggest first, with its main index (live) and today's value-weighted move. */
+async function renderWorldTable() {
+  let reg;
+  try { reg = await api("/api/markets"); } catch { return; }
+  setRegistry(reg);
+  let box = $("#world-table");
+  if (!box) { box = document.createElement("div"); box.id = "world-table"; box.className = "box"; $("#markets-body").before(box); }
+  const rows = reg.slice().sort((a, b) => b.total_mc_usd - a.total_mc_usd).map((m) => {
+    const ix = (S.live?.indices?.[m.code] || [])[0] || {};
+    return `<tr class="interactive" data-mk="${m.code}"><td>${m.flag} ${esc(m.name)}</td><td>${esc(ix.name || m.index_name)}</td>
+      <td class=num>${ix.price == null ? "–" : num(ix.price, 2)}</td><td class="num ${cls(ix.chg)}">${pct(ix.chg)}</td>
+      <td class="num ${cls(m.chg)}">${m.ready ? pct(m.chg) : "…"}</td><td class=num>${m.companies || "…"}</td>
+      <td class=num>${m.total_mc_usd ? money(m.total_mc_usd, "USD") : "…"}</td><td>${m.open ? '<span class="up">● open</span>' : '<span class="muted">closed</span>'}</td></tr>`;
+  }).join("");
+  box.innerHTML = `<h3><span>World markets · ${reg.length} countries</span><span>value in US dollars · click a row to fly there</span></h3>
+    <div class=wt-wrap><table class=wtable><thead><tr><th>Market</th><th>Main index</th><th class=num>Level</th><th class=num>Index today</th>
+    <th class=num>Its companies today</th><th class=num>Companies</th><th class=num>Total value</th><th>Now</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $$("#world-table tr[data-mk]").forEach((tr) => tr.addEventListener("click", () => {
+    const mk = tr.dataset.mk;
+    if (!S.data[mk]) { toast(NAME[mk] + " is still loading…"); return; }
+    scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => chooseMarket(mk), 450);
+  }));
 }
 
 /* ------------------------------------------------------------------ 02 forecast cards */
@@ -666,7 +758,7 @@ function renderCompanyPage(d, mk) {
   <div class=cp-top>
     <button class="ghost interactive" id=cp-back>← Back</button>
     <div class=grow><div class=co-name>${esc(d.name)}</div>
-      <div class=co-meta>${d.sym} · ${mk === "IN" ? "NSE India" : "NYSE / NASDAQ"} · ${esc(d.sector || "")}${d.industry ? " · " + esc(d.industry) : ""} · ${esc([d.city, d.country].filter(Boolean).join(", "))}</div></div>
+      <div class=co-meta>${d.sym} · ${mk === "IN" ? "NSE India" : mk === "US" ? "NYSE / NASDAQ" : esc(NAME[mk] || mk)} · ${esc(d.sector || "")}${d.industry ? " · " + esc(d.industry) : ""} · ${esc([d.city, d.country].filter(Boolean).join(", "))}</div></div>
     <div><span class=co-price id=live-price>${price(d.history.c.at(-1), mk)}</span><span class=co-chg id=live-chg></span><div class=co-live id=live-note>fetching live quote…</div></div>
     <div class=cp-mini>Market value<b>${money(d.market_cap, mk)}</b></div>
     <div class=cp-mini id=hdr-target>Analyst target<b>–</b></div>
@@ -723,7 +815,7 @@ function renderCompanyPage(d, mk) {
       const c = $("#live-chg"); c.textContent = pct(q.chg); c.className = "co-chg " + cls(q.chg);
       if (prev && prev !== q.price) flash(el, q.price - prev);
       el.dataset.v = q.price;
-      $("#live-note").textContent = `live · ${new Date(q.ts * 1000).toLocaleTimeString()} · ${mk === "IN" ? "NSE ~15 min delayed" : "near real-time"}`;
+      $("#live-note").textContent = `live · ${new Date(q.ts * 1000).toLocaleTimeString()} · ${mk === "US" ? "near real-time" : "~15 min delayed"}`;
     } catch (e) { /* ignore */ }
   };
   pollQuote(); S.quoteTimer = setInterval(pollQuote, 15000);
@@ -1107,7 +1199,7 @@ addEventListener("keydown", (e) => {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
-  if (h === "US" || h === "IN") chooseMarket(h);
+  if (VIEW[h]) { if (S.data[h]) chooseMarket(h); else setTimeout(() => S.data[h] && chooseMarket(h), 4000); }
   else if (h.startsWith("s-")) $("#" + h)?.scrollIntoView();
   else if (h.toUpperCase() !== S.selected) openCompany(h);
 }
@@ -1151,7 +1243,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 $("#world-bm").addEventListener("click", async () => {  // bookmark this view; it appears on Bonrein's Bookmarks page
   const cpOpen = $("#cp").classList.contains("show");
   const label = cpOpen && S.company ? (S.company.name || S.selected) + " (" + S.selected + ")"
-    : S.market === "US" ? "United States market" : S.market === "IN" ? "India market" : "World View globe";
+    : S.market ? (NAME[S.market] || S.market) + " market" : "World View globe";
   const name = prompt("Bookmark name:", label);
   if (!name) return;
   const toast = (t) => { const el = $("#ww-toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600); };

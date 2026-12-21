@@ -106,13 +106,18 @@ def normalize(ticker: str) -> str:
     return (ticker or "").strip().upper()
 
 
+_UNI: dict = {}
+
+
 def _universe() -> pd.DataFrame:
-    frames = []
-    for f in ("us_sp500.csv", "in_nifty500.csv"):
-        p = UNIVERSE / f
-        if p.exists():
-            frames.append(pd.read_csv(p))
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["ticker", "symbol", "name", "sector", "industry", "market"])
+    """Every market's company list (data/universe/*.csv: S&P 500, Nifty 500, Nikkei 225, FTSE 100...), read once per file change."""
+    files = sorted(UNIVERSE.glob("*.csv")) if UNIVERSE.exists() else []
+    key = tuple((p.name, p.stat().st_mtime) for p in files)
+    if _UNI.get("key") != key:
+        frames = [pd.read_csv(p, dtype={"ticker": str, "symbol": str}) for p in files]
+        _UNI["df"] = (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["ticker", "symbol", "name", "sector", "industry", "market"])).fillna("")
+        _UNI["key"] = key
+    return _UNI["df"]
 
 
 _META_CACHE: dict = {}
@@ -129,7 +134,7 @@ def meta() -> dict:
 
 
 def search(q: str, limit: int = 12) -> list[dict]:
-    """Find tickers by symbol or name: the saved S&P 500 / Nifty 500 lists first, then Yahoo search."""
+    """Find tickers by symbol or name: the saved market lists (23 markets) first, then Yahoo search."""
     q = (q or "").strip()
     if not q:
         return []
@@ -145,7 +150,7 @@ def search(q: str, limit: int = 12) -> list[dict]:
         m = m.assign(_exact=(m["symbol"].astype(str).str.lower() == ql)).sort_values("_exact", ascending=False)
         for r in m.head(limit).itertuples():
             if r.ticker not in seen:
-                out.append({"ticker": r.ticker, "name": r.name, "exchange": "NSE" if r.ticker.endswith(".NS") else "US"})
+                out.append({"ticker": r.ticker, "name": r.name, "exchange": "NSE" if r.ticker.endswith(".NS") else (r.market or "US")})
                 seen.add(r.ticker)
     if len(out) < limit and not is_offline():
         def fetch():

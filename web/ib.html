@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bonrein IB Suite</title>
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/theme.css">
 <link rel="stylesheet" href="/static/ib.css">
 </head>
 <body>
@@ -22,7 +23,7 @@
     <label class="switch" title="Offline / demo mode: never call Yahoo; use cached data and the DEMO sample companies"><input type="checkbox" id="opt-offline"><span>Offline</span></label>
     <button id="theme-btn" class="btn ghost" title="Light / dark theme">◐</button>
     <a class="btn ghost bm-link" href="#/bookmarks" title="Your saved pages and views">🔖 Bookmarks</a>
-    <a class="world-btn" href="/world" title="World View: the live 3D market globe for the USA and India"><span class="globe-ic">🌐</span><span class="wv-txt">World View</span></a>
+    <nav class="sx-switch" aria-label="Switch section"><a class="on" href="/" aria-current="page"><span class="ic">◆</span>Bonrein</a><a class="world-btn-sx" href="/world" title="World View: the live 3D market globe, 23 markets"><span class="ic globe">🌐</span>World View</a></nav>
   </div>
 </header>
 <div id="ib-shell">
@@ -38,7 +39,7 @@
 <div id="toast"></div>
 <div id="palette" class="modal hidden">
   <div class="modal-box">
-    <input id="palette-q" placeholder="Jump to a tool… (type to filter, Enter to open)">
+    <input id="palette-q" placeholder="Command: AAPL DCF · RELIANCE.NS comps · 7203.T · japan · or a tool name">
     <div id="palette-list"></div>
   </div>
 </div>
@@ -46,5 +47,6 @@
 <script src="/vendor/plotly.min.js"></script>
 <script src="/static/ib.js"></script>
 <script src="/static/ib-home.js"></script>
+<script src="/static/shell.js"></script>
 </body>
 </html>
