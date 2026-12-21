@@ -45,5 +45,6 @@ beginner, banker, attacker, slow phone, messy data, model accuracy, speed, acces
 
 ## Status (2026-12-21, evening)
 - Done: sections 1 (except the app's forecast screen), 2 (except the fresh-subagent attack), 3 core (tracker at /me).
-- [~] Invest: insurance and tax not built yet. Plan: tax not built yet.
-- Next: `python -m quant train` (today's forecasts for the app) -> Outcome 2 forecast screen -> attack review -> beginner review -> design pass on the IB/World screens.
+- [~] Invest: insurance policies only as assets (no premium/renewal view yet). Plan: tax estimate done (new vs old regime).
+- Forecast card built (World View) + `python -m quant train` (running).
+- Next (old): `python -m quant train` (today's forecasts for the app) -> Outcome 2 forecast screen -> attack review -> beginner review -> design pass on the IB/World screens.
