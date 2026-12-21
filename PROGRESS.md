@@ -11,7 +11,9 @@ Read MISSION.md, PLAN.md (ticks + Status), DECISIONS.md (Mission section), REPOR
 - Round 'beginner' (s3, fresh reviewer): 5 weaknesses + 8 glitches. Fixed: tax pre-fill 9 months -> projected 12 (was Rs 0 shown); crash card one base; sign-in list 20 stale entries + '20788 days ago' -> purged, correct time; quick-add category; planner bars not drawn; forecast card 3 'today' prices -> one anchor; BUY LIST/QUANT wording; forecast first; net-worth spike; phone number wrap. 422 -> 426 tests. Left: globe subtitle legibility, chart label clipping on World View stock charts.
 - Round 'slow phone' (s3): 4x CPU + 1.6 Mbps: IB pages useful at 31.7s -> 2.1s (5.2 MB -> 261 KB): static gzip (15.8s) + plotly on first chart; /me 2.4-3.0s; World 0.6s.
 - Round 'attacker' (s3, fresh reviewer): 0 critical/high; 5 low/medium proved (sum overflow bricks screens, 500 on big amounts, Infinity breaks Plan, authenticator swap from unlocked session, unicode digits) -> all closed with tests; pip-audit clean. 428 -> 433 tests.
-- NEXT: rounds left: banker, model accuracy, speed, first-time setup, missing tests
+- Round 'first-time setup' (s3): run.bat opened / with no path to the tracker (0 links) -> 'My money' in every section switch + home button; README quick start; new packages pinned.
+- Round 'banker' (s3, fresh reviewer, hand calcs): 5 wrong client numbers -> 0: merger mixed INR into USD (-107% vs -39.1%), LBO max price $52.26 vs $40.02, comps Excel median 12.02x vs app 10.36x, DCF football midpoint outside its own range, mid-year Gordon $44.59 vs $46.15. Excel = app to 4 dp in all 6 DCF modes. 434 -> 440 tests.
+- NEXT: rounds left: model accuracy, speed, missing tests (coverage: quant/production 0%, importers/readers 59%, pricing 60%)
 - OLD: improvement rounds (beginner, banker, attacker, slow phone, messy data, model accuracy, speed, accessibility, first-time setup, missing tests); design pass on IB pages.
 - OLD NEXT (done): re-check World View phone width (last fix: #trail overflow, unverified); rerun full suite when CPU idle (one timing test flaked during training); insurance view; design pass on IB pages; improvement rounds.
 

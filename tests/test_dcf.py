@@ -57,7 +57,11 @@ def test_mid_year_raises_value():
     a, b = dcf.value(toy()), dcf.value(toy(mid_year=True))
     assert b["proj"]["Discount period"].tolist() == [0.5, 1.5, 2.5]
     assert b["pv_fcf"] == pytest.approx(a["pv_fcf"] * 1.1 ** 0.5)
-    assert b["pv_tv"] == pytest.approx(a["pv_tv"])  # TV still discounted from the end of year N
+    # Gordon continues the mid-year stream, so it is discounted N - 0.5 years (banker review, session 3)
+    assert b["pv_tv"] == pytest.approx(a["pv_tv"] * 1.1 ** 0.5)
+    # an exit multiple is a year-end price: still N years
+    ae, be = dcf.value(toy(tv_method="exit")), dcf.value(toy(tv_method="exit", mid_year=True))
+    assert be["pv_tv"] == pytest.approx(ae["pv_tv"])
 
 
 def test_wacc_below_growth_gives_nan_not_crash():

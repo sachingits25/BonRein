@@ -100,7 +100,8 @@ def terminal_value(inp: DCFInputs, proj: pd.DataFrame) -> dict:
     """Terminal value at the end of the final year.
     Gordon growth: TV = FCFF_final × (1 + g) ÷ (WACC − g)  (needs WACC > g).
     Exit multiple: TV = EBITDA_final × exit EV/EBITDA multiple.
-    Both are discounted from the end of the final year (period N), also under the mid-year convention."""
+    The exit-multiple value is a price at the end of year N, so it is discounted N years. The Gordon value continues the
+    cash-flow stream, so under the mid-year convention it is discounted N - 0.5 years, like the flows it extends."""
     if inp.wacc <= inp.terminal_growth:
         gordon = np.nan
     else:
@@ -108,7 +109,10 @@ def terminal_value(inp: DCFInputs, proj: pd.DataFrame) -> dict:
     exit_tv = proj["EBITDA"].iloc[-1] * inp.exit_multiple
     chosen = {"gordon": gordon, "exit": exit_tv, "average": np.nanmean([gordon, exit_tv])}[inp.tv_method]
     dfN = 1 / (1 + inp.wacc) ** inp.years
-    return {"gordon": gordon, "exit": exit_tv, "tv": chosen, "pv_tv": chosen * dfN, "df_n": dfN,
+    dfG = 1 / (1 + inp.wacc) ** (inp.years - (0.5 if inp.mid_year else 0.0))
+    pv = {"gordon": gordon * dfG, "exit": exit_tv * dfN}
+    pv["average"] = np.nanmean([pv["gordon"], pv["exit"]])
+    return {"gordon": gordon, "exit": exit_tv, "tv": chosen, "pv_tv": pv[inp.tv_method], "df_n": dfN, "df_g": dfG,
             "implied_multiple": gordon / proj["EBITDA"].iloc[-1] if proj["EBITDA"].iloc[-1] else np.nan,
             "implied_growth": (exit_tv * inp.wacc - proj["FCFF"].iloc[-1]) / (exit_tv + proj["FCFF"].iloc[-1])}
 
@@ -242,13 +246,14 @@ def run_dcf(x: dict) -> Result:
         show = pd.concat([hist.reindex(show.index), show], axis=1)
     pct_rows = {"Growth": "pct", "EBIT margin": "pct", "Discount factor": "num"}
     r.tables.append(Table("Projected free cash flow (FCFF)", show.rename_axis("Item"), fmt={"*": "money"}, currency=cur, row_fmt=pct_rows,
-                          note="FCFF = EBIT × (1 − tax) + D&A − capex − increase in NWC. " + ("Mid-year convention: cash flows discounted from mid-year. " if inp.mid_year else "")
+                          note="FCFF = EBIT × (1 − tax) + D&A − capex − increase in NWC. " + ("Mid-year convention: cash flows discounted from mid-year; the Gordon terminal value from N − 0.5 years to match, "
+                                                                                                "the exit-multiple value (a year-end price) from N years. " if inp.mid_year else "")
                           + (f"Historical columns: {', '.join(h.columns[-4:])}." if not h.empty else "")))
     bridge = pd.DataFrame({"Value": [v["pv_fcf"], v["pv_tv"], v["ev"], -inp.net_debt, v["equity"], inp.shares, ps]},
                           index=["PV of forecast FCFF", "PV of terminal value", "Enterprise value", "Less: net debt", "Equity value", "Shares outstanding", "Value per share"])
     r.tables.append(Table("Valuation bridge", bridge.rename_axis("Step"), fmt={"Value": "money"}, currency=cur,
                           row_fmt={"Shares outstanding": "int", "Value per share": "price"}))
-    tvt = pd.DataFrame({"Gordon growth": [v["gordon"], v["gordon"] * v["df_n"]], "Exit multiple": [v["exit"], v["exit"] * v["df_n"]]},
+    tvt = pd.DataFrame({"Gordon growth": [v["gordon"], v["gordon"] * v["df_g"]], "Exit multiple": [v["exit"], v["exit"] * v["df_n"]]},
                        index=["Terminal value", "Present value"])
     r.tables.append(Table("Terminal value: both methods", tvt.rename_axis(""), fmt={"*": "money"}, currency=cur,
                           note=f"Using: {x.get('tv_method') or 'Gordon growth'}. Gordon: FCFF × (1+g) ÷ (WACC − g). Exit: final-year EBITDA × {inp.exit_multiple:.1f}x."))
@@ -296,8 +301,10 @@ def run_dcf(x: dict) -> Result:
     wf = go.Figure(go.Waterfall(x=["PV of FCFF", "PV of terminal value", "Net debt", "Equity value"], measure=["relative", "relative", "relative", "total"],
                                 y=[v["pv_fcf"], v["pv_tv"], -inp.net_debt, v["equity"]], connector={"line": {"color": "rgba(128,128,128,.4)"}}))
     r.charts.insert(1, ("From cash flows to equity value", charts.base(wf, "From cash flows to equity value", legend=False)))
-    lo, hi = float(np.nanmin(s1.values)), float(np.nanmax(s1.values))
-    r.data["football"] = {"label": "DCF (WACC × growth)", "low": float(np.nanpercentile(s1.values, 25)), "high": float(np.nanpercentile(s1.values, 75)), "mid": ps}
+    grid, glabel = {"gordon": (s1.values.ravel(), "DCF (WACC × growth)"), "exit": (s2.values.ravel(), "DCF (WACC × exit multiple)"),
+                    "average": (np.concatenate([s1.values.ravel(), s2.values.ravel()]), "DCF (both terminal methods)")}[inp.tv_method]
+    lo, hi = float(np.nanmin(grid)), float(np.nanmax(grid))
+    r.data["football"] = {"label": glabel, "low": float(np.nanpercentile(grid, 25)), "high": float(np.nanpercentile(grid, 75)), "mid": ps}
     r.data["dcf"] = {"per_share": ps, "ev": v["ev"], "wacc": inp.wacc, "g": inp.terminal_growth, "range": (lo, hi)}
     r.excel = lambda: dcf_excel(inp, x, v, h, name, cur, waccs, gs, ms)
     return r
@@ -402,12 +409,14 @@ def dcf_excel(inp: DCFInputs, x: dict, v: dict, hist: pd.DataFrame, name: str, c
     fcf_rng, df_rng = f"{first}{R['FCFF']}:{last}{R['FCFF']}", f"{first}{R['Discount factor']}:{last}{R['Discount factor']}"
     gordon = f"{last}{R['FCFF']}*(1+{a['g']})/({a['wacc']}-{a['g']})"
     exitv = f"{last}{R['EBITDA']}*{a['mult']}"
+    pvg = f"B{br + 2}/(1+{a['wacc']})^({n}-0.5*{a['mid']})"      # Gordon: N - 0.5 under mid-year
+    pve = f"B{br + 3}/(1+{a['wacc']})^{n}"                         # exit multiple: a year-end price
     items = [
         ("Sum of PV of FCFF", f"=SUM({first}{R['PV of FCFF']}:{last}{R['PV of FCFF']})", money),
         ("Terminal value (Gordon)", f"=IF({a['wacc']}>{a['g']},{gordon},NA())", money),
         ("Terminal value (exit multiple)", f"={exitv}", money),
         ("Terminal value used", f"=CHOOSE({a['tvm']},B{br + 2},B{br + 3},AVERAGE(B{br + 2},B{br + 3}))", money),
-        ("PV of terminal value", f"=B{br + 4}/(1+{a['wacc']})^{n}", money),
+        ("PV of terminal value", f"=CHOOSE({a['tvm']},{pvg},{pve},AVERAGE({pvg},{pve}))", money),
         ("Enterprise value", f"=B{br + 1}+B{br + 5}", money),
         ("Less: net debt", f"=-{a['nd']}", money),
         ("Equity value", f"=B{br + 6}+B{br + 7}", money),
@@ -430,7 +439,8 @@ def dcf_excel(inp: DCFInputs, x: dict, v: dict, hist: pd.DataFrame, name: str, c
             tv = f"{last}{R['FCFF']}*(1+{oc})/({wc}-{oc})"
         else:
             tv = f"{last}{R['EBITDA']}*{oc}"
-        return f"=IFERROR(({pv}+{tv}/(1+{wc})^{n}-{a['nd']})/{a['sh']},\"\")"
+        npow = f"({n}-0.5*{a['mid']})" if kind == "g" else f"{n}"
+        return f"=IFERROR(({pv}+{tv}/(1+{wc})^{npow}-{a['nd']})/{a['sh']},\"\")"
     for title, kind, others, ofmt in (("Value per share: WACC (down) × terminal growth (across)", "g", gs, pct),
                                       ("Value per share: WACC (down) × exit multiple (across)", "m", ms, '0.0"x"')):
         ws.cell(row=sr, column=1, value=title).font = Font(bold=True, color=NAVY)

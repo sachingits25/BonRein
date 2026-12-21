@@ -95,12 +95,28 @@ def run_merger(x: dict) -> Result:
     missing = [k for k in need if not x.get(k)]
     if missing:
         raise ValueError("Missing: " + ", ".join(missing) + ". Click 'Load company data' or type them.")
+    acq, tgt = x.get("acquirer") or "Acquirer", x.get("ticker") or "Target"
+    cur = data.currency(acq) if x.get("acquirer") else "USD"
+    tcur = data.currency(tgt) if x.get("ticker") else cur
+    fx = None
+    if tcur != cur:
+        fx = x.get("fx_rate")
+        if not fx and not data.is_offline():
+            try:
+                fx = data.quote(f"{cur}{tcur}=X").get("price")
+            except Exception:
+                fx = None
+        if not fx or fx <= 0:
+            raise ValueError(f"{acq} reports in {cur} and {tgt} in {tcur}. Enter the exchange rate ({tcur} per 1 {cur}) "
+                             f"so the target's price and earnings can be converted to {cur}.")
+        x = {**x, "tgt_price": x["tgt_price"] / fx, "tgt_net_income": x["tgt_net_income"] / fx}
     m = MergerInputs(**{k: x[k] for k in need}, premium=x["premium"], pct_cash=x["pct_cash"], pct_stock=x["pct_stock"], pct_debt=x["pct_debt"],
                      synergies=x.get("synergies") or 0, debt_rate=x["debt_rate"], cash_yield=x["cash_yield"], tax_rate=x["tax_rate"], fees=x.get("fees") or 0)
     p = pro_forma(m)
-    acq, tgt = x.get("acquirer") or "Acquirer", x.get("ticker") or "Target"
-    cur = data.currency(acq) if x.get("acquirer") else "USD"
     r = Result(f"{acq} acquires {tgt} · Accretion / dilution", currency=cur, disclaimer=True)
+    if fx:
+        r.notes.append(f"{tgt} reports in {tcur}: its share price and net income were converted to {cur} at {fx:,.4g} {tcur} per {cur}. "
+                       "All amounts below are in " + cur + ".")
     acc = p["accretion"]
     r.metric("EPS accretion / (dilution)", acc, "pct", tone="up" if acc >= 0 else "down")
     r.metric("Standalone EPS", p["standalone_eps"], "price")
@@ -159,6 +175,8 @@ register(Tool(
         Field("tgt_price", "Target share price", "number", None, group="Target data"),
         Field("tgt_shares", "Target shares", "number", None, group="Target data"),
         Field("tgt_net_income", "Target net income", "number", None, group="Target data"),
+        Field("fx_rate", "Exchange rate (target currency per 1 acquirer currency)", "number", None, group="Target data",
+              help="Only when the two report in different currencies, e.g. 85 for INR per USD. Left blank, today's rate is fetched."),
     ],
     run=run_merger, prefill=prefill_merger,
 ))

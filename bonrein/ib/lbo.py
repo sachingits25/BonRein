@@ -235,7 +235,7 @@ def run_lbo(x: dict) -> Result:
         for _ in range(60):
             mid_m = (lo_m + hi_m) / 2
             try:
-                v = run_model(replace(i, entry_multiple=mid_m))["irr"]
+                v = run_model(replace(i, entry_multiple=mid_m, exit_multiple=mid_m))["irr"]  # no multiple expansion assumed
             except ValueError:
                 v = -1
             if v is None or v < hurdle:
@@ -248,7 +248,8 @@ def run_lbo(x: dict) -> Result:
         if sh:
             vals = [(mm * i.ebitda - nd) / sh for mm in (max_multiple - 1, max_multiple, max_multiple + 1)]
             r.metric(f"Max price for a {hurdle * 100:.0f}% IRR", vals[1], "price", tone="gold",
-                     sub=f"entry at {max_multiple:.1f}x EBITDA", help="The most a sponsor could pay per share and still earn the hurdle return.")
+                     sub=f"entry and exit at {max_multiple:.1f}x EBITDA",
+                     help="The most a sponsor could pay per share and still earn the hurdle return, assuming it sells at the same multiple it paid (no multiple expansion).")
             r.data["football"] = {"label": f"LBO ({hurdle * 100:.0f}% IRR)", "low": vals[0], "high": vals[2], "mid": vals[1]}
     except Exception:
         pass

@@ -185,7 +185,7 @@ def run_comps(x: dict) -> Result:
         charts.base(fig, "Growth vs valuation (EV/Revenue)", xtitle="Revenue growth", ytitle="EV/Revenue", legend=False)
         fig.update_xaxes(tickformat=".0%")
         r.charts.append(("Growth vs valuation", fig))
-    r.excel = lambda: comps_excel(table, imp, target, cur, len(peers_df))
+    r.excel = lambda: comps_excel(table, imp, target, cur, len(peers_df), excl)
     return r
 
 
@@ -193,7 +193,7 @@ def _p(v, cur):
     return "N/A" if v is None or pd.isna(v) else ("₹" if cur == "INR" else "$") + f"{v:,.2f}"
 
 
-def comps_excel(table: pd.DataFrame, imp: pd.DataFrame, target: dict, cur: str, n_peers: int) -> bytes:
+def comps_excel(table: pd.DataFrame, imp: pd.DataFrame, target: dict, cur: str, n_peers: int, excl: pd.DataFrame | None = None) -> bytes:
     """A banking-style comps sheet: target row, peer rows, statistics rows as live Excel formulas
     (=MEDIAN, =QUARTILE...), and an implied valuation block that recalculates if a peer multiple is edited."""
     from openpyxl import Workbook
@@ -219,6 +219,9 @@ def comps_excel(table: pd.DataFrame, imp: pd.DataFrame, target: dict, cur: str, 
         for j, c in enumerate(cols, 1):
             v = row[c]
             v = None if (isinstance(v, float) and np.isnan(v)) else v
+            if (excl is not None and i >= 1 and c in excl.columns and isinstance(v, (int, float))
+                    and bool(excl.iloc[i - 1][c])):
+                v = f"{v:.1f}x (outlier, excluded)"     # text: Excel's statistics skip it, as the app's do
             cell = ws.cell(row=rr, column=j, value=v)
             if c in FMT and isinstance(v, (int, float)):
                 cell.number_format = number_format(FMT[c], cur)
