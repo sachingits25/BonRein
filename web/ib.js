@@ -478,16 +478,66 @@ function renderResult(r) {
 
 function themeLayout() {
   const cs = getComputedStyle(document.documentElement);
-  const ink = cs.getPropertyValue("--ink").trim(), grid = S.theme === "dark" ? "rgba(255,255,255,0.08)" : "rgba(11,31,58,0.08)";
-  return { font: { color: ink, family: "Segoe UI, Helvetica Neue, Arial" }, "xaxis.gridcolor": grid, "yaxis.gridcolor": grid, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" };
+  const ink = cs.getPropertyValue("--ink").trim(), grid = S.theme === "dark" ? "rgba(234,242,240,0.08)" : "rgba(16,38,43,0.08)";
+  return { font: { color: ink, family: "Helvetica Neue, Helvetica Web, Helvetica, Arial, sans-serif" }, "xaxis.gridcolor": grid, "yaxis.gridcolor": grid, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" };
+}
+
+/* Chart colours follow the theme. The server draws with its old fixed hexes; here each one is mapped to a role
+   (series 1, 2, ..., gain, loss, neutral) and that role to the theme's validated step. Categorical order below passed
+   the dataviz validator (lightness band, chroma, CVD and normal-vision separation, 3:1 on the card) in both modes. */
+const CHART = {
+  dark: { series: ["#22A6B8", "#D9821A", "#9887EF", "#E24D8B", "#338CED", "#6FA83A"], up: "#3ECF8E", down: "#FF7B7B", neutral: "#9DB3B5",
+          heat: [[0, "#8C3B3B"], [0.5, "#2B464F"], [1, "#1E7A55"]], heatInk: "#EAF2F0" },
+  light: { series: ["#00849C", "#C77700", "#6A4CE2", "#D6447F", "#257DE0", "#4F8A1E"], up: "#0F7B4F", down: "#C92A2A", neutral: "#4C6469",
+           heat: [[0, "#F2B8B5"], [0.5, "#EEF3F2"], [1, "#A9DFC5"]], heatInk: "#10262B" },
+};
+const ROLE = { "#3D7DD8": 0, "#C9A227": 1, "#8E6BBF": 2, "#E58E26": 3, "#5BC0BE": 4, "#E377C2": 3, "#B5651D": 1, "#FFB703": 1, "#F4A261": 1, "#E0C068": 1,
+               "#2E9E6A": "up", "#D9534F": "down", "#E63946": "down", "#1F3B66": "neutral", "#0B1F3A": "neutral", "#7F8C8D": "neutral" };
+function themeColor(c, P) {
+  if (typeof c !== "string") return c;
+  const r = ROLE[c.toUpperCase()];
+  return r == null ? c : typeof r === "number" ? P.series[r] : P[r];
+}
+function themeFig(fig) {
+  const P = CHART[S.theme] || CHART.dark;
+  const fix = (o) => {
+    if (!o || typeof o !== "object") return;
+    for (const k of ["color", "fillcolor", "bordercolor"]) {
+      if (Array.isArray(o[k])) o[k] = o[k].map((c) => themeColor(c, P)); else if (o[k]) o[k] = themeColor(o[k], P);
+    }
+    for (const k of ["marker", "line", "increasing", "decreasing", "totals", "connector"]) fix(o[k]);
+    if (o.marker) fix(o.marker.line);
+  };
+  const data = (fig.data || []).map((t) => {
+    const d = JSON.parse(JSON.stringify(t));
+    fix(d);
+    if (d.type === "heatmap") {   // diverging scales (red-yellow-green, red-blue) -> loss / neutral grey / gain
+      const cs = d.colorscale, first = Array.isArray(cs) ? String(cs[0]?.[1]).replace(/\s/g, "") : String(cs || "");
+      const lowIsBad = ["RdYlGn", "rgb(165,0,38)", "RdBu", "rgb(103,0,31)"].includes(first);
+      const lowIsGood = ["RdYlGn_r", "rgb(0,104,55)", "RdBu_r", "rgb(5,48,97)"].includes(first);
+      if (lowIsBad || lowIsGood) {
+        d.colorscale = lowIsBad ? P.heat : P.heat.map(([v], i, a) => [v, a[a.length - 1 - i][1]]);
+        d.textfont = Object.assign({}, d.textfont, { color: P.heatInk });
+      }
+    }
+    if (d.type === "waterfall") { // rises, falls and totals carry the theme's gain / loss / series-1 colours
+      d.increasing = d.increasing || { marker: { color: P.up } };
+      d.decreasing = d.decreasing || { marker: { color: P.down } };
+      d.totals = d.totals || { marker: { color: P.series[0] } };
+    }
+    return d;
+  });
+  return { data, colorway: P.series };
 }
 
 function drawChart(el, fig) {
-  const lay = Object.assign({}, fig.layout || {}, { autosize: true });
+  el._fig = fig;
+  const tf = themeFig(fig);
+  const lay = Object.assign({}, fig.layout || {}, { autosize: true, colorway: tf.colorway });
   const th = themeLayout();
   lay.font = th.font; lay.paper_bgcolor = th.paper_bgcolor; lay.plot_bgcolor = th.plot_bgcolor;
   Object.keys(lay).filter((k) => /^[xy]axis\d*$/.test(k)).forEach((k) => (lay[k] = Object.assign({}, lay[k], { gridcolor: th["xaxis.gridcolor"], zerolinecolor: th["xaxis.gridcolor"] })));
-  Plotly.newPlot(el, fig.data, lay, { responsive: true, displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 } });
+  Plotly.newPlot(el, tf.data, lay, { responsive: true, displaylogo: false, toImageButtonOptions: { format: "png", scale: 2 } });
 }
 
 function tableHtml(t, i) {
@@ -501,7 +551,7 @@ function tableHtml(t, i) {
   const heat = (v) => {
     if (!range || !isNum(v) || range[1] === range[0]) return "";
     const x = (v - range[0]) / (range[1] - range[0]);
-    const c = x < 0.5 ? `rgba(229,83,75,${0.45 * (1 - x * 2)})` : `rgba(47,191,127,${0.45 * (x * 2 - 1)})`;
+    const c = x < 0.5 ? `color-mix(in srgb, var(--down) ${Math.round(38 * (1 - x * 2))}%, transparent)` : `color-mix(in srgb, var(--up) ${Math.round(38 * (x * 2 - 1))}%, transparent)`;
     return `style="background:${c}"`;
   };
   const statRows = new Set(["Mean", "Median", "25th percentile", "75th percentile", "High", "Low", "Total", "Average"]);
@@ -635,7 +685,7 @@ $("#theme-btn").addEventListener("click", () => {
   S.theme = S.theme === "dark" ? "light" : "dark"; LS.set("theme", S.theme);
   document.documentElement.dataset.theme = S.theme;
   const th = themeLayout();
-  $$(".chart").forEach((el) => { if (el.data) Plotly.relayout(el, th); });
+  $$(".chart").forEach((el) => { if (el._fig) drawChart(el, el._fig); else if (el.data) Plotly.relayout(el, th); });
 });
 
 const pal = $("#palette"), pq = $("#palette-q"), pl = $("#palette-list");
