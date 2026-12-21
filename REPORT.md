@@ -1,18 +1,16 @@
 # Bonrein mission report (2026-12-21)
 
-**What changed and how to see it.** Run `run.bat`, open http://localhost:8000/me. Drop any bank statement on the first screen to see where your money went without saving anything. Then set up a passkey or authenticator app, and the four screens fill in: **Home** (net worth, what changed since you last looked, goals), **Money** (5-second add, forward budget, imports, repeating charges), **Invest** (holdings with how fresh each price is, your portfolio replayed through 2008 and 2020), **Plan** (goals, decision journal, privacy). **Pro** opens the existing IB suite.
+**What changed and how to see it.** Run `run.bat` and open http://localhost:8000/me. Drop any bank statement on the first screen to see where your money went, with nothing saved. Then set up a passkey or authenticator app, and four screens fill in. **Home** shows net worth, what changed since you last looked, and goals. **Money** has a 5-second add, a forward budget that takes out insurance premiums due this month, imports and repeating charges. **Invest** shows holdings with how fresh each price is, your portfolio replayed through 2008 and 2020, and your insurance cover, premiums and renewals. **Plan** has goals, a tax estimate, the decision journal and privacy. **Pro** opens the IB suite. **World View** (`/world`): open any stock to see its forecast card.
 
-**Model accuracy (final test, opened once, 21 markets it never saw, 2020-2026, ~560,000 predictions each):**
-- Direction, 5 days ahead: right **51 times in 100**; the best simple rule ("always up") is also **51**. At 1 day: 50.7 vs 48.7. At 20 days: 52.8 vs 52.8. **Do not trust the up/down call.** It is a coin toss, and the app will say so.
-- Range: the real price lands in the 80% range **79-81% of the time** in every horizon (77.8-83.4% in every market). **Trust the range.**
-- Typical miss of the middle line: 1.6% at 1 day, 3.7% at 5 days, 7.7% at 20 days. On a Rs 1,000 stock that is **Rs 16, Rs 37, Rs 77**, no better than assuming no change.
+**Model accuracy (final test, opened once, 21 markets it never saw, 2020-2026):**
+- Direction, 5 days ahead: right **51 times in 100**. The best simple rule ("always up") also gets **51**. At 1 day it is 50.7 vs 48.7. **Don't trust the up/down call.** The app says so on every forecast.
+- Range: the real price lands inside the 80% range **79-81% of the time** at every horizon. **Trust the range.**
+- Typical miss: 1.6% / 3.7% / 7.7% at 1 / 5 / 20 days. On a Rs 1,000 stock that is **Rs 16 / 37 / 77**, no better than assuming no change.
 
-**Proven:** 390 tests pass. Net worth matches a hand-totalled household to the paisa (-Rs 22,45,864.62). Importing the same 261-row statement twice adds 0 duplicates. 100,000-row CSV imports in 3.9 s (was 7.3 s). Every number carries Live / Delayed / End of day / Stale / No data / Your entry, and a broken feed shows "No price, shown at cost", never a made-up price. The vault is AES-256 (SQLCipher) with the key in Windows Credential Manager. Screens were checked in light and dark at phone and desktop size (`_backup/shots_me_v2`).
+**Proven:** 413 tests pass. Net worth matches a hand-totalled household to the paisa. Importing the same statement twice adds 0 duplicates. A 100,000-row CSV imports in 3.9 s (was 7.3 s). Every number says Live, Delayed, End of day, Stale, No data or Your entry, and a dead feed never looks live. The vault is AES-256 (SQLCipher) with its key in Windows Credential Manager. An outside attack review found 2 holes; both are fixed and tested. A "never bought a share" reviewer explained the forecast correctly. Every screen fits a 390 px phone (checked; three pages used to be wider).
 
-**Also done:** the forecast card in World View (open any stock), an income-tax estimate, an outside attack review (2 holes fixed) and a "never bought a share" review that explained the forecast correctly.
+**Still fails / not built:** the IB pages still use the old navy look, not the new palette.
 
-**Still fails / not built:** the insurance policies view, a design pass on the IB pages, and the World View phone layout (partly fixed).
+**Needs you (NEEDS_ME.md):** a broker API key for true live prices, an NSE data licence for announcements, your choice of news RSS feed, an IBJA licence for Indian retail gold rates, and trusting a certificate to use the app on your phone.
 
-**Needs you (NEEDS_ME.md):** a broker API key for true live prices, an NSE data licence for announcements, your choice of news RSS, an IBJA licence for Indian retail gold, and trusting a certificate to use it on your phone.
-
-**One idea from your own code worth learning:** `tracker/feeds/base.py` `freshness()`. One small function decides whether any number may call itself "Live", and it refuses whenever the market is closed or the data is too old. Putting honesty in one place means no screen can accidentally lie.
+**One idea from your own code worth learning:** `tracker/feeds/base.py` `freshness()`. One small function decides whether a number may call itself "Live", and it refuses when the market is closed or the data is old. With honesty kept in one place, no screen can accidentally lie.

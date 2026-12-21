@@ -44,3 +44,8 @@
 - Stress replay uses real daily paths (Nifty 50, S&P 500 in rupees, COMEX gold x USD/INR) from the 2008 and 2020 peaks to recovery; debt, cash, deposits and loans held flat. Gold rose in both crashes, which the replay shows.
 - SIPs and transfers are not "repeating charges" (saving is not spending); rent and bills are.
 - Screenshots and demo data use a separate demo vault (data/demo_vault.db, port 8765); the user's real vault is never opened by tests or demos.
+- 2026-12-21 (session 3): you renamed `mission/pro-tracker` to `main`; new work goes on `mission/rounds`. Your uncommitted `.gitignore` edit is left for you to commit.
+- Insurance is its own `policies` table, not an asset kind. Cover never counts in net worth (nobody can spend it while alive); only a cash/surrender value you type does. Due dates roll forward by the premium frequency, so an un-updated date still shows the next real one.
+- Yearly, half-yearly and quarterly premiums due before month end come out of "free to plan" (YNAB-style: known bills first). Monthly ones don't: they are already in usual spending, and counting them twice would understate free money.
+- "Life cover is N times your income" uses Salary + Interest over full months only, scaled to 12, and only with 3+ full months. A 6-month statement had made the ratio look nearly twice as good (15.8x vs 9.2x on the demo). The 10-15x figure is labelled as a planners' rule of thumb, not advice.
+- Screenshots use the installed Microsoft Edge (`channel="msedge"`): Playwright's own browser was missing, and downloading it would write outside the project folder.
