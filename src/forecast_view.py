@@ -164,7 +164,7 @@ def sentences(nm, h, date, p, base, lo, mid, hi, last, sym, sigma, why, rec, mk)
     days = f"{h} market day{'s' if h != 1 else ''}"
     out = {}
     out["range"] = (f"By {_date_words(date)} ({days}), {nm} will most likely be between {_money(lo, sym)} and {_money(hi, sym)}, "
-                    f"around {_money(mid, sym)} in the middle. Today it is {_money(last, sym)}.")
+                    f"around {_money(mid, sym)} in the middle. At the last close it was {_money(last, sym)}.")
     n = round(p * 100)
     out["sure"] = (f"{n} in 100 chance it ends higher: {sureness(p)}. "
                    f"For comparison, any stock in these markets ended higher {round(base * 100)} times in 100 over {days}.")

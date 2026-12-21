@@ -790,10 +790,16 @@ function renderCompanyPage(d, mk) {
     <div><span class=co-price id=live-price>${price(d.history.c.at(-1), mk)}</span><span class=co-chg id=live-chg></span><div class=co-live id=live-note>fetching live quote…</div></div>
     <div class=cp-mini>Market value<b>${money(d.market_cap, mk)}</b></div>
     <div class=cp-mini id=hdr-target>Analyst target<b>–</b></div>
-    <div class=score style="--p:${score}"><div>${score}<small>QUANT</small></div></div>
+    <div class=score style="--p:${score}" role="img" title="Style score ${score}/100: momentum, trend, quality and calm combined. It describes the stock; it has not been tested as a forecast. For the tested forecast see the card below." aria-label="Style score ${score} out of 100: describes the stock, not a forecast"><div>${score}<small>STYLE</small></div></div>
     <button class="accent interactive" id=cp-ask>Ask AI</button>
   </div>
   <div class=cp-body>
+    <div class=card id=fc-card>
+      <h3><span>AI / ML forecast · next week and month</span>
+        <span class=toolbar style="margin:0"><button class="chip interactive on" data-hz=week>Next 7 days</button><button class="chip interactive" data-hz=month>Next month</button><button class="chip interactive" id=fc-replay>↻ Replay</button></span></h3>
+      <div id=fc-body><div class=loading>Training a model on ${st.years} years of ${esc(d.sym)} prices…</div></div>
+    </div>
+
     <div class=card>
       <h3><span>Price history · ${esc(d.history.d[0])} → ${esc(d.history.d.at(-1))} (${st.years} years)</span></h3>
       <div class=toolbar id=ranges>
@@ -811,11 +817,6 @@ function renderCompanyPage(d, mk) {
       <div class=period id=period></div>
     </div>
 
-    <div class=card id=fc-card>
-      <h3><span>AI / ML forecast · next week and month</span>
-        <span class=toolbar style="margin:0"><button class="chip interactive on" data-hz=week>Next 7 days</button><button class="chip interactive" data-hz=month>Next month</button><button class="chip interactive" id=fc-replay>↻ Replay</button></span></h3>
-      <div id=fc-body><div class=loading>Training a model on ${st.years} years of ${esc(d.sym)} prices…</div></div>
-    </div>
 
     <div class=cp-two>
       <div class=card><h3>Every year's return (click a bar to zoom the chart)</h3><div class="chart mid" id=year-chart></div></div>

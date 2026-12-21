@@ -38,19 +38,19 @@
   }
   function press(el, sel, b) { el.querySelectorAll(sel).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
 
-  /* the days shown follow the chosen horizon; the band is re-anchored if a live price arrives */
+  /* the days shown follow the chosen horizon. Every forecast number stays anchored to the close the model saw
+     (so the chart, the readout and the written explanation agree); a live price moves only the "now" dot. */
   function series() {
-    const f = st.f, n = st.h === 1 ? 5 : st.h, k = st.live ? st.live / f.last_price : 1;
-    const days = f.days.slice(0, Math.max(n, st.h)).map((d) => ({ ...d, low: d.low * k, mid: d.mid * k, high: d.high * k }));
+    const f = st.f, n = st.h === 1 ? 5 : st.h;
+    const days = f.days.slice(0, Math.max(n, st.h));
     const nh = st.h === 20 ? 90 : 45;
     const hc = f.history.c.slice(-nh), hd = f.history.d.slice(-nh);
-    if (st.live && hc.length) hc[hc.length - 1] = st.live;
-    return { days, hc, hd, last: st.live || f.last_price };
+    return { days, hc, hd, last: f.last_price, now: st.live || f.last_price };
   }
 
   function draw(animate) {
     cancelAnimationFrame(st.raf);
-    const svg = st.el.querySelector(".qf-chart"), f = st.f, { days, hc, hd, last } = series();
+    const svg = st.el.querySelector(".qf-chart"), f = st.f, { days, hc, hd, now } = series();
     if (!hc.length) { svg.outerHTML = `<p class="qf-note">No price history cached for this stock.</p>`; return; }
     const W = svg.clientWidth || 700, H = svg.clientHeight || 300, L = 10, R = 74, T = 16, B = 26;
     const lo = Math.min(...hc, ...days.map((d) => d.low)), hi = Math.max(...hc, ...days.map((d) => d.high)), pad = (hi - lo) * 0.06;
@@ -59,7 +59,7 @@
     const Y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
     const hist = hc.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
     let hlen = 0; for (let i = 1; i < hc.length; i++) hlen += Math.hypot(X(i) - X(i - 1), Y(hc[i]) - Y(hc[i - 1]));
-    const tx = X(hc.length - 1), ty = Y(last);
+    const tx = X(hc.length - 1), ty = Y(now);
     const grid = [0, 1, 2, 3, 4].map((g) => y0 + (y1 - y0) * g / 4);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.innerHTML = `
@@ -123,7 +123,7 @@
     const ch = d.mid / last - 1;
     const p = Math.round(d.p_up * 100);
     st.el.querySelector(".qf-read").innerHTML = `
-      <div class="qf-day">${esc(dWords(d.date))} · ${d.day} market day${d.day > 1 ? "s" : ""} from now · today ${esc(fmt(last, f))}</div>
+      <div class="qf-day">${esc(dWords(d.date))} · ${d.day} market day${d.day > 1 ? "s" : ""} ahead · from the close of ${esc(fmt(last, f))} on ${esc(dWords(f.as_of))}${st.live && Math.abs(st.live / last - 1) > 1e-4 ? ` · now ${esc(fmt(st.live, f))}` : ""}</div>
       <div class="qf-nums"><span class="qf-lbl">Most likely</span> <b class="qf-mid">${esc(fmt(d.mid, f))}</b> <span class="${Math.abs(ch) < 0.005 ? "flat" : ch > 0 ? "up" : "down"}">${Math.abs(ch) < 0.005 ? "≈ no change" : pctS(ch)}</span>
         <span class="qf-rng">8 in 10: ${esc(fmt(d.low, f))} – ${esc(fmt(d.high, f))}</span>
         <span class="qf-p">${p} in 100 chance of higher <small>(from the ${HZ[d.p_from]} forecast)</small></span></div>
@@ -133,7 +133,7 @@
     const f = st.f, h = st.f.horizons[String(d.p_from)];
     const sure = Math.abs(d.p_up - 0.5) < 0.04 ? "close to a coin toss" : Math.abs(d.p_up - 0.5) < 0.08 ? "a slight lean" : "a lean";
     return `On ${dWords(d.date)}, ${f.name} will most likely be between ${fmt(d.low, f)} and ${fmt(d.high, f)}. ` +
-           `Chance it is higher than today: ${Math.round(d.p_up * 100)} in 100, ${sure}` + (h?.record?.beats_best_rule === false ? ", and the model's up-or-down call has not beaten a simple rule." : ".");
+           `Chance it ends higher than the last close: ${Math.round(d.p_up * 100)} in 100, ${sure}` + (h?.record?.beats_best_rule === false ? ", and the model's up-or-down call has not beaten a simple rule." : ".");
   }
 
   function explain() {
@@ -155,7 +155,7 @@
       <p class="qf-note">${esc(f.method)} Daily volatility ${(f.sigma_daily * 100).toFixed(2)}%. Track record: sealed final test on ${esc(String(h.record?.markets ?? 21))} markets never used in training or model choice, 2020-2026. Models: ${esc(JSON.stringify(f.models?.[String(st.h)] || {}))}.</p>`;
   }
 
-  /* a live price moves the last point (and re-anchors the band) smoothly */
+  /* a live price moves the "now" dot smoothly; the forecast itself stays on the close the model used */
   function live(price, ticker) {
     if (!st || !price || !isFinite(price) || (ticker && ticker !== st.f.ticker) || !document.body.contains(st.el)) return;
     const from = st.live || st.f.last_price, t0 = performance.now();

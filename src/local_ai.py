@@ -358,7 +358,7 @@ def a_buy(t, name, snap):
     return f"""## Should you buy {name}?
 I can't give personal investment advice, but here is what the data says:
 
-**Quant score:** {round((snap.get('quant_score') or 0) * 100)}/100 (momentum, trend, quality and risk combined).
+**Style score:** {round((snap.get('quant_score') or 0) * 100)}/100 (momentum, trend, quality and calm combined). It describes the stock; it has not been tested as a forecast.
 
 **How famous-fund-style rules see it today:**
 {lenses}
@@ -376,7 +376,7 @@ def a_overview(t, name, snap):
 - **Growth per year (whole history):** {p(st['cagr'])} over {st['years']} years
 - **Last 12 months:** {p(st['ret_1y'])} · **now {p(st['cur_dd'])} below its peak**
 - **Yearly swings:** {pp(st['vol'])} · **worst crash ever:** {p(st['max_dd'], 0)}
-- **Quant score:** {round((snap.get('quant_score') or 0) * 100)}/100
+- **Style score:** {round((snap.get('quant_score') or 0) * 100)}/100 (describes the stock, not a forecast)
 
 {forecast_line(t)}
 

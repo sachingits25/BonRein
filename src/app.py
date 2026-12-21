@@ -577,7 +577,7 @@ def api_company(ticker: str):
     }
     lenses = [
         {"fund": "AQR", "idea": "Momentum (12-1 month)", "value": mom_v, "pct": mom_pct,
-         "verdict": "BUY LIST" if held.get("Momentum (AQR)") else ("Strong" if (mom_pct or 0) > .7 else "Weak" if (mom_pct or 1) < .3 else "Neutral"),
+         "verdict": "Held by this rule" if held.get("Momentum (AQR)") else ("Strong" if (mom_pct or 0) > .7 else "Weak" if (mom_pct or 1) < .3 else "Neutral"),
          "note": f"12-month return (ex last month) beats {round((mom_pct or 0) * 100)}% of the market."},
         {"fund": "Man AHL / Winton", "idea": "Trend following", "value": None, "pct": None,
          "verdict": "HOLD" if uptrend else "CASH",
@@ -587,7 +587,7 @@ def api_company(ticker: str):
          "verdict": "Stretched down" if z5 < -2 else "Stretched up" if z5 > 2 else "Normal",
          "note": f"Last 5 days are {z5:+.1f} standard deviations from normal. RSI {stats['rsi']:.0f}."},
         {"fund": "AQR (Betting Against Beta)", "idea": "Low volatility", "value": vol_v, "pct": calm_pct,
-         "verdict": "BUY LIST" if held.get("Low volatility (AQR BAB)") else ("Calm" if (calm_pct or 0) > .6 else "Wild" if (calm_pct or 1) < .3 else "Average"),
+         "verdict": "Held by this rule" if held.get("Low volatility (AQR BAB)") else ("Calm" if (calm_pct or 0) > .6 else "Wild" if (calm_pct or 1) < .3 else "Average"),
          "note": f"Calmer than {round((calm_pct or 0) * 100)}% of the market ({(vol_v or 0) * 100:.0f}% yearly swings)."},
         {"fund": "Bridgewater", "idea": "Risk parity weight", "value": None, "pct": None,
          "verdict": f"{(vol_all.mean() / vol_v):.1f}x avg weight" if vol_v else "n/a",
