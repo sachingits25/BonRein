@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .categories import guess_category
+from .categories import category_guesser
 from .models import ImportFailed, Txn
 from .normalize import (clean_description, clean_text, find_account_hint, mask_long_numbers,
                         money_paise, parse_date, parse_money, to_paise)
@@ -147,6 +147,7 @@ def rows_to_txns(rows: list[list], layout: Layout, kind: str, warnings: list[str
     out: list[Txn] = []
     no_date = no_amount = 0
     guessed_sign = False
+    guess_category = category_guesser()
     for row in rows[layout.header_row + 1:]:
         if not row or all(clean_text(x) == "" for x in row):
             continue

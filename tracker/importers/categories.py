@@ -35,6 +35,17 @@ FALLBACK = "Other"
 _LAST = "Transfer"
 
 _compiled = None
+_WORD = re.compile(r"[a-z]+")
+_GAP_OK = re.compile(r"[\s._\-/]*")
+
+
+def _variants(words: list[str]) -> set[str]:
+    """Every way of writing a phrase with or without each inner space:
+    "sal cr" -> {"sal cr", "salcr"}, the same text the old regex accepted."""
+    out = {words[0]}
+    for w in words[1:]:
+        out = {v + " " + w for v in out} | {v + w for v in out}
+    return out
 
 
 def _build():
@@ -42,26 +53,83 @@ def _build():
     key = hash(tuple((k, tuple(v)) for k, v in CATEGORY_RULES.items()))
     if _compiled and _compiled[0] == key:
         return _compiled
-    kw_to_cat: dict[str, str] = {}
+    table: dict[str, tuple[str, int]] = {}   # spelling -> (category, length of the keyword)
+    longest = 1
     for cat, words in CATEGORY_RULES.items():
         for w in words:
-            kw_to_cat.setdefault(w.lower(), cat)
-    words = sorted(kw_to_cat, key=len, reverse=True)
-    alt = "|".join(re.escape(w).replace(r"\ ", r"[\s._\-/]*") for w in words)
-    pat = re.compile(rf"(?<![a-z])(?:{alt})(?![a-z])", re.IGNORECASE)
+            parts = _WORD.findall(w.lower())
+            if not parts:
+                continue
+            longest = max(longest, len(parts))
+            for v in _variants(parts):
+                n = len(w)
+                if v not in table or table[v][1] < n:
+                    table.setdefault(v, (cat, n))
     order = [c for c in CATEGORY_RULES if c != _LAST] + [_LAST]
-    _compiled = (key, pat, kw_to_cat, order)
+    starts = {v.split(" ")[0] for v in table if " " in v}   # words that can open a phrase
+    _compiled = (key, table, longest, order, starts)
     return _compiled
 
 
+_SEP = re.compile(r"[\s._\-/]+")
+
+
+def category_guesser():
+    """Return a fast guess function for one batch of rows.
+
+    The rules are compiled (and checked for edits) once here rather than once
+    per row, and repeated descriptions are answered from a small cache.
+    """
+    compiled = _build()
+    cache: dict[str, str] = {}
+
+    def guess(description: str) -> str:
+        d = description or ""
+        hit = cache.get(d)
+        if hit is None:
+            hit = _guess(d, compiled)
+            if len(cache) < 50_000:
+                cache[d] = hit
+        return hit
+    return guess
+
+
 def guess_category(description: str) -> str:
-    _, pat, kw_to_cat, order = _build()
+    return _guess(description or "", _build())
+
+
+def _guess(description: str, compiled) -> str:
+    """Whole-word lookup: split the text into runs of letters, then try the
+    longest phrase first at each word (words may be joined only by spaces,
+    dots, dashes, underscores or slashes, as in "INT.PD" or "SAL-CR")."""
+    _, table, longest, order, starts = compiled
+    low = description.lower()
+    toks = [(m.group(0), m.start(), m.end()) for m in _WORD.finditer(low)]
     found = set()
-    for m in pat.finditer(description or ""):
-        word = re.sub(r"[\s._\-/]+", " ", m.group(0).lower())
-        cat = kw_to_cat.get(word) or kw_to_cat.get(m.group(0).lower())
-        if cat:
-            found.add(cat)
+    i, n = 0, len(toks)
+    while i < n:
+        phrase = toks[i][0]
+        if phrase not in starts:            # fast path: one-word keywords only
+            hit = table.get(phrase)
+            if hit:
+                found.add(hit[0])
+            i += 1
+            continue
+        hit = None
+        spans = [(phrase, i + 1)]
+        j = i + 1
+        while j < n and j - i < longest and _GAP_OK.fullmatch(low, toks[j - 1][2], toks[j][1]):
+            phrase = phrase + " " + toks[j][0]
+            j += 1
+            spans.append((phrase, j))
+        for phrase, end in reversed(spans):
+            hit = table.get(phrase)
+            if hit:
+                found.add(hit[0])
+                i = end
+                break
+        if not hit:
+            i += 1
     for cat in order:
         if cat in found:
             return cat

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import re
+from functools import lru_cache
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 # ---------------------------------------------------------------- money
@@ -12,6 +13,7 @@ _CURRENCY = re.compile(r"(₹|\bINR\b|\bRs\.?|\bRS\.?)", re.IGNORECASE)
 _SIDE = re.compile(r"^(?P<a>.*?)\s*(?<![A-Za-z])(?P<s>dr|cr|debit|credit)\.?$|^(?P<s2>dr|cr)\.?\s*(?P<a2>[\d(.+\-].*)$",
                    re.IGNORECASE)
 _NUM = re.compile(r"^\d+(\.\d+)?$|^\.\d+$")
+_PLAIN = re.compile(r"-?\d+(?:\.\d+)?")
 _EMPTY = {"", "-", "--", "nil", "na", "n/a", "none", "null", "0.00-"}
 
 
@@ -36,7 +38,10 @@ def parse_money(value) -> tuple[Decimal | None, str | None]:
         if value != value:  # NaN
             return None, None
         return Decimal(repr(value)).quantize(Decimal("0.0001")).normalize(), None
-    s = str(value).strip().replace(" ", " ")
+    s = str(value).strip()
+    if _PLAIN.fullmatch(s):        # fast path: "1234.50" / "-300" (most cells)
+        return Decimal(s), None
+    s = s.replace(" ", " ")
     if s.lower() in _EMPTY:
         return None, None
     side = None
@@ -120,7 +125,13 @@ def parse_date(value) -> _dt.date | None:
         return value.date()
     if isinstance(value, _dt.date):
         return value
-    s = str(value).strip()
+    return _parse_date_text(str(value).strip())
+
+
+@lru_cache(maxsize=8192)
+def _parse_date_text(s: str) -> _dt.date | None:
+    # Statements repeat the same dates many times; dates are immutable, so
+    # answering repeats from a cache is safe.
     if not s or len(s) > 40:
         return None
     m = _ISO.match(s)

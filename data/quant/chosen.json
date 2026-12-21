@@ -1,0 +1,26 @@
+{
+ "1": {
+  "direction": "E08",
+  "ranges": "E14",
+  "direction_skill_pct": 0.3216665852159961,
+  "direction_beats_baseline": true,
+  "range_pinball_pct": 0.4388641905952221,
+  "range_coverage": 0.8008131474547371
+ },
+ "5": {
+  "direction": "E19",
+  "ranges": "E14",
+  "direction_skill_pct": 0.14707109141411934,
+  "direction_beats_baseline": true,
+  "range_pinball_pct": 1.0153790023128721,
+  "range_coverage": 0.7909037161438474
+ },
+ "20": {
+  "direction": "E19",
+  "ranges": "E15",
+  "direction_skill_pct": 0.1443306683724943,
+  "direction_beats_baseline": true,
+  "range_pinball_pct": 2.032382945598566,
+  "range_coverage": 0.7965674723881172
+ }
+}
