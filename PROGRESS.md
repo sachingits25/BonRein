@@ -14,7 +14,8 @@ Read MISSION.md, PLAN.md (ticks + Status), DECISIONS.md (Mission section), REPOR
 - Round 'first-time setup' (s3): run.bat opened / with no path to the tracker (0 links) -> 'My money' in every section switch + home button; README quick start; new packages pinned.
 - Round 'banker' (s3, fresh reviewer, hand calcs): 5 wrong client numbers -> 0: merger mixed INR into USD (-107% vs -39.1%), LBO max price $52.26 vs $40.02, comps Excel median 12.02x vs app 10.36x, DCF football midpoint outside its own range, mid-year Gordon $44.59 vs $46.15. Excel = app to 4 dp in all 6 DCF modes. 434 -> 440 tests.
 - Round 'model accuracy' (s3): up-chance was 2-3 pts too hopeful on unseen markets and no screen said so (0% of forecasts) -> 100% / 100% / 86% of 1/5/20-day forecasts state what that chance really came to; the rest say no record exists. Range calibration checked by market/year/width: 78-83% everywhere.
-- NEXT: rounds left: speed, missing tests (coverage: quant/production 0%, importers/readers 59%, pricing 60%)
+- Round 'speed' (s4): app start to first answer 36.7s -> 14.1s (AI SDK + sklearn loaded on use; cached price panels US 6.9s -> 0.2s; shared strategy checks once, US build 13.4s -> 2.8s); company page 748 KB -> 221 KB gzipped (3.8s -> 1.1s at 1.6 Mbps); 100k-row import 4.6s -> 3.0s, identical output. Found: one 4-byte price file dropped all of China (0 -> 296 stocks). 453 -> 464 tests.
+- NEXT: last round left: missing tests (coverage: quant/production 0%, importers/readers 59%, pricing 60%)
 - OLD: improvement rounds (beginner, banker, attacker, slow phone, messy data, model accuracy, speed, accessibility, first-time setup, missing tests); design pass on IB pages.
 - OLD NEXT (done): re-check World View phone width (last fix: #trail overflow, unverified); rerun full suite when CPU idle (one timing test flaked during training); insurance view; design pass on IB pages; improvement rounds.
 
