@@ -44,7 +44,7 @@ def home(offline: bool = False, v: Vault = Depends(ready)):
     nw = L.net_worth(v, _pricer(v, offline))
     change = L.since_last_looked(v, nw)
     goals = L.goals_view(v, nw, change)
-    txns = v.q("select date, amount_paise, description from transactions where date >= ?",
+    txns = v.q("select date, amount_paise, description, category from transactions where date >= ?",
                ((date.today() - timedelta(days=400)).isoformat(),))
     subs = L.detect_subscriptions(txns)
     v.log("read", "home")
@@ -64,7 +64,7 @@ def budget(v: Vault = Depends(ready)):
 
 @router.get("/subscriptions")
 def subscriptions(v: Vault = Depends(ready)):
-    txns = v.q("select date, amount_paise, description from transactions where date >= ?",
+    txns = v.q("select date, amount_paise, description, category from transactions where date >= ?",
                ((date.today() - timedelta(days=800)).isoformat(),))
     return L.detect_subscriptions(txns)
 

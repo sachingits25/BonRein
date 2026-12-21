@@ -25,6 +25,7 @@ cmdstanpy==1.3.2
 sqlcipher3-wheels
 keyring
 pyotp
+segno
 webauthn
 argon2-cffi
 lightgbm

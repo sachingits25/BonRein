@@ -800,6 +800,12 @@ def ib_page():
     return FileResponse(WEB / "ib.html")
 
 
+@app.get("/me")
+def me_page():
+    """The personal tracker: Home, Money, Invest, Plan (data in the encrypted vault)."""
+    return FileResponse(WEB / "me.html")
+
+
 @app.get("/world")
 @app.get("/globe")
 def world_view():

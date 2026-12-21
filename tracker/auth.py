@@ -84,7 +84,12 @@ class Auth:
         secret = pyotp.random_base32()
         self._challenges["totp_pending"] = (secret.encode(), time.time())
         uri = pyotp.TOTP(secret).provisioning_uri(name="Bonrein vault", issuer_name=RP_NAME)
-        return {"secret": secret, "uri": uri}
+        try:
+            import segno
+            qr = segno.make(uri, error="m").svg_inline(scale=5, dark="#10262B", light="#ffffff", border=2)
+        except Exception:
+            qr = None
+        return {"secret": secret, "uri": uri, "qr_svg": qr}
 
     def totp_confirm(self, code: str) -> bool:
         p = self._challenges.pop("totp_pending", None)

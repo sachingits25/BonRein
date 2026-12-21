@@ -347,6 +347,8 @@ def detect_subscriptions(txns: list[dict], today: date | None = None) -> list[di
     today = today or date.today()
     by = defaultdict(list)
     for t in txns:
+        if t.get("category") in ("Investment", "Transfer"):
+            continue                           # an SIP or a transfer is saving/moving money, not a charge
         if int(t["amount_paise"]) < 0:
             m = _merchant(t.get("description") or "")
             if m:
