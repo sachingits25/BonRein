@@ -220,8 +220,12 @@ def add_txn(body: TxnIn, v: Vault = Depends(unlocked)):
         raise HTTPException(400, "Invalid amount")
     if not v.q("select id from accounts where id=?", (body.account_id,)):
         raise HTTPException(404, "No such account")
+    cat = body.category
+    if not cat:   # same guesser as imports, so the row, the planner and the charts agree (was saved blank)
+        from .importers.categories import FALLBACK, category_guesser
+        cat = category_guesser()(body.description or "") or FALLBACK
     v.add_transactions(body.account_id, [{"date": body.date.isoformat(), "amount_paise": amt, "description": body.description,
-                                          "category": body.category}])
+                                          "category": cat}])
     return {"ok": True, "balance_paise": v.balance_paise(body.account_id)}
 
 

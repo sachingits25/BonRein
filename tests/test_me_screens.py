@@ -138,3 +138,15 @@ def test_symbols_cannot_reach_outside_the_price_cache(client, tmp_path, monkeypa
     pd.DataFrame({"Close": [424242.0]}, index=pd.to_datetime(["2026-12-18"])).to_parquet(tmp_path / "_evil.parquet")
     monkeypatch.setattr(pricing, "PRICES", tmp_path / "prices")
     assert pricing._cache_close("../_evil") is None
+
+
+def test_quick_add_gets_a_category_like_imports(client):
+    """Beginner review: a hand-added 'Chai' was saved with no category, shown as 'Bills' in the row and 'Other' in the plan."""
+    sign_up(client)
+    acc = client.post("/api/me/accounts", json={"kind": "bank", "name": "S"}, headers=H).json()
+    aid = acc.get("id") or client.get("/api/me/accounts").json()[0]["id"]
+    for desc in ("Chai", "UPI-SWIGGY order"):
+        assert client.post("/api/me/transactions", json={"account_id": aid, "date": "2026-12-20", "amount": "-40", "description": desc},
+                           headers=H).status_code == 200
+    cats = {t["description"]: t["category"] for t in client.get("/api/me/transactions").json()}
+    assert cats["Chai"] == "Other" and cats["UPI-SWIGGY order"] == "Food"

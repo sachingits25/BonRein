@@ -130,7 +130,8 @@ table.t select { min-height: 30px; padding: 3px 6px; font-size: 13px; }
 .show-s { display: none; }
 
 /* progress */
-.bar { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; }
+.bar { display: block; height: 8px; margin: 6px 0 5px; border-radius: 99px; background: var(--card2); overflow: visible; }
+.bar > i { max-width: 100%; }
 .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--fc); transform-origin: left; animation: grow .7s var(--ease); }
 .bar.over > i { background: var(--down); }
 @keyframes grow { from { transform: scaleX(0); } }
@@ -238,3 +239,6 @@ dialog[open] { animation: in var(--t-panel) var(--ease); }
 .kpis .lbl { font-size: 13px; color: var(--quiet); font-weight: 600; }
 .kpis .num { font-size: 20px; font-weight: 700; }
 @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } .kpis .num { font-size: 18px; } }
+
+/* an amount never breaks across lines (on phones it used to split as "49,420." / "00") */
+.amt { white-space: nowrap; }

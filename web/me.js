@@ -332,9 +332,9 @@ function renderMoney() {
     </section>
     <div class="grid">
       <section class="card c7" aria-label="This month by category"><div class="card-h"><h2>This month, planned forward</h2><small><span aria-hidden="true">▮</span> spent · <span aria-hidden="true">┆</span> usual</small></div>
-        ${b.lines.length ? `<ul class="lst">${b.lines.map((l) => `<li><span class="nm">${esc(l.category)}</span><span class="v">${rs(l.spent_paise, { whole: true })} <small class="quiet">of ${rs(l.usual_paise, { whole: true })}</small></span>
+        ${b.lines.length ? `<ul class="lst">${b.lines.map((l) => `<li><span class="nm">${esc(l.category)}</span><span class="v">${rs(l.spent_paise, { whole: true })} <small class="quiet">${l.usual_paise ? `of ${rs(l.usual_paise, { whole: true })}` : "new this month"}</small></span>
           <span class="sub" style="display:block;width:100%"><span class="bar ${l.over ? "over" : ""}" style="position:relative" role="img" aria-label="${esc(l.category)}: spent ${l.over ? "more than" : "within"} the usual"><i style="width:${(l.spent_paise / maxBar * 100).toFixed(1)}%"></i>
-          <b style="position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:${(l.usual_paise / maxBar * 100).toFixed(1)}%"></b></span>
+          ${l.usual_paise ? `<b style="position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:${(l.usual_paise / maxBar * 100).toFixed(1)}%"></b>` : ""}</span>
           ${l.over ? `<b class="neg">▲ ${rs(l.spent_paise - l.usual_paise, { whole: true })} over usual</b>` : l.left_paise ? `${rs(l.left_paise, { whole: true })} likely still to go` : "done for the month"}</span></li>`).join("")}</ul>`
           : `<div class="empty"><b>No spending yet</b>Import a statement or add a few entries above.</div>`}
         ${b.premiums_due?.length ? `<p class="note">Insurance premiums due before month end (already taken out of free to plan): ${b.premiums_due.map((p) => `${esc(p.name)} ${rs(p.amount_paise, { whole: true })} (${esc(dfmt(p.date))})`).join(" · ")}</p>` : ""}
@@ -370,7 +370,7 @@ function drawTxns() {
   const more = $("#tx-more");
   if (more) { more.hidden = all.length <= S.txShow; more.textContent = `Show more (${all.length - S.txShow} left)`; }
   $("#tbody").innerHTML = rows.map((t) => `<tr data-id="${t.id}"><td class="num">${esc(dfmt(t.date))}</td><td>${esc(t.description)}</td><td class="hide-s quiet">${esc(name[t.account_id] || "")}</td>
-    <td><select class="cat" aria-label="Category">${S.cats.map((c) => `<option ${c === t.category ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></td>
+    <td><select class="cat" aria-label="Category">${(S.cats.includes(t.category || "Other") ? S.cats : [...S.cats, t.category]).map((c) => `<option ${c === (t.category || "Other") ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></td>
     <td class="r ${t.amount_paise < 0 ? "" : ""}">${t.amount_paise < 0 ? "−" : "+"}${rs(Math.abs(t.amount_paise))}</td>
     <td><button class="btn ghost sm del" type="button" aria-label="Delete this transaction" title="Delete">✕</button></td></tr>`).join("")
     || `<tr><td colspan="6" class="quiet">${q ? "Nothing matches." : "No transactions yet."}</td></tr>`;
