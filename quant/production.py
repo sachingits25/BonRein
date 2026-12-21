@@ -36,10 +36,29 @@ WORDS = {
     "updays20": ("more up days than down this month", "more down days than up this month"),
     "volsurge": ("trading volume jumped", "trading volume dried up"), "dollarvol": ("heavily traded", "thinly traded"),
     "max20": ("had a big one-day jump this month", "no big jumps this month"),
-    "z1": ("big move yesterday for this stock", "big drop yesterday for this stock"),
+    "z1": ("rose yesterday, for this stock's usual swings", "fell yesterday, for this stock's usual swings"),
     "z5": ("strong week for this stock", "weak week for this stock"), "z20": ("strong month for this stock", "weak month for this stock"),
     "z60": ("strong quarter for this stock", "weak quarter for this stock"), "zmom": ("steady rise over the year", "steady fall over the year"),
+    # these had no words, so 14% of the reasons on the card read like "idio high" or "skew60 low"
+    "idio": ("moves a lot on its own news, apart from the market", "moves mostly with the market"),
+    "min20": ("no sharp one-day fall this month", "had a sharp one-day fall this month"),
+    "skew60": ("sudden jumps up outnumber sudden drops lately", "sudden drops outnumber sudden jumps lately"),
+    "m5": ("the whole market rose over the past week", "the whole market fell over the past week"),
+    "m20": ("the whole market rose over the past month", "the whole market fell over the past month"),
+    "m60": ("the whole market rose over the past 3 months", "the whole market fell over the past 3 months"),
+    "mvol20": ("the whole market is swinging a lot this month", "the whole market is calm this month"),
+    "breadth": ("most stocks in its market are above their 10-month average",
+                "most stocks in its market are below their 10-month average"),
+    "dispersion": ("stocks in its market are moving very differently from each other",
+                   "stocks in its market are moving together"),
+    "dow": ("late in the week, Thursday or Friday", "early in the week, Monday to Wednesday"),
+    "month": ("second half of the year", "first half of the year"),
 }
+# Words that state a direction or a fact are chosen by that fact, not by the median stock: comparing with the median
+# had 2.1% of these reasons contradict the number (a stock that fell yesterday shown as "rose yesterday").
+SPLIT = {**{k: 0.0 for k in ("r1", "r5", "r20", "r60", "r120", "mom12_1", "ma20", "ma50", "ma200",
+                             "z1", "z5", "z20", "z60", "zmom", "m5", "m20", "m60")},
+         "breadth": 0.5, "dow": 3.0, "month": 7.0}
 for k in ("r5", "r20", "r60", "mom12_1", "vol20", "dd250", "volsurge", "dollarvol", "ma200", "max20"):
     hi, lo = WORDS[k]
     WORDS[f"rk_{k}"] = (hi + ", more than most stocks in its market", lo + ", more than most stocks in its market")
@@ -67,9 +86,9 @@ def reasons(model, rows: pd.DataFrame, k: int = 3) -> list[list[dict]]:
             f = lg.features[j]
             v = float(X.iloc[i, j]) if pd.notna(X.iloc[i, j]) else None
             hi, lo = WORDS.get(f, (f + " high", f + " low"))
-            med = float(np.nanmedian(X[f])) if len(X) > 30 else 0.0
+            cut = SPLIT[f] if f in SPLIT else float(np.nanmedian(X[f])) if len(X) > 30 else 0.0
             items.append({"feature": f, "value": v, "push": float(c[j]), "toward": "up" if c[j] > 0 else "down",
-                          "words": hi if (v is not None and v >= med) else lo})
+                          "words": "no recent data for this measure" if v is None else hi if v >= cut else lo})
         out.append(items)
     return out
 
