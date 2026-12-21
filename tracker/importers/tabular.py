@@ -8,12 +8,55 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from . import normalize as _N
 from .categories import category_guesser
 from .models import ImportFailed, Txn
 from .normalize import (clean_description, clean_text, find_account_hint, mask_long_numbers,
                         money_paise, parse_date, parse_money, to_paise)
 
 HEADER_SCAN_ROWS = 120
+
+# Footer / summary lines that some banks print with a date: never transactions.
+_SUMMARY = {"total", "totals", "grand total", "sub total", "subtotal", "opening balance", "closing balance",
+            "balance b/f", "balance c/f", "balance bf", "balance cf", "b/f", "c/f", "brought forward",
+            "carried forward", "balance brought forward", "balance carried forward", "statement summary"}
+_DMY_PAIR = re.compile(r"^\s*(\d{1,2})[/\-. ](\d{1,2})[/\-. ](\d{2}|\d{4})(?:$|\s)")
+_DEC_COMMA = re.compile(r"\d,\d{1,2}\s*(?:cr|dr)?\.?\)?\s*$", re.IGNORECASE)
+_DEC_DOT = re.compile(r"\d\.\d{1,2}\s*(?:cr|dr)?\.?\)?\s*$", re.IGNORECASE)
+
+
+def _date_order(rows, di) -> str:
+    """'dmy' (Indian default) or 'mdy', decided once for the whole file. Month-first only when some date is
+    impossible day-first (e.g. 12/13/2026) and none is impossible month-first."""
+    need_mdy = need_dmy = False
+    for row in rows:
+        m = _DMY_PAIR.match(str(_cell(row, di) or ""))
+        if not m:
+            continue
+        a, b = int(m.group(1)), int(m.group(2))
+        if a <= 12 < b:
+            need_mdy = True
+        elif b <= 12 < a:
+            need_dmy = True
+    if need_mdy and need_dmy:
+        return "mixed"
+    return "mdy" if need_mdy else "dmy"
+
+
+def _decimal_comma(rows, cols) -> bool:
+    """True when money cells end in ',dd' (1.234,56 / 250,00) and none end in '.dd'. Indian grouping
+    (1,50,000) always ends in three digits, so it never triggers this."""
+    comma = dot = 0
+    for row in rows:
+        for k in cols:
+            v = _cell(row, k)
+            if not isinstance(v, str):
+                continue
+            if _DEC_COMMA.search(v):
+                comma += 1
+            elif _DEC_DOT.search(v):
+                dot += 1
+    return comma > 0 and dot == 0
 
 # ------------------------------------------------------------------ headers
 
@@ -148,10 +191,42 @@ def rows_to_txns(rows: list[list], layout: Layout, kind: str, warnings: list[str
     no_date = no_amount = 0
     guessed_sign = False
     guess_category = category_guesser()
-    for row in rows[layout.header_row + 1:]:
+    body = rows[layout.header_row + 1:]
+    order = _date_order(body, di)
+    if order == "mixed":
+        warnings.append("Dates mix day-first and month-first forms; read as day-first (DD/MM). Check the dates.")
+    elif order == "mdy":
+        warnings.append("Dates read as month-first (MM/DD/YYYY), because some only make sense that way")
+    money_cols = [k for k in (deb_i, cred_i, amt_i, bal_i) if k is not None]
+    if _decimal_comma(body, money_cols):
+        warnings.append("Amounts use a decimal comma (1.234,56); read as 1234.56")
+        _pm = _N.parse_money
+
+        def parse_money(v):  # noqa: F811 - local override for this file only
+            if isinstance(v, str):
+                v = v.replace(".", "").replace(" ", "").replace(",", ".")
+            return _pm(v)
+
+        def money_paise(v):  # noqa: F811
+            a, side = parse_money(v)
+            if a is None:
+                return None
+            return -to_paise(abs(a)) if side == "dr" else to_paise(abs(a)) if side == "cr" else to_paise(a)
+    else:
+        parse_money, money_paise = _N.parse_money, _N.money_paise
+    summary = 0
+    for row in body:
         if not row or all(clean_text(x) == "" for x in row):
             continue
         d = parse_date(_cell(row, di))
+        if d is not None and order == "mdy":
+            m = _DMY_PAIR.match(str(_cell(row, di) or ""))
+            if m:
+                _mk, _year = _N._mk, _N._year
+                d = _mk(_year(m.group(3)), int(m.group(1)), int(m.group(2))) or d
+        if d is not None and clean_text(_cell(row, desc_i)).lower().strip(" :.-") in _SUMMARY:
+            summary += 1
+            continue
         if d is None:
             text = " ".join(clean_text(x) for x in row)
             if _SEPARATOR.match(text):
@@ -200,6 +275,8 @@ def rows_to_txns(rows: list[list], layout: Layout, kind: str, warnings: list[str
             date=d, amount_paise=amount, description=desc,
             balance_paise=money_paise(_cell(row, bal_i)) if bal_i is not None else None,
             ref=ref, category=guess_category(desc)))
+    if summary:
+        warnings.append(f"{summary} total/balance line{'s' if summary != 1 else ''} skipped (not transactions)")
     if no_date:
         warnings.append(f"{no_date} row{'s' if no_date != 1 else ''} skipped: no date")
     if no_amount:
