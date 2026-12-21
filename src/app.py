@@ -730,6 +730,25 @@ def api_forecast(ticker: str):
         raise HTTPException(404, "unknown ticker")
 
 
+@app.get("/api/qforecast/{ticker}")
+def api_qforecast(ticker: str):
+    """Forecast from the trained models (python -m quant train), explained in plain words, with the sealed-test record."""
+    import forecast_view
+    name = None
+    try:
+        comp = get_market(market_of(ticker))["companies"]
+        hit = comp[comp["t"] == ticker]
+        name = str(hit["n"].iloc[0]) if len(hit) else None
+    except Exception:
+        name = None
+    try:
+        return clean(forecast_view.build(ticker, name))
+    except KeyError:
+        raise HTTPException(404, "No forecast for this stock")
+    except FileNotFoundError as e:
+        raise HTTPException(503, str(e))
+
+
 @app.get("/api/forecasts/top")
 def api_top_forecasts():
     return clean(STATE["top_fc"])

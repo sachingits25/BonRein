@@ -736,7 +736,13 @@ async function openCompany(t, focus) {
   S.company = d;
   renderCompanyPage(d, mk);
   setBotContext(t, d.name);
-  api("/api/forecast/" + encodeURIComponent(t)).then((f) => { if (S.selected === t) renderForecast(d, f, mk); }).catch(() => { $("#fc-body").innerHTML = "<div class=note>Forecast unavailable.</div>"; });
+  // New: the trusted model (sealed-test track record). Falls back to the older forecast if this stock has none.
+  api("/api/qforecast/" + encodeURIComponent(t)).then((f) => {
+    if (S.selected !== t || !window.QF) return;
+    const h3 = $("#fc-card h3"); if (h3) h3.innerHTML = "<span>Forecast · next day, week and month</span>";
+    QF.render($("#fc-body"), f);
+  }).catch(() => api("/api/forecast/" + encodeURIComponent(t)).then((f) => { if (S.selected === t) renderForecast(d, f, mk); })
+    .catch(() => { $("#fc-body").innerHTML = "<div class=note>Forecast unavailable.</div>"; }));
   api("/api/company/" + encodeURIComponent(t) + "/extra").then((x) => {
     if (S.selected !== t) return;
     S.extra = x; renderHeaderExtra(x, mk); if (S.tab !== "overview") renderTab(S.tab); else showLeaders();
@@ -817,6 +823,7 @@ function renderCompanyPage(d, mk) {
       const c = $("#live-chg"); c.textContent = pct(q.chg); c.className = "co-chg " + cls(q.chg);
       if (prev && prev !== q.price) flash(el, q.price - prev);
       el.dataset.v = q.price;
+      if (window.QF) QF.live(q.price, d.ticker);
       $("#live-note").textContent = `live · ${new Date(q.ts * 1000).toLocaleTimeString()} · ${mk === "US" ? "near real-time" : "~15 min delayed"}`;
     } catch (e) { /* ignore */ }
   };
