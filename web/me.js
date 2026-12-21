@@ -144,8 +144,8 @@ async function load(screen, quiet) {
       Object.assign(S.data, { budget: b, txns: t, subs: s }); S.accounts = a; S.cats = c;
     }
     if (screen === "invest") {
-      const [h, a, acc] = await Promise.all([get("/api/me/holdings" + (navigator.onLine ? "" : "?offline=1")), get("/api/me/assets"), get("/api/me/accounts")]);
-      Object.assign(S.data, { holdings: h, assets: a }); S.accounts = acc;
+      const [h, a, acc, pol] = await Promise.all([get("/api/me/holdings" + (navigator.onLine ? "" : "?offline=1")), get("/api/me/assets"), get("/api/me/accounts"), get("/api/me/policies")]);
+      Object.assign(S.data, { holdings: h, assets: a, policies: pol }); S.accounts = acc;
       S.data.stress = S.data.stress || {};
     }
     if (screen === "plan") {
@@ -314,7 +314,7 @@ function renderMoney() {
     <section class="hero" aria-label="Money left to plan this month">
       <div><div class="lbl">Free to plan in ${esc(b.month)}</div>
         <div class="big"><span class="mark-accent">${S.hide ? "₹ ••••••" : (free < 0 ? "−" : "") + "₹" + groupIN(Math.round(Math.abs(free) / 100))}</span></div></div>
-      <div class="since quiet">Expected income ${rs(b.expected_income_paise, { whole: true })} − usual spending ${rs(Math.max(b.usual_paise, b.spent_paise), { whole: true })}<br>
+      <div class="since quiet">Expected income ${rs(b.expected_income_paise, { whole: true })} − usual spending ${rs(Math.max(b.usual_paise, b.spent_paise), { whole: true })}${b.premiums_due_paise ? ` − premiums due ${rs(b.premiums_due_paise, { whole: true })}` : ""}<br>
         <small>${b.days_left} day${b.days_left === 1 ? "" : "s"} left · based on ${b.months_of_history} full month${b.months_of_history === 1 ? "" : "s"} of history</small></div>
     </section>
     <section class="card c12" aria-label="Quick add" style="margin-bottom:18px">
@@ -336,6 +336,7 @@ function renderMoney() {
           <b style="position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:${(l.usual_paise / maxBar * 100).toFixed(1)}%"></b></span>
           ${l.over ? `<b class="neg">▲ ${rs(l.spent_paise - l.usual_paise, { whole: true })} over usual</b>` : l.left_paise ? `${rs(l.left_paise, { whole: true })} likely still to go` : "done for the month"}</span></li>`).join("")}</ul>`
           : `<div class="empty"><b>No spending yet</b>Import a statement or add a few entries above.</div>`}
+        ${b.premiums_due?.length ? `<p class="note">Insurance premiums due before month end (already taken out of free to plan): ${b.premiums_due.map((p) => `${esc(p.name)} ${rs(p.amount_paise, { whole: true })} (${esc(dfmt(p.date))})`).join(" · ")}</p>` : ""}
         ${b.upcoming_subscriptions.length ? `<p class="note">Due before month end: ${b.upcoming_subscriptions.map((s) => `${esc(s.merchant)} ${rs(s.amount_paise, { whole: true })} (~${esc(dfmt(s.next))})`).join(" · ")}</p>` : ""}
       </section>
       <section class="card c5" aria-label="Accounts"><div class="card-h"><h2>Accounts</h2><button class="btn sm" type="button" id="add-acc">+ Account</button></div>
@@ -517,12 +518,14 @@ function renderInvest() {
         <ul class="lst">${a.assets.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v">${rs(x.value_paise)}</span><span class="sub">${esc(x.kind.toUpperCase())}${x.rate_pct ? ` · ${x.rate_pct}%` : ""}${x.maturity ? ` · matures ${esc(dfmt(x.maturity))}` : ""} · entered ${esc(dfmt(x.as_of))} <button class="btn ghost sm rm" data-t="assets" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`).join("") || `<li class="quiet">None yet.</li>`}</ul></section>
       <section class="card c6" aria-label="Loans"><div class="card-h"><h2>Loans</h2><button class="btn sm" type="button" id="add-li">+ Loan</button></div>
         <ul class="lst">${a.liabilities.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v neg">${rs(-x.outstanding_paise)}</span><span class="sub">${x.rate_pct ? `${x.rate_pct}% · ` : ""}${x.emi_paise ? `EMI ${rs(x.emi_paise)} · ` : ""}entered ${esc(dfmt(x.as_of))} <button class="btn ghost sm rm" data-t="liabilities" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`).join("") || `<li class="quiet">None. Nice.</li>`}</ul></section>
+      ${insuranceCard(S.data.policies)}
     </div></div>`;
   $$("[data-sc]").forEach((b) => b.addEventListener("click", () => { S.data.stressName = b.dataset.sc; $$("[data-sc]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawStress(true); }));
   $("#replay").addEventListener("click", () => drawStress(true));
   $("#add-h").addEventListener("click", () => holdingDialog(demats));
   $("#add-as").addEventListener("click", assetDialog);
   $("#add-li").addEventListener("click", loanDialog);
+  $("#add-pol").addEventListener("click", policyDialog);
   $$(".rm-h").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove this holding?")) return; try { await req("DELETE", `/api/me/holdings/${b.dataset.id}`); load("invest", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
   $$(".rm").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove it?")) return; try { await req("DELETE", `/api/me/${b.dataset.t}/${b.dataset.id}`); load("invest", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
   drawStress(true);
@@ -577,6 +580,38 @@ function assetDialog() {
     <label class="f">Interest rate % (FDs grow automatically)<input name="rate_pct" type="number" step="0.01" min="0" max="30"></label>
     <label class="f">Matures on<input name="maturity" type="date"></label>`,
     (f) => post("/api/me/assets", { ...f, rate_pct: f.rate_pct ? +f.rate_pct : null }));
+}
+const POL_KINDS = [["term", "Term life"], ["health", "Health"], ["life", "Life (endowment / money-back / ULIP)"], ["vehicle", "Vehicle"], ["home", "Home"], ["other", "Other"]];
+const EVERY = { year: "a year", half: "every 6 months", quarter: "a quarter", month: "a month", single: "once (single premium)" };
+function insuranceCard(P) {
+  if (!P) return "";
+  const dueTxt = (r) => r.ended ? "Ended" : r.due ? (r.days_to_due === 0 ? "Premium due today" : `Next premium ${esc(dfmt(r.due))} · in ${r.days_to_due} day${r.days_to_due === 1 ? "" : "s"}`) : (r.every === "single" ? "Paid once" : "");
+  return `<section class="card c12" aria-label="Insurance"><div class="card-h"><h2>Insurance</h2><button class="btn sm" type="button" id="add-pol">+ Policy</button></div>
+    ${P.policies.length ? `<div class="kpis">
+        <div><div class="lbl">Life cover</div><div class="num">${rs(P.life_cover_paise, { whole: true })}</div></div>
+        <div><div class="lbl">Health cover</div><div class="num">${rs(P.health_cover_paise, { whole: true })}</div></div>
+        <div><div class="lbl">Premiums a year</div><div class="num">${rs(P.yearly_premium_paise, { whole: true })}</div></div></div>
+      ${P.due_soon.length ? `<p class="note" role="status">Due soon: ${P.due_soon.map((r) => `<b>${esc(r.name)}</b> ${rs(r.premium_paise, { whole: true })} on ${esc(dfmt(r.due))}`).join(" · ")}</p>` : ""}
+      <ul class="lst">${P.policies.map((r) => `<li${r.ended ? ' class="quiet"' : ""}><span class="nm">${esc(r.name)}${r.insurer ? ` <small class="quiet">${esc(r.insurer)}</small>` : ""}</span><span class="v">${rs(r.cover_paise, { whole: true })} <small class="quiet">cover</small></span>
+        <span class="sub"><span>${esc(r.kind_name)} · ${rs(r.premium_paise, { whole: true })} ${esc(EVERY[r.every] || r.every)} · ${dueTxt(r)}${r.ends ? ` · ends ${esc(dfmt(r.ends))}` : ""}${r.value_paise ? ` · cash value ${rs(r.value_paise, { whole: true })} (in net worth)` : ""}</span>
+        <button class="btn ghost sm rm" data-t="policies" data-id="${r.id}" type="button" aria-label="Remove ${esc(r.name)}">✕</button></span></li>`).join("")}</ul>
+      ${P.facts.map((f) => `<p class="quiet"><small>${esc(f)}</small></p>`).join("")}
+      <p class="quiet"><small>${esc(P.source)} Cover is not counted in net worth; only a cash or surrender value you enter is.</small></p>`
+    : `<div class="empty"><div class="ill" aria-hidden="true">◇</div><b>No policies yet</b>Add term, health or vehicle cover to see renewals coming up and what you pay each year.</div>`}</section>`;
+}
+function policyDialog() {
+  const today = new Date().toISOString().slice(0, 10);
+  formDialog("Add an insurance policy", `
+    <label class="f">Kind<select name="kind">${POL_KINDS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label>
+    <label class="f">Name<input name="name" required maxlength="60" placeholder="e.g. Family health cover"></label>
+    <label class="f">Insurer<input name="insurer" maxlength="60" placeholder="e.g. Star Health"></label>
+    <label class="f">Cover / sum assured (₹)<input name="cover" required inputmode="decimal"></label>
+    <label class="f">Premium (₹)<input name="premium" required inputmode="decimal"></label>
+    <label class="f">Paid<select name="every">${Object.entries(EVERY).map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label>
+    <label class="f">Next premium due<input name="next_due" type="date" min="${today}"></label>
+    <label class="f">Policy ends<input name="ends" type="date"></label>
+    <label class="f">Cash / surrender value today (₹, only endowment or ULIP)<input name="value" inputmode="decimal"></label>`,
+    (f) => post("/api/me/policies", f));
 }
 function loanDialog() {
   formDialog("Add a loan", `

@@ -69,6 +69,10 @@ create table if not exists subscriptions(
 create table if not exists journal(
   id integer primary key, created text, ticker text, decision text, reason text, model_p_up real, horizon_days integer,
   price_then real, checked_on text, price_after real);
+create table if not exists policies(
+  id integer primary key, kind text not null, name text not null, insurer text, cover_paise integer not null default 0,
+  premium_paise integer not null default 0, every text not null default 'year', next_due text, ends text,
+  value_paise integer, value_as_of text, created text);
 create table if not exists watchlist(id integer primary key, ticker text unique, added text);
 create table if not exists settings(k text primary key, v text);
 create table if not exists consents(id integer primary key, purpose text, granted integer, at text);

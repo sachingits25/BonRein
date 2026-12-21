@@ -56,6 +56,8 @@ def migrate(v) -> None:
         if "last_price" not in hcols:   # price printed on the statement (e.g. CAS NAV): used only if no feed answers
             c.execute("alter table holdings add column last_price text")
             c.execute("alter table holdings add column last_price_at text")
+        from tracker import insurance
+        insurance.migrate(c)
 
 
 # ------------------------------------------------------------------ prices
@@ -129,6 +131,9 @@ def net_worth(v, pricer: Pricer = no_prices) -> dict:
         val, note = _asset_value(s)
         items.append({"key": f"s{s['id']}", "name": s["name"], "group": _asset_group(s["kind"]), "kind": s["kind"],
                       "value_paise": val, "fresh": {**_own(s["as_of"]), **({"note": note} if note else {})}})
+    for p in v.q("select id, name, value_paise, value_as_of from policies where value_paise > 0"):
+        items.append({"key": f"p{p['id']}", "name": p["name"] + " (cash value)", "group": "Other assets", "kind": "insurance",
+                      "value_paise": int(p["value_paise"]), "fresh": _own(p["value_as_of"])})
     for l in v.q("select id, kind, name, outstanding_paise, as_of, rate_pct, emi_paise from liabilities"):
         items.append({"key": f"l{l['id']}", "name": l["name"], "group": "Cards & loans", "kind": l["kind"],
                       "value_paise": -abs(int(l["outstanding_paise"])), "fresh": _own(l["as_of"])})
@@ -423,12 +428,16 @@ def budget_view(v, today: date | None = None) -> dict:
     usual_total = sum(l["usual_paise"] for l in lines)
     spent_total = sum(l["spent_paise"] for l in lines)
     expected_income = max(income_now, round(income_past / nmonths))
+    from tracker import insurance
+    premiums = insurance.due_between(v.q("select * from policies"), today, end)
+    premiums_total = sum(p["amount_paise"] for p in premiums)
     return {"month": m0.strftime("%B %Y"), "days_left": (end - today).days, "lines": lines,
             "usual_paise": usual_total, "spent_paise": spent_total,
             "still_to_go_paise": sum(l["left_paise"] for l in lines),
             "upcoming_subscriptions": subs, "expected_income_paise": expected_income,
             "income_so_far_paise": income_now,
-            "free_paise": expected_income - max(usual_total, spent_total),
+            "premiums_due": premiums, "premiums_due_paise": premiums_total,
+            "free_paise": expected_income - max(usual_total, spent_total) - premiums_total,
             "months_of_history": len(months_seen)}
 
 

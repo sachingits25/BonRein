@@ -224,7 +224,8 @@ def add_liability(body: LiabilityIn, v: Vault = Depends(ready)):
 
 @router.delete("/{table}/{rid}")
 def delete_row(table: str, rid: int, v: Vault = Depends(ready)):
-    t = {"assets": "assets", "liabilities": "liabilities", "goals": "goals", "journal": "journal"}.get(table)
+    t = {"assets": "assets", "liabilities": "liabilities", "goals": "goals", "journal": "journal",
+         "policies": "policies"}.get(table)
     if not t:
         raise HTTPException(404, "Not found")
     with v.tx() as c:
@@ -232,6 +233,63 @@ def delete_row(table: str, rid: int, v: Vault = Depends(ready)):
     if not n:
         raise HTTPException(404, "Not found")
     v.log("delete", t)
+    return {"ok": True}
+
+
+class PolicyIn(BaseModel):
+    kind: str = Field(pattern="^(term|life|health|vehicle|home|other)$")
+    name: str = Field(min_length=1, max_length=60)
+    insurer: str | None = Field(default=None, max_length=60)
+    cover: str = Field(max_length=24)
+    premium: str = Field(max_length=24)
+    every: str = Field(default="year", pattern="^(year|half|quarter|month|single)$")
+    next_due: date | None = None
+    ends: date | None = None
+    value: str | None = Field(default=None, max_length=24)
+
+
+def _yearly_income(v: Vault, today: date) -> int:
+    """Salary + interest over the last 12 full months, scaled up to a year when fewer full months are on file
+    (a 6-month statement must not halve the income). Needs at least 3 full months, else 0 (no ratio shown)."""
+    m0 = today.replace(day=1)
+    start = date(m0.year - 1, m0.month, 1)
+    rows = v.q("select substr(date,1,7) m, sum(case when amount_paise > 0 and category in ('Salary','Interest')"
+               " then amount_paise else 0 end) s from transactions where date >= ? and date < ? group by m",
+               (start.isoformat(), m0.isoformat()))
+    first = v.q("select min(date) d from transactions")[0]["d"]
+    if not rows or not first:
+        return 0
+    f = date.fromisoformat(first[:10])
+    full_from = f if f.day == 1 else (f.replace(day=1) + timedelta(days=32)).replace(day=1)
+    months = [r for r in rows if r["m"] >= full_from.isoformat()[:7]]
+    if len(months) < 3:
+        return 0
+    return round(sum(int(r["s"]) for r in months) * 12 / len(months))
+
+
+@router.get("/policies")
+def policies(v: Vault = Depends(ready)):
+    from . import insurance
+    today = date.today()
+    v.log("read", "policies")
+    return insurance.view(v.q("select * from policies order by id"), _yearly_income(v, today) or None, today)
+
+
+@router.post("/policies")
+def add_policy(body: PolicyIn, v: Vault = Depends(ready)):
+    cover, premium = abs(_money(body.cover, "cover")), abs(_money(body.premium, "premium"))
+    value = abs(_money(body.value, "cash value")) if body.value else None
+    if body.every != "single" and not body.next_due:
+        raise HTTPException(400, "Add the next premium date (it is on your last premium receipt)")
+    if body.ends and body.next_due and body.ends < body.next_due:
+        raise HTTPException(400, "The policy ends before the next premium is due")
+    with v.tx() as c:
+        c.execute("insert into policies(kind, name, insurer, cover_paise, premium_paise, every, next_due, ends, value_paise,"
+                  " value_as_of, created) values(?,?,?,?,?,?,?,?,?,?,?)",
+                  (body.kind, body.name, body.insurer, cover, premium, body.every,
+                   body.next_due.isoformat() if body.next_due else None, body.ends.isoformat() if body.ends else None,
+                   value, date.today().isoformat() if value else None, date.today().isoformat()))
+    v.log("add", "policy")
     return {"ok": True}
 
 
