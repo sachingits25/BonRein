@@ -94,3 +94,19 @@ def test_passkey_options_and_bad_credential_rejected(auth):
 def test_device_name_is_coarse():
     ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0"
     assert A.device_name(ua) == "Edge on Windows"
+
+
+def test_abandoned_sessions_leave_the_device_list(auth, monkeypatch):
+    """Beginner review: ~20 copies of 'Edge on Windows' from browsers that never came back."""
+    t = setup_totp(auth)
+    old = []
+    for k in range(3):
+        auth.vault.set_setting("totp_last_step", 0)
+        old.append(auth.login_totp(t.now(), "Mozilla/5.0 (Windows NT 10.0) Edg/120"))
+    real = time.time
+    monkeypatch.setattr(A.time, "time", lambda: real() + A.IDLE_LOCK_SECONDS + 5)
+    auth.vault.set_setting("totp_last_step", 0)
+    fresh = auth.login_totp(t.now(), "Mozilla/5.0 (Windows NT 10.0) Edg/120")
+    d = auth.devices(fresh)                       # the three abandoned ones were never checked again
+    assert len(d) == 1 and d[0]["this_device"]
+    assert all(not auth.check(x) for x in old)

@@ -218,6 +218,8 @@ def test_stress_replay_uses_the_real_crash():
     assert r["nifty_fall_pct"] == pytest.approx(-0.5986, abs=0.0005)
     # half in Indian shares, half in cash: the portfolio fell half as much as the Nifty
     assert r["worst_pct"] == pytest.approx(-0.5986 / 2, abs=0.0005)
+    # the investments alone fell as much as the Nifty: shown separately so % and title use one base
+    assert r["invest_start_paise"] == 10000000 and r["invest_worst_pct"] == pytest.approx(-0.5986, abs=0.0005)
     assert r["recovered"] is not None
     r20 = L.stress_replay(nw, "2020")
     assert r20["start"] == "2020-01-14" and r20["low_date"] == "2020-03-23"

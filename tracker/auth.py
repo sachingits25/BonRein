@@ -212,7 +212,18 @@ class Auth:
             self.vault.c.execute("delete from auth_sessions where token_hash=?", (_h(token),))
             self.vault.log("auth", "locked")
 
+    def purge_expired(self) -> int:
+        """Sessions are otherwise removed only when their own browser comes back; abandoned ones must not pile up
+        in the device list (or stay usable on paper)."""
+        now = time.time()
+        n = self.vault.c.execute("delete from auth_sessions where ? - last_seen > ? or ? - created > ?",
+                                 (now, self.idle_limit(), now, MAX_SESSION_SECONDS)).rowcount
+        if n:
+            self.vault.log("auth", f"{n} expired session(s) removed")
+        return n
+
     def devices(self, current: str | None = None) -> list[dict]:
+        self.purge_expired()
         cur = _h(current) if current else None
         return [{"id": r["token_hash"][:12], "device": r["device"], "method": r["method"], "signed_in": r["created"],
                  "last_seen": r["last_seen"], "this_device": r["token_hash"] == cur}

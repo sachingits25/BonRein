@@ -73,8 +73,9 @@ function fresh(f) {
 }
 const dfmt = (s) => { try { return new Date(s.length <= 10 ? s + "T00:00:00" : s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch { return s; } };
 const mfmt = (s) => { try { return new Date(s + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }); } catch { return s; } };
-function ago(iso) {
-  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+function ago(when) {   // ISO text, or a Unix time in seconds (sessions) - a bare number is never read as milliseconds
+  const t = typeof when === "number" ? (when < 1e12 ? when * 1000 : when) : new Date(when).getTime();
+  const s = (Date.now() - t) / 1000;
   if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`;
   if (s < 86400 * 2) return `${Math.round(s / 3600)} hours ago`;
   return `${Math.round(s / 86400)} days ago`;
@@ -498,13 +499,13 @@ function renderInvest() {
       <div class="big"><span class="mark-accent">${S.hide ? "₹ ••••••" : "₹" + groupIN(Math.round(total / 100))}</span></div></div>
       <div class="since">${withCost && cost ? `${chg(total - cost, { whole: true, pct: (total - cost) / cost })} <span class="quiet">vs what you paid</span>` : `<span class="quiet">Add what you paid to see your gain.</span>`}</div></section>
     <div class="grid">
-      <section class="card c8" aria-label="Stress replay"><div class="card-h"><h2>If a crash happened to today's portfolio</h2>
+      <section class="card c8" aria-label="Stress replay"><div class="card-h"><h2>If a crash happened today: your net worth</h2>
         <div class="seg" role="group" aria-label="Scenario">${["2008", "2020"].map((k) => `<button type="button" data-sc="${k}" aria-pressed="${k === sc}">${k === "2008" ? "2008 crash" : "2020 Covid"}</button>`).join("")}</div></div>
         <div id="stress-sum" class="since" aria-live="polite">${skel(40)}</div>
         <svg class="chart" id="stress-chart" role="img" aria-label="Your portfolio value through the crash, week by week"></svg>
         <div class="row" style="justify-content:space-between"><div class="chart-tip" id="stress-tip"></div><button class="btn sm" type="button" id="replay">↻ Replay</button></div>
         <p class="quiet"><small id="stress-src"></small></p></section>
-      <section class="card c4" aria-label="Mix"><h2>Mix</h2>
+      <section class="card c4" aria-label="Investment mix"><h2>Investment mix</h2>
         ${total ? `<ul class="lst">${Object.entries(cls).sort((x, y) => y[1] - x[1]).map(([k, v]) => `<li><span class="nm">${esc({ equity: "Shares & equity funds", debt: "Debt funds", gold: "Gold" }[k] || k)}</span><span class="v">${(v / total * 100).toFixed(0)}%</span>
           <span class="sub" style="display:block;width:100%"><span class="bar"><i style="width:${(v / total * 100).toFixed(1)}%"></i></span></span></li>`).join("")}</ul>` : `<p class="quiet">Add a holding to see your mix.</p>`}</section>
       <section class="card c12" aria-label="Holdings"><div class="card-h"><h2>Holdings</h2><button class="btn sm" type="button" id="add-h" ${demats.length ? "" : "disabled title='Add a demat, mutual fund or gold account first'"}>+ Holding</button></div>
@@ -539,8 +540,8 @@ async function drawStress(animate) {
   const start = r.points[0]?.value_paise || 0;
   const months = r.days_to_recover != null ? Math.round(r.days_to_recover / 30.4) : null;
   const sum = start <= 0 ? `<span class="quiet">Add investments or balances to replay them.</span>`
-    : `Lowest point ${chg(r.worst_paise, { whole: true, pct: r.worst_pct })} on ${esc(dfmt(r.low_date))}. ${months != null ? `Back to where it started after about <b>${months} months</b>.` : "It had not recovered by the end of the window."}
-       <br><small class="quiet">${esc(r.story)} Your mix fell ${pctTxt(r.worst_pct)} at worst; the Nifty fell ${pctTxt(r.nifty_fall_pct)}.</small>`;
+    : `Net worth at its lowest: ${chg(r.worst_paise, { whole: true, pct: r.worst_pct })} on ${esc(dfmt(r.low_date))}. ${months != null ? `Back to where it started after about <b>${months} months</b>.` : "It had not recovered by the end of the window."}
+       <br><small class="quiet">${esc(r.story)} ${r.invest_start_paise ? `Your investments alone fell ${pctTxt(r.invest_worst_pct)} (${rs(r.invest_worst_paise, { whole: true })}); ` : ""}the Nifty fell ${pctTxt(r.nifty_fall_pct)}. Deposits, cash and loans are held flat, which is why net worth falls less.</small>`;
   $("#stress-sum").innerHTML = sum;
   $("#stress-src").textContent = r.source;
   const tip = $("#stress-tip"), rest = "Hover or drag to see any week.";

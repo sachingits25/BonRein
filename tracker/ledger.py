@@ -504,6 +504,13 @@ def stress_replay(nw: dict, name: str) -> dict:
             total = total + buckets[cls] * paths[cls].ffill().fillna(1.0)
     start = float(total.iloc[0])
     low_day = total.idxmin()
+    # The investments alone (what moves), so the screen never shows a net-worth % next to an "investments" title.
+    moving = pd.Series(float(buckets.get("debt", 0)), index=idx)
+    for cls in ("equity", "foreign", "gold"):
+        if buckets.get(cls):
+            moving = moving + buckets[cls] * paths[cls].ffill().fillna(1.0)
+    inv_start = float(moving.iloc[0])
+    inv_worst = float(moving.min()) - inv_start
     weekly = total.resample("W-FRI").last().dropna()
     points = [{"date": d.date().isoformat(), "value_paise": int(round(x))} for d, x in weekly.items()]
     if points and points[0]["date"] != idx[0].date().isoformat():
@@ -518,6 +525,8 @@ def stress_replay(nw: dict, name: str) -> dict:
             "recovered": None if recov is None or pd.isna(recov) else recov.date().isoformat(),
             "days_to_recover": None if recov is None or pd.isna(recov) else int((recov - idx[0]).days),
             "nifty_fall_pct": float(paths["equity"].min() - 1),
+            "invest_start_paise": int(round(inv_start)), "invest_worst_paise": int(round(inv_worst)),
+            "invest_worst_pct": (inv_worst / inv_start) if inv_start else 0.0,
             "exposure_paise": {k: int(v) for k, v in buckets.items()}, "points": points,
             "source": "Daily closes: Nifty 50, S&P 500, COMEX gold, USD/INR (Yahoo Finance, cached). Debt, cash, deposits held flat."}
 
