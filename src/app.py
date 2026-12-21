@@ -413,6 +413,8 @@ app.include_router(ib_router)
 from tracker.api import router as me_router  # noqa: E402  personal tracker (encrypted vault)
 from tracker import security  # noqa: E402
 app.include_router(me_router)
+from tracker.api_money import router as me_screens  # noqa: E402  Home / Money / Invest / Plan data
+app.include_router(me_screens)
 security.install(app)
 
 

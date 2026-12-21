@@ -53,6 +53,9 @@ def migrate(v) -> None:
         hcols = {r[1] for r in c.execute("pragma table_info(holdings)").fetchall()}
         if "asset_class" not in hcols:
             c.execute("alter table holdings add column asset_class text")       # equity | debt | gold (MFs)
+        if "last_price" not in hcols:   # price printed on the statement (e.g. CAS NAV): used only if no feed answers
+            c.execute("alter table holdings add column last_price text")
+            c.execute("alter table holdings add column last_price_at text")
 
 
 # ------------------------------------------------------------------ prices
@@ -101,7 +104,8 @@ def net_worth(v, pricer: Pricer = no_prices) -> dict:
     last = {r["account_id"]: r for r in v.q("select account_id, max(date) d, sum(amount_paise) s, count(*) n"
                                               " from transactions group by account_id")}
     held = defaultdict(list)
-    for h in v.q("select id, account_id, kind, symbol, name, isin, units, cost_paise, as_of, asset_class from holdings"):
+    for h in v.q("select id, account_id, kind, symbol, name, isin, units, cost_paise, as_of, asset_class, last_price, last_price_at"
+                 " from holdings"):
         held[h["account_id"]].append(h)
 
     for a in accts:
@@ -159,6 +163,8 @@ def _holding_item(a, h, pricer) -> dict:
         p = None
     item = {"key": f"h{h['id']}", "name": h["name"] or h["symbol"], "symbol": h["symbol"], "group": "Investments",
             "kind": h["kind"], "asset_class": _asset_class(h), "units": str(units), "cost_paise": h["cost_paise"]}
+    if (p is None or p.value is None) and h.get("last_price") and h.get("last_price_at"):
+        p = _statement_price(h)
     if p is None or p.value is None:
         # No price: fall back to what was paid, and say so loudly. Never invent a price.
         item.update(value_paise=int(h["cost_paise"] or 0), unpriced=True,
@@ -169,6 +175,16 @@ def _holding_item(a, h, pricer) -> dict:
     if item.get("cost_paise"):
         item["gain_paise"] = item["value_paise"] - int(item["cost_paise"])
     return item
+
+
+def _statement_price(h) -> Price:
+    """The price printed on the user's own statement, labelled with its date (End of day, then Stale after 4 days)."""
+    from .feeds.base import Quote, freshness
+    at = datetime.fromisoformat(h["last_price_at"][:10]).replace(hour=23, tzinfo=timezone(timedelta(hours=5, minutes=30)))
+    q = Quote(symbol=h["symbol"] or "", value=Decimal(h["last_price"]), currency="INR", as_of=at,
+              fetched_at=datetime.now(timezone.utc), source="your statement", kind="eod")
+    f = freshness(q, datetime.now(timezone.utc), False)
+    return Price(Decimal(h["last_price"]), f["label"], f["display"].replace("End of day", "Statement NAV"), f["as_of"], "your statement")
 
 
 def _asset_class(h) -> str:

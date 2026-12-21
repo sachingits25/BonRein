@@ -255,11 +255,32 @@ async def import_file(account_id: int, file: UploadFile = File(...), password: s
     except importers.ImportFailed as e:
         raise HTTPException(400, str(e))
     added, skipped = v.add_transactions(account_id, res.transactions, source=res.source)
+    if res.holdings:
+        _save_holdings(v, account_id, res.holdings)
     with v.tx() as c:
         c.execute("insert into imports(at, filename_hash, source, added, skipped) values(datetime('now'),?,?,?,?)",
                   (hashlib.sha256((file.filename or "").encode()).hexdigest()[:16], res.source, added, skipped))
     return {"source": res.source, "added": added, "skipped_duplicates": skipped, "warnings": res.warnings,
             "holdings": len(res.holdings), "balance_paise": v.balance_paise(account_id)}
+
+
+def _save_holdings(v: Vault, account_id: int, holdings):
+    """CAS funds: one row per scheme (AMFI code, else ISIN), units replaced by the newer statement, NAV kept as a fallback price."""
+    from . import ledger
+    ledger.migrate(v)
+    with v.tx() as c:
+        for h in holdings:
+            sym = h.amfi_code or h.isin
+            if not sym or h.units is None:
+                continue
+            nav = str(h.nav_paise / 100) if h.nav_paise else None
+            c.execute("insert into holdings(account_id, kind, symbol, name, isin, units, as_of, last_price, last_price_at)"
+                      " values(?,?,?,?,?,?,?,?,?) on conflict(account_id, kind, symbol) do update set units=excluded.units,"
+                      " name=excluded.name, last_price=coalesce(excluded.last_price, holdings.last_price),"
+                      " last_price_at=coalesce(excluded.last_price_at, holdings.last_price_at), as_of=excluded.as_of",
+                      (account_id, "mf", sym, h.scheme, h.isin, str(h.units), (h.as_of or date.today()).isoformat(), nav,
+                       h.as_of.isoformat() if h.as_of else None))
+    v.log("import", f"{len(holdings)} holdings")
 
 
 # ---------------------------------------------------------------- privacy
