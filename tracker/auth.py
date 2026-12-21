@@ -103,6 +103,16 @@ class Auth:
         self._challenges["totp_pending"] = p
         return False
 
+    def verify_current_totp(self, code: str | None) -> bool:
+        secret = self.vault.setting("totp_secret")
+        return bool(secret and code and pyotp.TOTP(secret).verify(str(code).strip(), valid_window=1))
+
+    def sign_out_others(self, keep_token: str) -> int:
+        """After a sign-in method changes, every other session ends (a thief's included)."""
+        n = self.vault.c.execute("delete from auth_sessions where token_hash != ?", (_h(keep_token),)).rowcount
+        self.vault.log("auth", f"sign-in method changed; {n} other session(s) signed out")
+        return n
+
     def login_totp(self, code: str, user_agent: str = "") -> str | None:
         if self._locked_out():
             return None

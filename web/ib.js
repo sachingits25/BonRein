@@ -14,7 +14,7 @@ async function apiPost(u, body) {
   if (!r.ok) throw new Error(await errText(r));
   return r;
 }
-async function errText(r) { try { const j = await r.json(); return j.detail || JSON.stringify(j); } catch { return r.status + " " + r.statusText; } }
+async function errText(r) { try { const j = await r.json(); return typeof j.detail === "string" ? j.detail : Array.isArray(j.detail) ? j.detail.map((d) => `${(d.loc || []).slice(-1)[0] || "value"}: ${d.msg}`).join("; ") : JSON.stringify(j); } catch { return r.status + " " + r.statusText; } }
 
 /* ------------------------------------------------------------------ number formatting */
 const curSym = (c) => ({ INR: "₹", USD: "$", EUR: "€", GBP: "£", JPY: "¥", CNY: "¥", HKD: "HK$", KRW: "₩", TWD: "NT$", CHF: "CHF ", SEK: "kr ",

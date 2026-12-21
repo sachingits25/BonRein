@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import ledger as L
 from .api import MAX_UPLOAD, csrf, unlocked
@@ -70,6 +70,7 @@ def subscriptions(v: Vault = Depends(ready)):
 
 
 class TxnPatch(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     category: str | None = Field(default=None, max_length=40)
     note: str | None = Field(default=None, max_length=200)
 
@@ -106,6 +107,7 @@ def categories(v: Vault = Depends(ready)):
 
 # ------------------------------------------------------------------ invest
 class HoldingIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     account_id: int
     kind: str = Field(pattern="^(demat|mf|gold)$")
     symbol: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9.\-^&_ ]+$")   # no "/" (and ".." refused below)
@@ -170,6 +172,7 @@ def stress(name: str, offline: bool = True, v: Vault = Depends(ready)):
 
 # ------------------------------------------------------------------ assets / liabilities / goals
 class AssetIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     kind: str = Field(pattern="^(fd|ppf|epf|nps|gold|property|vehicle|insurance|other)$")
     name: str = Field(min_length=1, max_length=60)
     value: str = Field(max_length=24)
@@ -179,6 +182,7 @@ class AssetIn(BaseModel):
 
 
 class LiabilityIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     kind: str = Field(pattern="^(loan|card|other)$")
     name: str = Field(min_length=1, max_length=60)
     outstanding: str = Field(max_length=24)
@@ -187,6 +191,7 @@ class LiabilityIn(BaseModel):
 
 
 class GoalIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     name: str = Field(min_length=1, max_length=60)
     target: str = Field(max_length=24)
     target_date: date | None = None
@@ -237,6 +242,7 @@ def delete_row(table: str, rid: int, v: Vault = Depends(ready)):
 
 
 class PolicyIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     kind: str = Field(pattern="^(term|life|health|vehicle|home|other)$")
     name: str = Field(min_length=1, max_length=60)
     insurer: str | None = Field(default=None, max_length=60)
@@ -315,6 +321,7 @@ def add_goal(body: GoalIn, v: Vault = Depends(ready)):
 
 # ------------------------------------------------------------------ decision journal
 class JournalIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     ticker: str = Field(min_length=1, max_length=24, pattern=r"^[A-Za-z0-9.\-^&_]+$")
     decision: str = Field(pattern="^(up|down)$")
     reason: str = Field(default="", max_length=400)
@@ -393,6 +400,7 @@ async def preview(request: Request, file: UploadFile = File(...), password: str 
 
 # ------------------------------------------------------------------ tax (estimate; amounts go in the body, never the URL)
 class TaxIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     salary: str | None = Field(default=None, max_length=24)
     other_income: str | None = Field(default=None, max_length=24)
     c80: str | None = Field(default=None, max_length=24)

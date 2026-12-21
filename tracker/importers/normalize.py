@@ -12,8 +12,8 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 _CURRENCY = re.compile(r"(₹|\bINR\b|\bRs\.?|\bRS\.?)", re.IGNORECASE)
 _SIDE = re.compile(r"^(?P<a>.*?)\s*(?<![A-Za-z])(?P<s>dr|cr|debit|credit)\.?$|^(?P<s2>dr|cr)\.?\s*(?P<a2>[\d(.+\-].*)$",
                    re.IGNORECASE)
-_NUM = re.compile(r"^\d+(\.\d+)?$|^\.\d+$")
-_PLAIN = re.compile(r"-?\d+(?:\.\d+)?")
+_NUM = re.compile(r"^[0-9]+(\.[0-9]+)?$|^\.[0-9]+$")
+_PLAIN = re.compile(r"-?[0-9]+(?:\.[0-9]+)?")
 _EMPTY = {"", "-", "--", "nil", "na", "n/a", "none", "null", "0.00-"}
 
 
@@ -73,8 +73,15 @@ def parse_money(value) -> tuple[Decimal | None, str | None]:
     return (-d if neg else d), side
 
 
+MAX_PAISE = 10 ** 12   # same ceiling as the vault: Rs 1,000 crore per row
+
+
 def to_paise(amount: Decimal) -> int:
-    return int((Decimal(amount) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    p = int((Decimal(amount) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    if abs(p) > MAX_PAISE:
+        from .models import ImportFailed
+        raise ImportFailed("A row has an amount above Rs 1,000 crore; this doesn't look like a bank statement.")
+    return p
 
 
 def money_paise(value) -> int | None:

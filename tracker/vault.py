@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import threading
 import time
@@ -226,11 +227,22 @@ def _manual_fp(account_id, t):
     return "m:" + secrets.token_hex(16)
 
 
+MAX_PAISE = 10 ** 12          # Rs 1,000 crore per entry. A million such rows still sum below SQLite's int64 limit,
+                              # so no total can overflow and brick the Home / Accounts / Tax screens.
+_AMOUNT = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
+
+
 def paise(rupees: str | int | float) -> int:
-    """'1,23,456.78' -> 12345678. Decimal only, never float arithmetic on money."""
+    """'1,23,456.78' -> 12345678. Decimal only, never float arithmetic on money. ASCII digits only (Decimal would also
+    take '١٢٣'); anything above MAX_PAISE is refused."""
     from decimal import ROUND_HALF_UP, Decimal
     s = str(rupees).replace(",", "").replace("₹", "").replace("Rs.", "").replace("Rs", "").strip()
-    return int((Decimal(s) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    if not _AMOUNT.fullmatch(s):
+        raise ValueError("Not an amount")
+    p = int((Decimal(s) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    if abs(p) > MAX_PAISE:
+        raise ValueError("Amount too large")
+    return p
 
 
 def rupees(p: int) -> str:

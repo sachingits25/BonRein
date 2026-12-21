@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import Auth
 from .vault import DEFAULT_PATH, Vault, paise
@@ -89,7 +89,9 @@ def status(request: Request):
 
 
 class Code(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     code: str = Field(min_length=6, max_length=8)
+    current: str | None = Field(default=None, min_length=6, max_length=8)   # code from the authenticator being replaced
 
 
 @router.post("/setup/totp/begin")
@@ -99,12 +101,18 @@ def totp_begin(a: Auth = Depends(_may_add_method)):
 
 @router.post("/setup/totp/confirm")
 def totp_confirm(body: Code, request: Request, response: Response, a: Auth = Depends(_may_add_method)):
+    if a.methods()["totp"] and not a.verify_current_totp(body.current):
+        # an unlocked browser alone must not be able to swap the owner's authenticator and lock them out
+        raise HTTPException(403, "To replace your authenticator app, also enter a code from the current one.")
+    was_set_up = a.is_set_up()
     if not a.totp_confirm(body.code):
         raise HTTPException(400, "That code didn't match. Check the time on your phone and try the newest code.")
     a.vault.set_setting("totp_last_step", 0)
     tok = a.login_totp(body.code, request.headers.get("user-agent", ""))
     if tok:
         _set_cookie(response, request, tok)
+        if was_set_up:
+            a.sign_out_others(tok)
     return {"ok": True}
 
 
@@ -180,6 +188,7 @@ def sign_out_device(short_id: str, v: Vault = Depends(unlocked)):
 
 # ---------------------------------------------------------------- data
 class AccountIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     kind: str = Field(pattern="^(bank|cash|card|loan|demat|mf|fd|ppf|epf|nps|gold|insurance|other)$")
     name: str = Field(min_length=1, max_length=60)
     institution: str | None = Field(default=None, max_length=60)
@@ -205,6 +214,7 @@ def add_account(body: AccountIn, v: Vault = Depends(unlocked)):
 
 
 class TxnIn(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     account_id: int
     date: date
     amount: str = Field(max_length=20)          # rupees as text, e.g. "-250.50"; never a float
@@ -303,6 +313,7 @@ def export_everything(v: Vault = Depends(unlocked)):
 
 
 class Confirm(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     confirm: str
 
 
@@ -317,6 +328,7 @@ def delete_everything(body: Confirm, response: Response, v: Vault = Depends(unlo
 
 
 class Pref(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
     hide_amounts: bool | None = None
     idle_lock_seconds: int | None = Field(default=None, ge=60, le=3600)
     ai_consent: bool | None = None

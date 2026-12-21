@@ -18,11 +18,20 @@ HEADERS = {
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
     "Cross-Origin-Opener-Policy": "same-origin",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 }
 
 
 def install(app):
+    from fastapi.exceptions import RequestValidationError
+    from starlette.responses import JSONResponse
+
+    @app.exception_handler(RequestValidationError)
+    async def _invalid(request, exc):
+        # Say where and what, never echo the submitted value: it may be an amount, or Infinity, which can't be JSON.
+        return JSONResponse({"detail": [{"loc": list(e.get("loc", [])), "msg": e.get("msg", "Invalid value")}
+                                        for e in exc.errors()]}, status_code=422)
+
     @app.middleware("http")
     async def guards(request, call_next):
         host = (request.headers.get("host") or "").rsplit(":", 1)[0].lower() if not (request.headers.get("host") or "").startswith("[") \
