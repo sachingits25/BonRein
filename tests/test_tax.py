@@ -40,3 +40,22 @@ def test_old_regime_can_win_with_big_deductions():
 
 def test_surcharge_is_flagged_not_hidden():
     assert any("Surcharge applies" in n for n in T.estimate(6_000_000 * R)["notes"])
+
+
+def test_mid_year_salary_is_projected_to_twelve_months(tmp_path):
+    """Beginner review: 9 months of salary (Rs 6.65 L) showed Rs 0 tax; the year's salary is ~Rs 8.9 L."""
+    from datetime import date as _d
+    from tracker import tax as T
+    from tracker.vault import Vault
+    v = Vault(tmp_path / "v.db", key=b"t" * 32)
+    with v.tx() as c:
+        c.execute("insert into accounts(kind, name) values('bank','A')")
+        for i, m in enumerate([4, 5, 6, 7, 8, 9, 10, 11, 12]):
+            c.execute("insert into transactions(account_id, date, amount_paise, category, fingerprint) values(1,?,?,?,?)",
+                      (f"2026-{m:02d}-01", 73_889_00, "Salary", f"s{i}"))
+    seen = T.from_vault(v, "2026-04-01", "2027-03-31", today=_d(2026, 12, 21))
+    assert seen["projected"] and seen["salary_months"] == 9
+    assert seen["salary_seen_paise"] == 9 * 73_889_00 and seen["salary_paise"] == 12 * 73_889_00
+    done = T.from_vault(v, "2026-04-01", "2027-03-31", today=_d(2027, 4, 5))       # year over: what was paid, no projection
+    assert not done["projected"] and done["salary_paise"] == 9 * 73_889_00
+    v.close()

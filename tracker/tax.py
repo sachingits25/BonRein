@@ -63,14 +63,32 @@ def estimate(salary_paise: int, c80_paise: int = 0, d80_paise: int = 0, nps_pais
             + (["Surcharge applies at this income and is not included."] if gross > RULES["surcharge_from"] else [])}
 
 
-def from_vault(v, year_start: str, year_end: str) -> dict:
-    """Pull the year's salary and interest credits and 80C-type payments from transactions; the user can override."""
+def from_vault(v, year_start: str, year_end: str, today=None) -> dict:
+    """Pull the year's salary and interest credits and 80C-type payments from transactions; the user can override.
+
+    Mid-year, the salary seen so far is only part of the year: a tax estimate on 9 months of salary is wrong in a
+    way a beginner would believe. So salary (and interest) are projected to 12 months from the average month that
+    had a salary credit, and the screen says so. 80C payments are lump sums and are not projected."""
+    from datetime import date
+    today = today or date.today()
     rows = v.q("select category, sum(amount_paise) s from transactions where date >= ? and date <= ? group by category",
                (year_start, year_end))
     by = {r["category"]: int(r["s"] or 0) for r in rows}
-    salary = max(0, by.get("Salary", 0))
-    interest = max(0, by.get("Interest", 0))
+    months = v.q("select count(distinct substr(date,1,7)) n from transactions where category='Salary' and amount_paise > 0"
+                 " and date >= ? and date <= ?", (year_start, year_end))[0]["n"] or 0
+    salary_seen = max(0, by.get("Salary", 0))
+    interest_seen = max(0, by.get("Interest", 0))
     invest_out = max(0, -by.get("Investment", 0))
     insurance_out = max(0, -by.get("Insurance", 0))
-    return {"salary_paise": salary, "other_income_paise": interest, "c80_guess_paise": invest_out + insurance_out,
-            "source": "Salary, interest, investment and insurance transactions in your vault for " + f"{year_start} to {year_end}"}
+    year_over = today.isoformat() > year_end
+    projected = (not year_over) and 0 < months < 12
+    salary = round(salary_seen / months * 12) if projected else salary_seen
+    interest = round(interest_seen / months * 12) if projected else interest_seen
+    if projected:
+        source = (f"Salary projected for the full year: {months} month{'s' if months != 1 else ''} of salary credits seen "
+                  f"(Rs {salary_seen / 100:,.0f}), averaged and multiplied by 12. Interest projected the same way. "
+                  f"80C payments: what you have paid so far this year, {year_start} to {year_end}")
+    else:
+        source = "Salary, interest, investment and insurance transactions in your vault for " + f"{year_start} to {year_end}"
+    return {"salary_paise": salary, "salary_seen_paise": salary_seen, "salary_months": months, "projected": projected,
+            "other_income_paise": interest, "c80_guess_paise": invest_out + insurance_out, "source": source}

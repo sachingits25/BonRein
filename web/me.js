@@ -690,7 +690,8 @@ function wireTax() {
       <small class="quiet">Taxable ${rs(r.taxable_paise, { whole: true })} after ${rs(r.deductions_paise, { whole: true })} of deductions</small></div>`;
     out.innerHTML = `<div class="grid" style="margin-top:12px">${col(t.new, "New regime")}${col(t.old, "Old regime")}</div>
       <p class="note"><b>The ${t.lower} regime is lower by ${rs(t.saving_paise, { whole: true })}.</b>${t.c80_room_paise && t.lower === "old" ? ` You have ${rs(t.c80_room_paise, { whole: true })} of 80C room left.` : ""}</p>
-      <p class="quiet"><small>${t.notes.map(esc).join(" ")} Pre-filled from your ${esc(t.from_vault.source.toLowerCase())}; change any box and work it out again.</small></p>`;
+      ${t.from_vault.projected ? `<p class="note warn">Salary is a full-year projection: ${t.from_vault.salary_months} month${t.from_vault.salary_months === 1 ? "" : "s"} seen so far (${rs(t.from_vault.salary_seen_paise, { whole: true })}) × 12 ÷ ${t.from_vault.salary_months}. Type your real yearly salary if you know it.</p>` : ""}
+      <p class="quiet"><small>${t.notes.map(esc).join(" ")} Pre-filled from: ${esc(t.from_vault.source)}. Change any box and work it out again.</small></p>`;
   };
   const run = async (body) => { try { const t = await post("/api/me/tax", body); show(t);
       for (const [k, p] of [["salary", t.inputs.salary_paise], ["other_income", t.inputs.other_income_paise], ["c80", t.inputs.c80_paise]])
