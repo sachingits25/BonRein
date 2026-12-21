@@ -22,3 +22,9 @@ httpx==0.29.0
 python-multipart==0.0.34
 prophet==1.6.0
 cmdstanpy==1.3.2
+sqlcipher3-wheels
+keyring
+pyotp
+webauthn
+argon2-cffi
+lightgbm
