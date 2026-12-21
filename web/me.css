@@ -242,3 +242,5 @@ dialog[open] { animation: in var(--t-panel) var(--ease); }
 
 /* an amount never breaks across lines (on phones it used to split as "49,420." / "00") */
 .amt { white-space: nowrap; }
+.show-s-inline { display: none; }
+@media (max-width: 860px) { .hide-s:not(table .hide-s) { display: none; } .show-s-inline { display: inline; } }

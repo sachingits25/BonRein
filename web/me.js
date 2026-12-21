@@ -189,7 +189,7 @@ function lineChart(el, pts, o = {}) {
   el.setAttribute("viewBox", `0 0 ${W} ${H}`);
   el.innerHTML = `
     ${ticks.map((v) => `<line class="grid-l" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(rsShort(v))}</text>`).join("")}
-    ${xt.map((t, i) => `<text x="${X(t)}" y="${H - 8}" text-anchor="${["start", "middle", "end"][i]}">${esc(mfmt(new Date(t).toISOString().slice(0, 10)))}</text>`).join("")}
+    ${xt.map((t, i) => `<text x="${X(t)}" y="${H - 8}" text-anchor="${["start", "middle", "end"][i]}">${esc((xt[xt.length - 1] - xt[0] < 62 * 86400e3 ? dfmt : mfmt)(new Date(t).toISOString().slice(0, 10)))}</text>`).join("")}
     ${o.base != null ? `<line class="base" x1="${L}" x2="${W - R}" y1="${Y(o.base)}" y2="${Y(o.base)}"/>` : ""}
     <path class="area" d="${d}L${X(xs[xs.length - 1])},${H - B}L${X(xs[0])},${H - B}Z" opacity="${o.draw && !REDUCED ? 0 : 1}"><animate attributeName="opacity" from="0" to="1" begin="${o.draw && !REDUCED ? "0.9s" : "0s"}" dur="0.4s" fill="freeze"/></path>
     <path class="ln ${o.draw && !REDUCED ? "draw" : ""}" style="--len:${len.toFixed(0)}" d="${d}"/>
@@ -212,6 +212,8 @@ function lineChart(el, pts, o = {}) {
 
 /* ------------------------------------------------------------------ HOME */
 function renderHome() {
+  // one point per day (the last visit that day): several visits in one day made a vertical spike labelled "Dec 2026" three times
+  const days = Object.values(Object.fromEntries((S.data.home.history || []).map((p) => [p.at.slice(0, 10), { x: p.at.slice(0, 10), y: p.total_paise }])));
   const h = S.data.home, nw = h.net_worth;
   if (h.empty) return renderOnboarding();
   const since = h.since;
@@ -229,9 +231,9 @@ function renderHome() {
     </section>
     ${nw.has_unpriced ? `<p class="note warn" role="note">Some holdings have no price right now and are counted at what you paid. They're marked "No price" below.</p>` : ""}
     <div class="grid">
-      <section class="card c8" aria-label="Net worth over time"><div class="card-h"><h2>Your net worth over time</h2><small>${h.history.length} visit${h.history.length === 1 ? "" : "s"} recorded</small></div>
-        ${h.history.length >= 2 ? `<svg class="chart" id="nw-chart" role="img" aria-label="Line chart of net worth at each visit"></svg><div class="chart-tip" id="nw-tip"></div>`
-          : `<div class="empty"><div class="ill" aria-hidden="true">📈</div><b>Your line starts today</b>Each visit adds a point. Come back tomorrow to see the first change.</div>`}
+      <section class="card c8" aria-label="Net worth over time"><div class="card-h"><h2>Your net worth over time</h2><small>${days.length} day${days.length === 1 ? "" : "s"} recorded</small></div>
+        ${days.length >= 2 ? `<svg class="chart" id="nw-chart" role="img" aria-label="Line chart of net worth at each visit"></svg><div class="chart-tip" id="nw-tip"></div>`
+          : `<div class="empty"><div class="ill" aria-hidden="true">📈</div><b>Your line starts today</b>Each day you open Bonrein adds a point. Come back tomorrow to see the first change.</div>`}
       </section>
       <section class="card c4" aria-label="Goals"><div class="card-h"><h2>Goals</h2><a href="#/plan">Plan →</a></div>
         ${impacts.length ? impacts.map((g) => `<p class="note"><b>${esc(g.impact.sentence)}</b><br><small>${chg(g.impact.change_paise, { whole: true })} of the money set aside for it</small></p>`).join("") : ""}
@@ -244,15 +246,15 @@ function renderHome() {
       </section>
       <section class="card c4" aria-label="Subscriptions">
         <h2>Repeating charges</h2>
-        ${h.subscriptions.count ? `<p><span class="num" style="font-size:22px;font-weight:800">${rs(h.subscriptions.yearly_paise, { whole: true })}</span> <span class="quiet">a year across ${h.subscriptions.count}</span></p>
+        ${h.subscriptions.count ? `<p><span class="num" style="font-size:22px;font-weight:800">${rs(h.subscriptions.yearly_paise, { whole: true })}</span> <span class="quiet">a year across ${h.subscriptions.count}${h.subscriptions.count > h.subscriptions.next.length ? ` · next ${h.subscriptions.next.length} below, all on Money` : ""}</span></p>
           <ul class="lst">${h.subscriptions.next.map((s) => `<li><span class="nm">${esc(s.merchant)}</span><span class="v">${rs(s.amount_paise)}</span><span class="sub">${esc(s.every)} · next about ${esc(dfmt(s.next))}</span></li>`).join("")}</ul>`
           : `<p class="quiet">None found yet. They appear after three charges from the same place.</p>`}
       </section>
     </div></div>`;
-  if (h.history.length >= 2) {
-    const pts = h.history.map((p) => ({ x: p.at.slice(0, 10), y: p.total_paise }));
+  if (days.length >= 2) {
+    const pts = days;
     const tip = $("#nw-tip");
-    const rest = `Today ${rs(nw.total_paise, { whole: true })}. Hover or drag across the chart to see each visit.`;
+    const rest = `Today ${rs(nw.total_paise, { whole: true })}. Hover or drag across the chart to see each day.`;
     tip.innerHTML = rest;
     lineChart($("#nw-chart"), pts, { draw: true, tip, rest });
   }
@@ -772,7 +774,7 @@ async function preview(file, password) {
         <span class="sub" style="display:block;width:100%"><span class="bar"><i style="width:${(c.paise / maxC * 100).toFixed(1)}%"></i></span></span></li>`).join("")}</ul>` : ""}
       ${p.subscriptions.length ? `<p class="note"><b>${p.subscriptions.length} repeating charge${p.subscriptions.length > 1 ? "s" : ""}</b> (${rs(p.subscriptions.reduce((s, x) => s + x.yearly_paise, 0), { whole: true, show: true })} a year): ${p.subscriptions.slice(0, 4).map((s) => esc(s.merchant)).join(", ")}</p>` : ""}
       ${p.holdings.length ? `<h3>Funds in this statement</h3><ul class="lst">${p.holdings.slice(0, 8).map((h) => `<li><span class="nm">${esc(h.scheme)}</span><span class="v">${rs(h.value_paise, { whole: true, show: true })}</span></li>`).join("")}</ul>` : ""}
-      <p style="margin-top:14px"><b>Want to keep this?</b> Set up your private vault on the right, then import the same file. It takes under a minute.</p>`;
+      <p style="margin-top:14px"><b>Want to keep this?</b> Set up your private vault <span class="hide-s">on the right</span><span class="show-s-inline">below</span>, then import the same file. It takes under a minute.</p>`;
     $("#try-again").addEventListener("click", () => { box.innerHTML = tryCard(); wireTry(); });
   } catch (e) {
     if (/password/i.test(e.message) && !password) {
