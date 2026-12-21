@@ -219,3 +219,56 @@ class LGBQuantile:
         q[:, 0] -= self.adj
         q[:, 2] += self.adj
         return q * _scale(df, h)[:, None]
+
+
+# ------------------------------------------------------------------ approaches that separate the market from the stock
+def _rel_target(df, h):
+    y = df[f"y{h}"]
+    return y - y.groupby([df["date"], df["mk"]]).transform("median")
+
+
+class Relative:
+    """Learn whether a stock beats the same-day market median (where stock signals actually carry information),
+    then P(up) = usual share of rises for that market + b × (P(beat) − 0.5). b ≥ 0 is fitted on the hold-out,
+    so if the relative signal doesn't move real rises, the forecast falls back to the base rate."""
+    def __init__(self, features="core+ranks", **kw):
+        self.features = SETS[features] if isinstance(features, str) else features
+        self.kw = dict(n_estimators=400, learning_rate=0.03, num_leaves=31, min_child_samples=3000, subsample=0.7, subsample_freq=1,
+                       colsample_bytree=0.7, reg_lambda=10.0, max_bin=63, verbose=-1, n_jobs=12, random_state=0)
+        self.kw.update(kw)
+
+    def fit(self, df, h):
+        import lightgbm as lgb
+        fit, hold = holdout_split(df, h)
+        self.base = AlwaysUp().fit(df, h)
+        yf, yh = _rel_target(fit, h) > 0, _rel_target(hold, h) > 0
+        self.m = lgb.LGBMClassifier(**self.kw).fit(fit[self.features], yf, eval_set=[(hold[self.features], yh)],
+                                                   callbacks=[lgb.early_stopping(40, verbose=False)])
+        x = self.m.predict_proba(hold[self.features])[:, 1] - 0.5
+        r = (hold[f"y{h}"] > 0).to_numpy(float) - self.base.proba(hold)
+        self.b = float(max(0.0, (x * r).sum() / max((x * x).sum(), 1e-12)))
+        return self
+
+    def proba(self, df):
+        return np.clip(self.base.proba(df) + self.b * (self.m.predict_proba(df[self.features])[:, 1] - 0.5), 0.01, 0.99)
+
+    def p_beat(self, df):
+        return self.m.predict_proba(df[self.features])[:, 1]
+
+
+class Shrunk:
+    """Any direction model, pulled toward the base rate: p = base + k × (p_model − base), k in [0, 1] fitted on the hold-out."""
+    def __init__(self, inner):
+        self.inner = inner
+
+    def fit(self, df, h):
+        fit, hold = holdout_split(df, h)
+        self.inner.fit(fit, h)
+        self.base = AlwaysUp().fit(df, h)
+        d = self.inner.proba(hold) - self.base.proba(hold)
+        r = (hold[f"y{h}"] > 0).to_numpy(float) - self.base.proba(hold)
+        self.k = float(np.clip((d * r).sum() / max((d * d).sum(), 1e-12), 0, 1))
+        return self
+
+    def proba(self, df):
+        return self.base.proba(df) + self.k * (self.inner.proba(df) - self.base.proba(df))
