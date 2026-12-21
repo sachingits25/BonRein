@@ -16,3 +16,5 @@ reports/
 data/*log*.txt
 _backup/
 data/quant/*.parquet
+data/vault.db*
+data/demo_vault*

@@ -1,0 +1,208 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+ 
+Open Ended Schemes(Children’s Fund - Childrens' Fund)
+ 
+Axis Mutual Fund
+ 
+135762;INF846K01WO1;-;Axis Children's Fund;Direct Plan;Growth Option;31.7989;18-Dec-2026
+135765;INF846K01WP8;-;Axis Children's Fund;Direct Plan;IDCW Option;29.2925;18-Dec-2026
+135759;INF846K01WJ1;-;Axis Children's Fund;Regular Plan;Growth Option;27.6282;18-Dec-2026
+135760;INF846K01WK9;-;Axis Children's Fund;Regular Plan;IDCW Option;25.4892;18-Dec-2026
+135764;INF846K01WR4;-;Axis Children's Fund;Direct Plan;Growth Option;32.4070;18-Dec-2026
+135763;INF846K01WS2;INF846K01WQ6;Axis Children's Fund;Direct Plan;IDCW Option;29.3479;18-Dec-2026
+135766;INF846K01WM5;-;Axis Children's Fund;Regular Plan;Growth Option;27.6248;18-Dec-2026
+135761;INF846K01WN3;INF846K01WL7;Axis Children's Fund;Regular Plan;IDCW Option;25.4661;18-Dec-2026
+ 
+Open Ended Schemes(Debt Scheme - Banking and PSU Fund)
+ 
+Franklin Templeton Mutual Fund
+ 
+129008;INF090I01KR8;-;Franklin India Banking & PSU Debt Fund;Direct Plan;Growth;25.5154;18-Dec-2026
+129006;INF090I01KO5;-;Franklin India Banking & PSU Debt Fund;Regular Plan;Growth;24.3200;18-Dec-2026
+129009;INF090I01KS6;INF090I01KT4;Franklin India Banking & PSU Debt Fund;Direct Plan;IDCW;11.5460;18-Dec-2026
+129007;INF090I01KP2;INF090I01KQ0;Franklin India Banking & PSU Debt Fund;Regular Plan;IDCW;10.9186;18-Dec-2026
+ 
+HDFC Mutual Fund
+ 
+128628;INF179KA1JC4;-;HDFC Banking and PSU Debt Fund;Regular Plan;Growth Option;24.4581;18-Dec-2026
+128629;INF179KA1IZ7;-;HDFC Banking and PSU Debt Fund;Direct Plan;Growth Option;25.6035;18-Dec-2026
+128627;INF179KA1JD2;INF179KA1JE0;HDFC Banking and PSU Debt Fund;Regular Plan;IDCW Option;10.1352;18-Dec-2026
+128626;INF179KA1JA8;INF179KA1JB6;HDFC Banking and PSU Debt Fund;Direct Plan;IDCW Option;10.0257;18-Dec-2026
+ 
+ITI Mutual Fund
+ 
+148534;INF00XX01861;-;ITI Banking & PSU Debt Fund;Direct Plan;Growth Option;14.3504;18-Dec-2026
+148536;INF00XX01879;INF00XX01887;ITI Banking & PSU Debt Fund;Direct Plan;IDCW Option;14.3487;18-Dec-2026
+148535;INF00XX01838;-;ITI Banking & PSU Debt Fund;Regular Plan;Growth Option;13.8754;18-Dec-2026
+148533;INF00XX01846;INF00XX01853;ITI Banking & PSU Debt Fund;Regular Plan;IDCW Option;13.8766;18-Dec-2026
+ 
+Kotak Mahindra Mutual Fund
+ 
+123690;INF174K01FO3;-;Kotak Banking and PSU Debt Fund;Regular Plan;Growth;69.9369;18-Dec-2026
+123691;INF174K01FQ8;INF174K01FP0;Kotak Banking and PSU Debt Fund;Regular Plan;Payout of Income Distribution cum capital withdrawal option- Direct;13.1397;18-Dec-2026
+123689;INF174K01KI5;INF174K01KJ3;Kotak Banking and PSU Debt Fund;Direct Plan;Annual Dividend;17.1427;15-Sep-2017
+123693;INF174K01KH7;-;Kotak Banking and PSU Debt Fund;Direct Plan;Growth;73.2443;18-Dec-2026
+123692;INF174K01KK1;INF174K01KL9;Kotak Banking and PSU Debt Fund;Direct Plan;Monthly Payout of Income Distribution cum capital withdrawal option;10.2029;18-Dec-2026
+ 
+Open Ended Schemes(Debt Scheme - Corporate Bond Fund)
+ 
+Aditya Birla Sun Life Mutual Fund
+ 
+119533;INF209K01S38;-;Aditya Birla Sun Life Corporate Bond Fund;Direct Plan;GROWTH;122.3115;18-Dec-2026
+103178;INF209K01785;-;Aditya Birla Sun Life Corporate Bond Fund;Regular Plan;GROWTH;119.9422;18-Dec-2026
+124832;INF209KA1KT0;-;Aditya Birla Sun Life Corporate Bond Fund;Direct Plan;IDCW Payout;10.0770;18-Dec-2026
+119532;INF209K01N90;INF209KA1KU8;Aditya Birla Sun Life Corporate Bond Fund;Direct Plan;Monthly IDCW Re-investment;12.6739;18-Dec-2026
+124833;INF209KA1KS2;-;Aditya Birla Sun Life Corporate Bond Fund;Regular Plan;IDCW Payout;11.2798;18-Dec-2026
+103183;INF209K01983;INF209K01DL8;Aditya Birla Sun Life Corporate Bond Fund;Regular Plan;Monthly IDCW Payout;12.4448;18-Dec-2026
+ 
+Bandhan Mutual Fund
+ 
+139201;INF194KA1T34;INF194KA1T42;BANDHAN Corporate Bond Fund;Direct Plan;Annual IDCW;10.6444;18-Dec-2026
+135916;INF194KA1M23;-;BANDHAN Corporate Bond Fund;Direct Plan;Growth;21.3656;18-Dec-2026
+139200;INF194KA1T00;INF194KA1T18;BANDHAN Corporate Bond Fund;Direct Plan;Half Yearly IDCW;11.5848;18-Dec-2026
+139198;INF194KA1S43;INF194KA1S50;BANDHAN Corporate Bond Fund;Direct Plan;Monthly IDCW;10.3573;18-Dec-2026
+135917;INF194KA1M31;INF194KA1M49;BANDHAN Corporate Bond Fund;Direct Plan;Periodic IDCW;14.1748;18-Dec-2026
+139199;INF194KA1S76;INF194KA1S84;BANDHAN Corporate Bond Fund;Direct Plan;Quarterly IDCW;10.7580;18-Dec-2026
+139204;INF194KA1S19;INF194KA1S27;BANDHAN Corporate Bond Fund;Regular Plan;Annual IDCW;10.6116;18-Dec-2026
+135914;INF194KA1L81;-;BANDHAN Corporate Bond Fund;Regular Plan;Growth;20.6515;18-Dec-2026
+139203;INF194KA1R85;INF194KA1R93;BANDHAN Corporate Bond Fund;Regular Plan;Half Yearly IDCW;10.9660;18-Dec-2026
+139202;INF194KA1R28;INF194KA1R36;BANDHAN Corporate Bond Fund;Regular Plan;Monthly IDCW;10.6094;18-Dec-2026
+135915;INF194KA1L99;INF194KA1M07;BANDHAN Corporate Bond Fund;Regular Plan;Periodic IDCW;13.9218;18-Dec-2026
+139205;INF194KA1R51;INF194KA1R69;BANDHAN Corporate Bond Fund;Regular Plan;Quarterly IDCW;10.7815;18-Dec-2026
+ 
+DSP Mutual Fund
+ 
+144646;INF740KA1KE8;-;DSP Corporate Bond Fund;Direct Plan;Growth;17.7469;18-Dec-2026
+144647;INF740KA1KF5;INF740KA1KG3;DSP Corporate Bond Fund;Direct Plan;IDCW;11.7956;18-Dec-2026
+144651;INF740KA1KH1;INF740KA1KI9;DSP Corporate Bond Fund;Direct Plan;Monthly IDCW;10.6637;18-Dec-2026
+144648;INF740KA1KJ7;INF740KA1KK5;DSP Corporate Bond Fund;Direct Plan;Quarterly IDCW;11.5483;18-Dec-2026
+144644;INF740KA1JX0;-;DSP Corporate Bond Fund;Regular Plan;Growth;17.3800;18-Dec-2026
+144650;INF740KA1JY8;INF740KA1JZ5;DSP Corporate Bond Fund;Regular Plan;IDCW;11.7517;18-Dec-2026
+144645;INF740KA1KA6;INF740KA1KB4;DSP Corporate Bond Fund;Regular Plan;Monthly IDCW;10.6375;18-Dec-2026
+144649;INF740KA1KC2;INF740KA1KD0;DSP Corporate Bond Fund;Regular Plan;Quarterly IDCW;10.8828;18-Dec-2026
+ 
+HDFC Mutual Fund
+ 
+113070;INF179K01DC2;-;HDFC Corporate Bond Fund;Regular Plan;Growth Option;34.4497;18-Dec-2026
+118987;INF179K01XD8;-;HDFC Corporate Bond Fund;Direct Plan;Growth Option;35.3318;18-Dec-2026
+132848;INF179KA1D33;INF179KA1D25;HDFC Corporate Bond Fund;Regular Plan;IDCW Option;20.8547;18-Dec-2026
+132849;INF179KA1D17;-;HDFC Corporate Bond Fund;Direct Plan;IDCW Option;21.6488;18-Dec-2026
+113071;INF179K01DD0;INF179K01DE8;HDFC Corporate Bond Fund;Regular Plan;Quarterly IDCW Option;10.5512;18-Dec-2026
+118986;INF179K01XB2;INF179K01XC0;HDFC Corporate Bond Fund;Direct Plan;Quarterly IDCW Option;10.456;18-Dec-2026
+ 
+ICICI Prudential Mutual Fund
+ 
+130947;INF109KA1I84;-;ICICI Prudential Corporate Bond Fund;;;14.9782;24-Apr-2020
+111988;INF109K01CR9;-;ICICI Prudential Corporate Bond Fund;;;10.1065;16-Sep-2022
+120695;INF109K013B8;-;ICICI Prudential Corporate Bond Fund;;;10.1008;16-Sep-2022
+120696;INF109K014B6;INF109K015B3;ICICI Prudential Corporate Bond Fund;;;12.1669;16-Sep-2022
+120692;INF109K016B1;-;ICICI Prudential Corporate Bond Fund;Direct Plan;Growth;33.7703;18-Dec-2026
+131152;INF109KA1N38;INF109KA1N20;ICICI Prudential Corporate Bond Fund;;;12.8827;16-Sep-2022
+120697;INF109K017B9;INF109K018B7;ICICI Prudential Corporate Bond Fund;Direct Plan;Monthly IDCW;10.2599;18-Dec-2026
+120694;INF109K019B5;INF109K012C8;ICICI Prudential Corporate Bond Fund;Direct Plan;Quarterly IDCW;15.6105;18-Dec-2026
+120693;INF109K010C2;INF109K011C0;ICICI Prudential Corporate Bond Fund;;;10.2332;16-Sep-2022
+111990;INF109K01SJ2;INF109K01CS7;ICICI Prudential Corporate Bond Fund;;;10.2243;16-Sep-2022
+111987;INF109K01CQ1;-;ICICI Prudential Corporate Bond Fund;Regular Plan;Growth;32.1366;18-Dec-2026
+131151;INF109KA1N12;INF109KA1N04;ICICI Prudential Corporate Bond Fund;;;12.6555;16-Sep-2022
+111991;INF109K01SK0;INF109K01CT5;ICICI Prudential Corporate Bond Fund;Regular Plan;Monthly IDCW;10.4140;18-Dec-2026
+111982;INF109K01CL2;-;ICICI Prudential Corporate Bond Fund;;;10.0277;24-Apr-2020
+111985;INF109K01CO6;-;ICICI Prudential Corporate Bond Fund;;;10.0770;04-Aug-2015
+111989;INF109K01SL8;INF109K01SM6;ICICI Prudential Corporate Bond Fund;;;10.3040;16-Sep-2022
+111992;INF109K01SN4;INF109K01SO2;ICICI Prudential Corporate Bond Fund;Regular Plan;Quarterly IDCW;11.2826;18-Dec-2026
+111976;INF109K01CF4;-;ICICI Prudential Corporate Bond Fund;;;10.0275;24-Apr-2020
+111978;INF109K01SF0;INF109K01CH0;ICICI Prudential Corporate Bond Fund;;;10.3041;24-Apr-2020
+111972;INF109K01CE7;-;ICICI Prudential Corporate Bond Fund;;;22.7853;24-Apr-2020
+111979;INF109K01QM0;INF109K01CI8;ICICI Prudential Corporate Bond Fund;;;10.3008;24-Apr-2020
+111980;INF109K01FQ4;INF109K01CJ6;ICICI Prudential Corporate Bond Fund;;;10.9335;24-Apr-2020
+111977;INF109K01SE3;INF109K01CG2;ICICI Prudential Corporate Bond Fund;;;10.2202;24-Apr-2020
+ 
+Nippon India Mutual Fund
+ 
+109472;-;INF204K01EG7;Nippon India Corporate Bond Fund;Regular Plan;DAILY IDCW Option;17.0876;18-Dec-2026
+118808;-;INF204K01C23;Nippon India Corporate Bond Fund;Direct Plan;DAILY IDCW Option;17.0881;18-Dec-2026
+125266;INF204KA1EO9;INF204KA1EP6;Nippon India Corporate Bond Fund;Direct Plan;IDCW Option;21.4359;18-Dec-2026
+118809;INF204K01C56;INF204K01C64;Nippon India Corporate Bond Fund;Direct Plan;MONTHLY IDCW Option;11.7934;18-Dec-2026
+118811;INF204K01C72;INF204K01C80;Nippon India Corporate Bond Fund;Direct Plan;QUARTERLY IDCW Option;12.1086;18-Dec-2026
+118812;INF204K01C31;INF204K01C49;Nippon India Corporate Bond Fund;Direct Plan;WEEKLY IDCW Option;17.0881;18-Dec-2026
+118807;INF204K01D63;-;Nippon India Corporate Bond Fund;Direct Plan;Bonus Option;48.2973;18-Dec-2026
+118814;INF204K01C15;-;Nippon India Corporate Bond Fund;Direct Plan;Growth Option;67.6482;18-Dec-2026
+100859;INF204KA12N8;-;Nippon India Corporate Bond Fund;Regular Plan;Bonus Option;45.7756;18-Dec-2026
+100856;INF204K01EF9;-;Nippon India Corporate Bond Fund;Regular Plan;Growth Option;64.0940;18-Dec-2026
+125267;INF204KA1EM3;INF204KA1EN1;Nippon India Corporate Bond Fund;Regular Plan;IDCW Option;20.5340;18-Dec-2026
+100857;INF204K01EJ1;INF204K01EK9;Nippon India Corporate Bond Fund;Regular Plan;MONTHLY IDCW Option;11.6588;18-Dec-2026
+100858;INF204K01EL7;INF204K01EM5;Nippon India Corporate Bond Fund;Regular Plan;QUARTERLY IDCW Option;11.9494;18-Dec-2026
+109473;INF204K01EH5;INF204K01EI3;Nippon India Corporate Bond Fund;Regular Plan;WEEKLY IDCW Option;17.0875;18-Dec-2026
+ 
+PGIM India Mutual Fund
+ 
+138317;INF223J01CY6;INF223J01CZ3;PGIM India Corporate Bond Fund;Regular Plan;Regular IDCW;10.3114;18-Dec-2026
+138329;INF223J01OM6;-;PGIM India Corporate Bond Fund;Direct Plan;Direct IDCW;15.9902;18-Dec-2026
+138330;INF223J01OO2;-;PGIM India Corporate Bond Fund;Direct Plan;Direct Growth;51.3515;18-Dec-2026
+138331;INF223J01OP9;-;PGIM India Corporate Bond Fund;Direct Plan;Direct IDCW;13.9031;18-Dec-2026
+138332;INF223J01OR5;INF223J01OS3;PGIM India Corporate Bond Fund;Direct Plan;Direct IDCW;12.6683;18-Dec-2026
+138318;INF223J01DB2;-;PGIM India Corporate Bond Fund;Regular Plan;Regular Growth;45.6253;18-Dec-2026
+138316;INF223J01DC0;INF223J01DD8;PGIM India Corporate Bond Fund;Regular Plan;Regular IDCW;11.8678;18-Dec-2026
+138323;INF223J01CQ2;-;PGIM India Corporate Bond Fund;;;21.588;21-Jan-2022
+138315;INF223J01DE6;INF223J01DF3;PGIM India Corporate Bond Fund;Regular Plan;Regular IDCW;11.1033;18-Dec-2026
+138336;INF223J01WZ1;-;PGIM India Corporate Bond Fund;;;24.9334;01-Aug-2016
+138324;INF223J01DA4;-;PGIM India Corporate Bond Fund;;;15.2260;01-Aug-2016
+138333;INF223J01WG1;-;PGIM India Corporate Bond Fund;;;13.2164;01-Aug-2016
+138334;INF223J01WF3;-;PGIM India Corporate Bond Fund;;;13.5688;24-May-2019
+ 
+SBI Mutual Fund
+ 
+146215;INF200KA1YR4;-;SBI Corporate Bond Fund;Direct Plan;Growth;17.1434;18-Dec-2026
+146212;INF200KA1YS2;INF200KA1YT0;SBI Corporate Bond Fund;Direct Plan;IDCW;16.1816;18-Dec-2026
+146216;INF200KA1YU8;INF200KA1YV6;SBI Corporate Bond Fund;Direct Plan;IDCW;16.6658;18-Dec-2026
+146207;INF200KA1YM5;-;SBI Corporate Bond Fund;Regular Plan;Growth;16.5420;18-Dec-2026
+146208;INF200KA1YN3;INF200KA1YO1;SBI Corporate Bond Fund;Regular Plan;IDCW;15.6115;18-Dec-2026
+146210;INF200KA1YP8;INF200KA1YQ6;SBI Corporate Bond Fund;Regular Plan;IDCW;16.0724;18-Dec-2026
+ 
+Sundaram Mutual Fund
+ 
+119628;-;INF903J01PD9;Sundaram Corporate Bond Fund;Direct Plan;IDCW (Income Distribution CUM Capital Withdrawal);13.0091;28-Jun-2024
+119621;INF903J01NR4;-;Sundaram Corporate Bond Fund;Direct Plan;GROWTH;44.4133;18-Dec-2026
+119624;INF903J01OW2;INF903J01OY8;Sundaram Corporate Bond Fund;Direct Plan;IDCW (Income Distribution CUM Capital Withdrawal);17.7706;27-Jun-2025
+119622;INF903J01NS2;INF903J01NT0;Sundaram Corporate Bond Fund;Direct Plan;IDCW (Income Distribution CUM Capital Withdrawal);17.9673;27-Jun-2025
+119631;INF903J01OX0;INF903J01OZ5;Sundaram Corporate Bond Fund;Direct Plan;IDCW (Income Distribution CUM Capital Withdrawal);18.5296;27-Jun-2025
+119630;INF903J01NU8;INF903J01NV6;Sundaram Corporate Bond Fund;Direct Plan;IDCW (Income Distribution CUM Capital Withdrawal);18.8314;18-Dec-2026
+100786;INF903J01HY2;INF903J01IC6;Sundaram Corporate Bond Fund;Regular Plan;IDCW (Income Distribution CUM Capital Withdrawal);18.1766;18-Dec-2026
+100785;INF903J01HX4;INF903J01IB8;Sundaram Corporate Bond Fund;Regular Plan;IDCW (Income Distribution CUM Capital Withdrawal);16.9548;27-Jun-2025
+100789;INF903J01HW6;-;Sundaram Corporate Bond Fund;Regular Plan;GROWTH;42.7948;18-Dec-2026
+100788;INF903J01IA0;INF903J01IE2;Sundaram Corporate Bond Fund;Regular Plan;IDCW (Income Distribution CUM Capital Withdrawal);17.9561;27-Jun-2025
+100787;INF903J01HZ9;INF903J01ID4;Sundaram Corporate Bond Fund;Regular Plan;IDCW (Income Distribution CUM Capital Withdrawal);17.6302;27-Jun-2025
+ 
+Tata Mutual Fund
+ 
+149361;INF277KA1224;-;Tata Corporate Bond Fund;Direct Plan;Growth Option;13.5093;18-Dec-2026
+149364;INF277KA1240;-;Tata Corporate Bond Fund;Direct Plan;IDCW Monthly Payout Option;13.5093;18-Dec-2026
+149357;-;INF277KA1273;Tata Corporate Bond Fund;Direct Plan;IDCW Monthly Reinvestment Option;13.5093;18-Dec-2026
+149355;INF277KA1232;-;Tata Corporate Bond Fund;Direct Plan;IDCW Periodic Payout Option;13.5093;18-Dec-2026
+149356;-;INF277KA1265;Tata Corporate Bond Fund;Direct Plan;IDCW Periodic Reinvestment Option;13.5093;18-Dec-2026
+149362;INF277KA1257;-;Tata Corporate Bond Fund;Direct Plan;IDCW Quarterly Payout Option;13.5093;18-Dec-2026
+149358;-;INF277KA1281;Tata Corporate Bond Fund;Direct Plan;IDCW Quarterly Reinvestment Option;13.5093;18-Dec-2026
+149351;INF277KA1299;-;Tata Corporate Bond Fund;Regular Plan;Growth Option;13.1294;18-Dec-2026
+149353;INF277KA1315;-;Tata Corporate Bond Fund;Regular Plan;IDCW Monthly Payout Option;13.1294;18-Dec-2026
+149363;-;INF277KA1349;Tata Corporate Bond Fund;Regular Plan;IDCW Monthly Reinvestment Option;13.1294;18-Dec-2026
+149360;INF277KA1307;-;Tata Corporate Bond Fund;Regular Plan;IDCW Periodic Payout Option;13.1294;18-Dec-2026
+149352;-;INF277KA1331;Tata Corporate Bond Fund;Regular Plan;IDCW Periodic Reinvestment Option;13.1294;18-Dec-2026
+149354;INF277KA1323;-;Tata Corporate Bond Fund;Regular Plan;IDCW Quarterly Payout Option;13.1294;18-Dec-2026
+149359;-;INF277KA1356;Tata Corporate Bond Fund;Regular Plan;IDCW Quarterly Reinvestment Option;13.1294;18-Dec-2026
+ 
+Trust Mutual Fund
+ 
+151320;INF0GCD01560;-;TRUSTMF CORPORATE BOND FUND;Direct Plan;Growth;1285.5325;18-Dec-2026
+151321;INF0GCD01586;INF0GCD01578;TRUSTMF CORPORATE BOND FUND;Direct Plan;Monthly IDCW;1187.3803;18-Dec-2026
+151322;INF0GCD01537;-;TRUSTMF CORPORATE BOND FUND;Regular Plan;Growth;1265.7193;18-Dec-2026
+151319;INF0GCD01552;INF0GCD01545;TRUSTMF CORPORATE BOND FUND;Regular Plan;Monthly IDCW;1165.7574;18-Dec-2026
+ 
+Union Mutual Fund
+ 
+ 
+Open Ended Schemes(Other Scheme - Index Funds)
+ 
+122639;INF879O01027;-;Parag Parikh Flexi Cap Fund;Direct Plan;Growth;96.5337;18-Dec-2026
+118989;INF179K01XQ0;-;HDFC Mid Cap Fund;Direct Plan;Growth Option;235.822;18-Dec-2026
+120503;INF846K01EW2;-;Axis ELSS- Tax Saver Fund;Direct Plan;Growth Option;120.0649;18-Dec-2026
+119551;INF209KA12Z1;INF209KA13Z9;Aditya Birla Sun Life Banking & PSU Debt Fund;Direct Plan;IDCW-Re-investment;107.5600;18-Dec-2026
+120716;INF789F01XA0;-;UTI Nifty 50 Index Fund;Direct Plan;Growth;181.2431;18-Dec-2026

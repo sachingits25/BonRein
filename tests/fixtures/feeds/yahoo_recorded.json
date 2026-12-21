@@ -1,0 +1,228 @@
+{
+ "recorded_at": "2026-12-21T08:34:11.104942+00:00",
+ "note": "Real Yahoo quotes recorded 2026-12-21; as_of preserved.",
+ "quotes": [
+  {
+   "symbol": "RELIANCE.NS",
+   "value": 1234.5999755859375,
+   "currency": "INR",
+   "as_of": "2026-12-21T14:03:59+05:30",
+   "fetched_at": "2026-12-21T08:34:07.263713+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": -21.4000244140625,
+   "change_pct": -1.7038235998457405,
+   "extra": {
+    "yahoo_symbol": "RELIANCE.NS",
+    "previous_close": 1256.0,
+    "exchange": "NSI",
+    "market": "NSE"
+   }
+  },
+  {
+   "symbol": "TCS.NS",
+   "value": 2504.0,
+   "currency": "INR",
+   "as_of": "2026-12-21T14:04:00+05:30",
+   "fetched_at": "2026-12-21T08:34:07.662656+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": -7.0,
+   "change_pct": -0.27877339705296694,
+   "extra": {
+    "yahoo_symbol": "TCS.NS",
+    "previous_close": 2511.0,
+    "exchange": "NSI",
+    "market": "NSE"
+   }
+  },
+  {
+   "symbol": "INFY.NS",
+   "value": 1113.300048828125,
+   "currency": "INR",
+   "as_of": "2026-12-21T14:04:00+05:30",
+   "fetched_at": "2026-12-21T08:34:08.100318+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": 6.4000244140625,
+   "change_pct": 0.5781935380704641,
+   "extra": {
+    "yahoo_symbol": "INFY.NS",
+    "previous_close": 1106.9000244140625,
+    "exchange": "NSI",
+    "market": "NSE"
+   }
+  },
+  {
+   "symbol": "USD/INR",
+   "value": 92.38500213623047,
+   "currency": "INR",
+   "as_of": "2026-12-21T08:33:52+00:00",
+   "fetched_at": "2026-12-21T08:34:08.347620+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": 0.09000396728515625,
+   "change_pct": 0.09751770851157573,
+   "extra": {
+    "yahoo_symbol": "INR=X",
+    "previous_close": 92.29499816894531,
+    "exchange": "CCY",
+    "market": "FX"
+   }
+  },
+  {
+   "symbol": "EUR/INR",
+   "value": 98.63410186767578,
+   "currency": "INR",
+   "as_of": "2026-12-21T08:33:37+00:00",
+   "fetched_at": "2026-12-21T08:34:08.618684+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": 0.170501708984375,
+   "change_pct": 0.17316217232518566,
+   "extra": {
+    "yahoo_symbol": "EURINR=X",
+    "previous_close": 98.4636001586914,
+    "exchange": "CCY",
+    "market": "FX"
+   }
+  },
+  {
+   "symbol": "GBP/INR",
+   "value": 117.91380310058594,
+   "currency": "INR",
+   "as_of": "2026-12-21T08:33:37+00:00",
+   "fetched_at": "2026-12-21T08:34:08.878661+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": 0.06240081787109375,
+   "change_pct": 0.05294872751823507,
+   "extra": {
+    "yahoo_symbol": "GBPINR=X",
+    "previous_close": 117.85140228271484,
+    "exchange": "CCY",
+    "market": "FX"
+   }
+  },
+  {
+   "symbol": "Nifty 50",
+   "value": 25577.69921875,
+   "currency": "INR",
+   "as_of": "2026-12-21T14:04:02+05:30",
+   "fetched_at": "2026-12-21T08:34:09.113372+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": -230.400390625,
+   "change_pct": -0.8927445031299601,
+   "extra": {
+    "yahoo_symbol": "^NSEI",
+    "previous_close": 25808.099609375,
+    "exchange": "NSI",
+    "market": "NSE"
+   }
+  },
+  {
+   "symbol": "Sensex",
+   "value": 83245.6796875,
+   "currency": "INR",
+   "as_of": "2026-12-21T13:49:02+05:30",
+   "fetched_at": "2026-12-21T08:34:09.400428+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": -666.5703125,
+   "change_pct": -0.7943659149885743,
+   "extra": {
+    "yahoo_symbol": "^BSESN",
+    "previous_close": 83912.25,
+    "exchange": "BSE",
+    "market": "NSE"
+   }
+  },
+  {
+   "symbol": "Bank Nifty",
+   "value": 63099.8515625,
+   "currency": "INR",
+   "as_of": "2026-12-21T14:04:02+05:30",
+   "fetched_at": "2026-12-21T08:34:09.720480+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": -885.296875,
+   "change_pct": -1.3835974388099583,
+   "extra": {
+    "yahoo_symbol": "^NSEBANK",
+    "previous_close": 63985.1484375,
+    "exchange": "NSI",
+    "market": "NSE"
+   }
+  },
+  {
+   "symbol": "India VIX",
+   "value": 13.635000228881836,
+   "currency": "INR",
+   "as_of": "2026-12-21T14:04:03+05:30",
+   "fetched_at": "2026-12-21T08:34:09.992057+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": 0.25750064849853516,
+   "change_pct": 1.9248787634135518,
+   "extra": {
+    "yahoo_symbol": "^INDIAVIX",
+    "previous_close": 13.3774995803833,
+    "exchange": "NSI",
+    "market": "NSE"
+   }
+  },
+  {
+   "symbol": "S&P 500",
+   "value": 7301.330078125,
+   "currency": "USD",
+   "as_of": "2026-12-18T16:40:32-05:00",
+   "fetched_at": "2026-12-21T08:34:10.247299+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": 103.2900390625,
+   "change_pct": 1.4349745000300511,
+   "extra": {
+    "yahoo_symbol": "^GSPC",
+    "previous_close": 7198.0400390625,
+    "exchange": "SNP",
+    "market": "US"
+   }
+  },
+  {
+   "symbol": "Nasdaq",
+   "value": 24888.1796875,
+   "currency": "USD",
+   "as_of": "2026-12-18T17:15:59-05:00",
+   "fetched_at": "2026-12-21T08:34:10.501674+00:00",
+   "source": "Yahoo Finance",
+   "kind": "delayed",
+   "change": 464.765625,
+   "change_pct": 1.9029510936131022,
+   "extra": {
+    "yahoo_symbol": "^IXIC",
+    "previous_close": 24423.4140625,
+    "exchange": "NIM",
+    "market": "US"
+   }
+  },
+  {
+   "symbol": "GOLD/INR per g",
+   "value": 10878.231555186063,
+   "currency": "INR",
+   "as_of": "2026-12-21T03:24:01-05:00",
+   "fetched_at": "2026-12-21T08:34:11.104942+00:00",
+   "source": "Yahoo Finance (derived)",
+   "kind": "delayed",
+   "change": -56.7616274913089,
+   "change_pct": -0.5190824223029935,
+   "extra": {
+    "usd_per_oz": 3662.39990234375,
+    "usd_inr": 92.38500213623047,
+    "formula": "GC=F * USDINR / 31.1034768",
+    "market": "COMEX",
+    "note": "International reference; Indian retail adds duty + GST."
+   }
+  }
+ ]
+}

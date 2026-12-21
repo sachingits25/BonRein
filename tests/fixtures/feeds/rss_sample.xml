@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC RSS sample for Bonrein tests; not a real publisher feed. -->
+<rss version="2.0">
+  <channel>
+    <title>Sample Markets Wire</title>
+    <link>https://example.com/markets</link>
+    <description>Synthetic market headlines</description>
+    <item>
+      <title>Nifty ends higher as banks gain (sample)</title>
+      <link>https://example.com/markets/nifty-ends-higher</link>
+      <description>Benchmark indices closed higher led by banking stocks.</description>
+      <pubDate>Mon, 21 Dec 2026 10:05:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Rupee steady against dollar (sample)</title>
+      <link>https://example.com/markets/rupee-steady</link>
+      <description>The rupee traded in a narrow range.</description>
+      <pubDate>Mon, 21 Dec 2026 15:40:00 +0530</pubDate>
+    </item>
+    <item>
+      <title>Item with no date is dropped</title>
+      <link>https://example.com/markets/no-date</link>
+    </item>
+  </channel>
+</rss>

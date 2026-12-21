@@ -99,3 +99,17 @@ def test_wrong_codes_rate_limited(client):
     client.post("/api/me/lock", headers=H)
     codes = [client.post("/api/me/login/totp", json={"code": "000000"}, headers=H).status_code for _ in range(7)]
     assert codes[-1] == 429
+
+
+def test_import_twice_no_duplicates_and_total_to_the_rupee(client):
+    from pathlib import Path
+    sign_up(client)
+    a = client.post("/api/me/accounts", json={"kind": "bank", "name": "HDFC", "opening": "10000"}, headers=H).json()["id"]
+    data = (Path(__file__).parent / "fixtures" / "importers" / "hdfc_statement.csv").read_bytes()
+    r1 = client.post(f"/api/me/import/{a}", files={"file": ("hdfc.csv", data, "text/csv")}, headers=H).json()
+    r2 = client.post(f"/api/me/import/{a}", files={"file": ("hdfc.csv", data, "text/csv")}, headers=H).json()
+    assert (r1["added"], r2["added"], r2["skipped_duplicates"]) == (5, 0, 5)
+    # hand check against the statement's own summary: opening 10,000.00 - 3,749.99 + 51,250.50 = 57,500.51
+    assert r2["balance_paise"] == 5750051
+    bad = client.post(f"/api/me/import/{a}", files={"file": ("x.pdf", b"%PDF-garbage", "application/pdf")}, headers=H)
+    assert bad.status_code == 400 and "Traceback" not in bad.text
