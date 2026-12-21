@@ -74,6 +74,20 @@ def reasons(model, rows: pd.DataFrame, k: int = 3) -> list[list[dict]]:
     return out
 
 
+def calibration(o: pd.DataFrame, bins: int = 10) -> list[dict]:
+    """What the up-chance really meant on the final test: stocks split into 10 equal groups by the chance the model gave,
+    with how often each group really rose. Reporting only; nothing is tuned on it (the test was already opened)."""
+    o = o[["p", "y"]].dropna()
+    if len(o) < bins * 500:
+        return []
+    g = pd.qcut(o["p"].rank(method="first"), bins, labels=False)
+    out = []
+    for _, d in o.groupby(g):
+        out.append({"lo": float(d["p"].min()), "hi": float(d["p"].max()), "said": float(d["p"].mean()),
+                    "rose": float((d["y"] > 0).mean()), "n": int(len(d))})
+    return out
+
+
 def _track_record() -> dict:
     f = OUT / "final_test.json"
     if not f.exists():
@@ -90,7 +104,20 @@ def _track_record() -> dict:
                  "range80_holds_pct": round(q["coverage80"] * 100, 1), "median_miss_pct": q["median_miss_pct"],
                  "no_change_miss_pct": q["no_change_miss_pct"], "n": d.get("n"),
                  "markets": len(s.get("by_market", {})), "period": "2020-2026", "kind": "sealed final test"}
+        f = OUT / f"final_h{h}.parquet"
+        if f.exists():
+            tr[h]["calibration"] = calibration(pd.read_parquet(f, columns=["p", "y"]))
     return tr
+
+
+def refresh_meta() -> None:
+    """Rewrite the track record in forecast_meta.json without retraining (`python -m quant meta`)."""
+    f = OUT / "forecast_meta.json"
+    meta = json.loads(f.read_text())
+    meta["track_record"] = _track_record()
+    f.write_text(json.dumps(meta, indent=1))
+    for h, r in meta["track_record"].items():
+        print(h, [(round(c["said"] * 100), round(c["rose"] * 100)) for c in r.get("calibration", [])])
 
 
 def train():

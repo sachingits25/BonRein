@@ -133,7 +133,8 @@
     const f = st.f, h = st.f.horizons[String(d.p_from)];
     const sure = Math.abs(d.p_up - 0.5) < 0.04 ? "close to a coin toss" : Math.abs(d.p_up - 0.5) < 0.08 ? "a slight lean" : "a lean";
     return `On ${dWords(d.date)}, ${f.name} will most likely be between ${fmt(d.low, f)} and ${fmt(d.high, f)}. ` +
-           `Chance it ends higher than the last close: ${Math.round(d.p_up * 100)} in 100, ${sure}` + (h?.record?.beats_best_rule === false ? ", and the model's up-or-down call has not beaten a simple rule." : ".");
+           `Chance it ends higher than the last close: ${Math.round(d.p_up * 100)} in 100, ${sure}` + (h?.record?.beats_best_rule === false ? ", and the model's up-or-down call has not beaten a simple rule." : ".")
+           + (h?.p_up_came_true != null ? ` When it gave a chance like this before, on markets it had never seen, the price rose ${Math.round(h.p_up_came_true * 100)} times in 100.` : "");
   }
 
   function explain() {

@@ -146,7 +146,8 @@ def build(ticker: str, name: str | None = None) -> dict:
         lo, mid, hi = (last * math.exp(float(r[f"q{a}_{h}"])) for a in (10, 50, 90))
         rec = tr.get(str(h), {})
         why = json.loads(r[f"why{h}"]) if isinstance(r[f"why{h}"], str) else []
-        hz[str(h)] = {"p_up": p, "base_rate": base, "low": lo, "mid": mid, "high": hi, "reasons": why, "record": rec,
+        cal = _calibrated(rec.get("calibration"), p)
+        hz[str(h)] = {"p_up": p, "p_up_came_true": cal["rose"] if cal else None, "base_rate": base, "low": lo, "mid": mid, "high": hi, "reasons": why, "record": rec,
                       "sentences": sentences(nm, h, str(dates[h - 1].date()), p, base, lo, mid, hi, last, sym, sigma, why, rec, mk)}
     hist_d, hist_c = _history(ticker)
     return {"ticker": ticker, "name": nm, "market": mk, "currency_symbol": sym, "last_price": last, "as_of": str(asof.date()),
@@ -154,6 +155,14 @@ def build(ticker: str, name: str | None = None) -> dict:
             "trained": meta.get("trained"), "models": meta.get("chosen"),
             "method": "LightGBM direction model pulled toward the base rate, and LightGBM quantile ranges with conformal widening, "
                       "trained on 23 markets; ranges between 1, 5 and 20 days are interpolated."}
+
+
+def _calibrated(cal, p, slack=0.005):
+    """The final-test group whose chances included p. Outside what the model ever said in testing: None (no evidence)."""
+    for c in cal or []:
+        if c["lo"] - slack <= p <= c["hi"] + slack:
+            return c
+    return None
 
 
 def _date_words(iso: str) -> str:
@@ -168,6 +177,17 @@ def sentences(nm, h, date, p, base, lo, mid, hi, last, sym, sigma, why, rec, mk)
     n = round(p * 100)
     out["sure"] = (f"{n} in 100 chance it ends higher: {sureness(p)}. "
                    f"For comparison, any stock in these markets ended higher {round(base * 100)} times in 100 over {days}.")
+    cal = (rec or {}).get("calibration") or []
+    c = _calibrated(cal, p)
+    if cal and not c:
+        out["sure"] += (f" In testing it never gave a chance this {'low' if p < cal[0]['lo'] else 'high'} "
+                        f"(its chances ran from {round(cal[0]['lo'] * 100)} to {round(cal[-1]['hi'] * 100)} in 100), "
+                        "so there is no record of how a chance like this turns out.")
+    if c:
+        said, rose = round(c["said"] * 100), round(c["rose"] * 100)
+        out["sure"] += (f" When it said about {said} in 100 on markets it had never seen (2020-2026), the price really rose "
+                        f"{rose} times in 100" + (", so read this chance as a little too hopeful." if said - rose >= 2 else
+                                                  ", so read this chance as a little too gloomy." if rose - said >= 2 else ", about right."))
     a, m, b = (10000 * x / last for x in (lo, mid, hi))
     fx = "" if mk == "IN" else f" (if the rupee's value against the {'dollar' if sym == '$' else 'local currency'} stays the same)"
     out["money"] = (f"₹10,000 put in today would most likely be about {_rs(m)} after {days}{fx}, "

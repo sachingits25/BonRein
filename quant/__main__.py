@@ -155,6 +155,9 @@ if __name__ == "__main__":
         cmd_experiments(sys.argv[2:])
     elif cmd == "walkforward":
         cmd_walkforward()
+    elif cmd == "meta":
+        from .production import refresh_meta
+        refresh_meta()
     elif cmd == "final":
         cmd_final()
     elif cmd == "train":
