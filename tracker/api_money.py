@@ -324,3 +324,32 @@ async def preview(request: Request, file: UploadFile = File(...), password: str 
             "holdings": [{"scheme": h.scheme, "value_paise": h.value_paise, "units": str(h.units) if h.units is not None else None}
                          for h in res.holdings],
             "stored": False}
+
+
+# ------------------------------------------------------------------ tax (estimate; amounts go in the body, never the URL)
+class TaxIn(BaseModel):
+    salary: str | None = Field(default=None, max_length=24)
+    other_income: str | None = Field(default=None, max_length=24)
+    c80: str | None = Field(default=None, max_length=24)
+    d80: str | None = Field(default=None, max_length=24)
+    nps: str | None = Field(default=None, max_length=24)
+
+
+def _fy(today: date | None = None) -> tuple[str, str]:
+    t = today or date.today()
+    y = t.year if t.month >= 4 else t.year - 1
+    return f"{y}-04-01", f"{y + 1}-03-31"
+
+
+@router.post("/tax")
+def tax_estimate(body: TaxIn, v: Vault = Depends(ready)):
+    from . import tax as T
+    a, b = _fy()
+    seen = T.from_vault(v, a, b)
+    sal = _money(body.salary, "salary") if body.salary else seen["salary_paise"]
+    oth = _money(body.other_income, "other income") if body.other_income else seen["other_income_paise"]
+    c80 = _money(body.c80, "80C") if body.c80 else seen["c80_guess_paise"]
+    est = T.estimate(sal, c80, _money(body.d80, "80D") if body.d80 else 0, _money(body.nps, "NPS") if body.nps else 0, oth)
+    v.log("read", "tax estimate")
+    return {**est, "inputs": {"salary_paise": sal, "other_income_paise": oth, "c80_paise": c80}, "from_vault": seen,
+            "fy": f"{a[:4]}-{b[2:4]}", "fy_so_far": True}

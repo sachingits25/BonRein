@@ -107,3 +107,11 @@ def test_preview_needs_no_sign_in_and_stores_nothing(client):
     assert not (client.tmp / "v.db").exists()                       # nothing written
     # CSRF still applies
     assert client.post("/api/me/preview", files={"file": ("s.csv", io.BytesIO(csv), "text/csv")}).status_code == 403
+
+
+def test_tax_estimate_takes_amounts_in_the_body(client):
+    sign_up(client)
+    assert client.post("/api/me/tax", json={}).status_code == 403
+    r = client.post("/api/me/tax", json={"salary": "15,00,000"}, headers=H).json()
+    assert r["new"]["tax_paise"] == 97_500 * 100 and r["lower"] in ("new", "old")
+    assert client.post("/api/me/tax", json={"salary": "lots"}, headers=H).status_code == 400

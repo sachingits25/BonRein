@@ -611,6 +611,15 @@ function renderPlan() {
         <ul class="lst">${j.entries.slice(0, 8).map((e) => `<li><span class="nm">${e.decision === "up" ? "▲" : "▼"} ${esc(e.ticker)}</span><span class="v">${e.status === "scored" ? (e.you_right ? "✓ right" : "✕ wrong") : esc(e.status === "waiting" ? "waiting" : "no price")}</span>
           <span class="sub">${esc(dfmt(e.created))} → ${esc(dfmt(e.due))}${e.status === "scored" ? ` · moved ${pctTxt(e.move_pct)}` : ""}${e.reason ? ` · “${esc(e.reason)}”` : ""}</span></li>`).join("") || `<li class="quiet">No calls yet.</li>`}</ul>
       </section>
+      <section class="card c12" aria-label="Income tax estimate"><div class="card-h"><h2>Income tax this year (estimate)</h2><small id="tax-year"></small></div>
+        <form id="taxf" class="row" autocomplete="off">
+          <label class="f">Yearly salary (₹)<input name="salary" inputmode="decimal"></label>
+          <label class="f">Other income (₹)<input name="other_income" inputmode="decimal"></label>
+          <label class="f">80C: PPF, ELSS, EPF, LIC (₹)<input name="c80" inputmode="decimal"></label>
+          <label class="f">80D: health insurance (₹)<input name="d80" inputmode="decimal"></label>
+          <label class="f">NPS 80CCD(1B) (₹)<input name="nps" inputmode="decimal"></label>
+          <button class="btn solid" type="submit">Work it out</button></form>
+        <div id="tax-out" aria-live="polite"></div></section>
       <section class="card c12" aria-label="Privacy and security"><h2>Privacy & security</h2>
         <div class="grid" style="margin-top:6px">
           <div class="c4"><h3>On this screen</h3><p><label><input type="checkbox" id="pv-hide" ${S.hide ? "checked" : ""}> Hide amounts <span class="kbd">H</span></label></p>
@@ -624,6 +633,7 @@ function renderPlan() {
       </section>
     </div></div>`;
   $("#add-g").addEventListener("click", goalDialog);
+  wireTax();
   $$(".rm").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove it?")) return; try { await req("DELETE", `/api/me/${b.dataset.t}/${b.dataset.id}`); load("plan", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
   $("#jf").addEventListener("submit", async (e) => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
@@ -635,6 +645,24 @@ function renderPlan() {
   $$(".out").forEach((b) => b.addEventListener("click", async () => { try { await req("DELETE", `/api/me/devices/${b.dataset.id}`); load("plan", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
   $("#add-pk").addEventListener("click", async () => { try { await registerPasskey(); toast("Passkey added"); load("plan", true); } catch (e) { toast("⚠ " + esc(e.message)); } });
   $("#add-totp")?.addEventListener("click", () => totpDialog());
+}
+function wireTax() {
+  const f = $("#taxf"), out = $("#tax-out");
+  const show = (t) => {
+    $("#tax-year").textContent = `${t.year} rules · FY ${t.fy}`;
+    const col = (r, name) => `<div class="c6"><h3>${name}${t.lower === r.regime ? " · lower" : ""}</h3>
+      <p><span class="num" style="font-size:26px;font-weight:800">${rs(r.tax_paise, { whole: true })}</span> <span class="quiet">tax incl. 4% cess</span></p>
+      <small class="quiet">Taxable ${rs(r.taxable_paise, { whole: true })} after ${rs(r.deductions_paise, { whole: true })} of deductions</small></div>`;
+    out.innerHTML = `<div class="grid" style="margin-top:12px">${col(t.new, "New regime")}${col(t.old, "Old regime")}</div>
+      <p class="note"><b>The ${t.lower} regime is lower by ${rs(t.saving_paise, { whole: true })}.</b>${t.c80_room_paise && t.lower === "old" ? ` You have ${rs(t.c80_room_paise, { whole: true })} of 80C room left.` : ""}</p>
+      <p class="quiet"><small>${t.notes.map(esc).join(" ")} Pre-filled from your ${esc(t.from_vault.source.toLowerCase())}; change any box and work it out again.</small></p>`;
+  };
+  const run = async (body) => { try { const t = await post("/api/me/tax", body); show(t);
+      for (const [k, p] of [["salary", t.inputs.salary_paise], ["other_income", t.inputs.other_income_paise], ["c80", t.inputs.c80_paise]])
+        if (!f.elements[k].value && p) f.elements[k].value = (p / 100).toFixed(0);
+    } catch (e) { if (!(e instanceof Locked)) out.innerHTML = `<p class="note err">${esc(e.message)}</p>`; } };
+  f.addEventListener("submit", (e) => { e.preventDefault(); run(Object.fromEntries([...new FormData(f)].filter(([, v]) => v))); });
+  run({});
 }
 function goalDialog() {
   formDialog("Add a goal", `
