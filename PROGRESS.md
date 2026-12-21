@@ -6,6 +6,7 @@ Read MISSION.md, PLAN.md (ticks + Status), DECISIONS.md (Mission section), REPOR
 - 2026-12-21: attack review done (2 holes fixed + tests); quant train (2,654 forecasts, 23 markets); World View forecast card; beginner review explained it correctly; fixes: horizon sync, exchange holidays, rounding, wording, phone CSS.
 - 2026-12-21 (s3): insurance policies view (cover, yearly premiums, renewals, cash value in net worth, premiums in forward budget); 390 -> 413 tests. Phone widths: /me Invest 444 -> 390 px, IB landing 1284 -> 390, World View 510 -> 390 (forecast card open: 390). Quick add: Add button off-row -> one row on desktop. Shots: _backup/shots_ins
 - 2026-12-21 (s3): design pass: IB suite + World View on mission palette (charts validated with dataviz validator, both modes); shots _backup/shots_ib_before vs _after. Honesty: World View pill said LIVE with markets closed -> LIVE/MARKETS CLOSED/STALE; stock note by trade age. 413 -> 415 tests.
+- Round 'messy data' (s3): 9 messy statements, 3 imported wrong (decimal comma read 100x, dated Total line counted, US dates half-flipped) -> 0 wrong, each with a warning; 415 -> 422 tests.
 - NEXT: improvement rounds (beginner, banker, attacker, slow phone, messy data, model accuracy, speed, accessibility, first-time setup, missing tests); design pass on IB pages.
 - OLD NEXT (done): re-check World View phone width (last fix: #trail overflow, unverified); rerun full suite when CPU idle (one timing test flaked during training); insurance view; design pass on IB pages; improvement rounds.
 
