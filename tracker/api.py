@@ -13,7 +13,7 @@ import threading
 from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 
 from .auth import Auth
@@ -241,7 +241,9 @@ MAX_UPLOAD = 20 * 1024 * 1024
 
 
 @router.post("/import/{account_id}")
-async def import_file(account_id: int, file: UploadFile = File(...), password: str | None = None, v: Vault = Depends(unlocked)):
+async def import_file(account_id: int, file: UploadFile = File(...), password: str | None = Form(default=None, max_length=128),
+                      v: Vault = Depends(unlocked)):
+    # The file's password arrives in the form body, never the URL, so it can't end up in an access log or history.
     import hashlib
 
     from . import importers

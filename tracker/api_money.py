@@ -6,8 +6,8 @@ import threading
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from pydantic import BaseModel, Field, field_validator
 
 from . import ledger as L
 from .api import MAX_UPLOAD, csrf, unlocked
@@ -108,11 +108,18 @@ def categories(v: Vault = Depends(ready)):
 class HoldingIn(BaseModel):
     account_id: int
     kind: str = Field(pattern="^(demat|mf|gold)$")
-    symbol: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9.\-^&_ /]+$")
+    symbol: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9.\-^&_ ]+$")   # no "/" (and ".." refused below)
     name: str | None = Field(default=None, max_length=120)
     units: str = Field(max_length=24)
     cost: str | None = Field(default=None, max_length=24)
     asset_class: str | None = Field(default=None, pattern="^(equity|debt|gold)$")
+
+    @field_validator("symbol")
+    @classmethod
+    def _no_dotdot(cls, v: str) -> str:
+        if ".." in v:
+            raise ValueError("symbol may not contain '..'")
+        return v
 
 
 @router.get("/holdings")
@@ -262,7 +269,7 @@ def _price_on(ticker: str, d: date) -> float | None:
     """Close on the first trading day on/after d, from the local cache (journal scoring never needs live data)."""
     from .pricing import PRICES
     p = PRICES / f"{ticker.replace('^', 'IDX_')}.parquet"
-    if not p.exists():
+    if not p.resolve().is_relative_to(PRICES.resolve()) or not p.exists():
         return None
     import pandas as pd
     c = pd.read_parquet(p)
@@ -290,7 +297,7 @@ def add_journal(body: JournalIn, v: Vault = Depends(ready)):
 
 # ------------------------------------------------------------------ preview (no sign-in, nothing stored)
 @router.post("/preview")
-async def preview(request: Request, file: UploadFile = File(...), password: str | None = None):
+async def preview(request: Request, file: UploadFile = File(...), password: str | None = Form(default=None, max_length=128)):
     """Read one statement in memory and show what it says. Nothing is written to disk or kept after the reply."""
     csrf(request)
     from . import importers

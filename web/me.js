@@ -418,7 +418,7 @@ async function importFile(inp) {
       if (/password/i.test(e.message)) {
         const pw = prompt("This file is password-protected. Type its password (used once, never stored):");
         if (!pw) throw e;
-        r = await req("POST", `/api/me/import/${inp.dataset.a}?password=${encodeURIComponent(pw)}`, fd, true);
+        fd.append("password", pw); r = await req("POST", `/api/me/import/${inp.dataset.a}`, fd, true);
       } else throw e;
     }
     toast(`${r.added} added · ${r.skipped_duplicates} already there${r.holdings ? ` · ${r.holdings} funds` : ""}${r.warnings.length ? " · " + esc(r.warnings[0]) : ""}`, 6000);
@@ -721,9 +721,9 @@ function wireTry() {
 async function preview(file, password) {
   const box = $("#try");
   box.innerHTML = `<h2>Reading ${esc(file.name)}…</h2>${skel(220)}`;
-  const fd = new FormData(); fd.append("file", file);
+  const fd = new FormData(); fd.append("file", file); if (password) fd.append("password", password);
   try {
-    const p = await req("POST", "/api/me/preview" + (password ? `?password=${encodeURIComponent(password)}` : ""), fd, true);
+    const p = await req("POST", "/api/me/preview", fd, true);
     const maxC = Math.max(1, ...p.categories.map((c) => c.paise));
     const net = p.in_paise - p.out_paise;
     box.innerHTML = `<div class="card-h"><h2>${esc(p.source)}</h2><button class="btn ghost sm" type="button" id="try-again">Try another file</button></div>

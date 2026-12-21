@@ -115,3 +115,26 @@ def test_tax_estimate_takes_amounts_in_the_body(client):
     r = client.post("/api/me/tax", json={"salary": "15,00,000"}, headers=H).json()
     assert r["new"]["tax_paise"] == 97_500 * 100 and r["lower"] in ("new", "old")
     assert client.post("/api/me/tax", json={"salary": "lots"}, headers=H).status_code == 400
+
+
+def test_file_password_never_travels_in_the_url(client):
+    """Security review finding: a statement password in ?password= ends up in access logs. It must be a form field."""
+    spec = client.app.openapi()
+    for path in ("/api/me/preview", "/api/me/import/{account_id}"):
+        params = spec["paths"][path]["post"].get("parameters", [])
+        assert not any(p["name"] == "password" and p["in"] == "query" for p in params), path
+
+
+def test_symbols_cannot_reach_outside_the_price_cache(client, tmp_path, monkeypatch):
+    """Security review finding: a holding symbol like ../x read parquet files outside data/prices."""
+    sign_up(client)
+    d = client.post("/api/me/accounts", json={"kind": "demat", "name": "B"}, headers=H).json()["id"]
+    for bad in ("../_evil", "..\\x", "a/b", "....//x"):
+        r = client.post("/api/me/holdings", json={"account_id": d, "kind": "demat", "symbol": bad, "units": "1"}, headers=H)
+        assert r.status_code == 422, bad
+    import pandas as pd
+    from tracker import pricing
+    (tmp_path / "prices").mkdir()
+    pd.DataFrame({"Close": [424242.0]}, index=pd.to_datetime(["2026-12-18"])).to_parquet(tmp_path / "_evil.parquet")
+    monkeypatch.setattr(pricing, "PRICES", tmp_path / "prices")
+    assert pricing._cache_close("../_evil") is None

@@ -27,7 +27,7 @@ def _label(q: Quote, now: datetime) -> Price:
 def _cache_close(symbol: str) -> Quote | None:
     """Last close from the local cache (End of day). Used when the network feed is off or down."""
     p = PRICES / f"{symbol.replace('^', 'IDX_')}.parquet"
-    if not p.exists():
+    if not p.resolve().is_relative_to(PRICES.resolve()) or not p.exists():   # a symbol can never reach outside the cache
         return None
     try:
         import pandas as pd
