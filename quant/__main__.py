@@ -111,17 +111,30 @@ def _print_h(h, rep):
 
 
 def cmd_final():
-    if LOCK.exists():
-        print(f"The final test was already opened on {json.loads(LOCK.read_text())['opened']}. Results (not recomputed):")
-        rep = json.loads((OUT / "final_test.json").read_text())
-        for h, r in rep["horizons"].items():
-            _print_h(int(h), r)
-        return
-    dev, sealed = dev_panel(), cached("sealed", SEALED_MARKETS)
+    """Open the sealed test once. Results are saved after every horizon, so a crash
+    part-way can be resumed, but only with the exact models that were locked in."""
+    final = OUT / "final_test.json"
     ch = chosen()
-    LOCK.write_text(json.dumps({"opened": time.strftime("%Y-%m-%d %H:%M"), "chosen": ch}))
-    report = {"chosen": ch, "train_markets": list(DEV_MARKETS), "test_markets": list(SEALED_MARKETS), "gap_days": ev.GAP_DAYS, "horizons": {}}
+    if LOCK.exists():
+        lock = json.loads(LOCK.read_text())
+        report = json.loads(final.read_text()) if final.exists() else None
+        if report and len(report["horizons"]) == len(HORIZONS):
+            print(f"The final test was already opened on {lock['opened']}. Results (not recomputed):")
+            for h, r in report["horizons"].items():
+                _print_h(int(h), r)
+            return
+        if lock["chosen"] != ch:
+            sys.exit("The final test was opened with different models; it cannot be rerun with new ones.")
+        print(f"Resuming the final test opened on {lock['opened']} (same models).")
+    else:
+        LOCK.write_text(json.dumps({"opened": time.strftime("%Y-%m-%d %H:%M"), "chosen": ch}))
+        report = None
+    report = report or {"chosen": ch, "train_markets": list(DEV_MARKETS), "test_markets": list(SEALED_MARKETS),
+                        "gap_days": ev.GAP_DAYS, "horizons": {}}
+    dev, sealed = dev_panel(), cached("sealed", SEALED_MARKETS)
     for h in HORIZONS:
+        if str(h) in report["horizons"]:
+            continue
         c = ch[str(h)]
         o = ev.run(dev, sealed, FINAL_PERIODS, h, direction=EXPERIMENTS[c["direction"]][1], ranges=EXPERIMENTS[c["ranges"]][1])
         o.to_parquet(OUT / f"final_h{h}.parquet")
@@ -130,8 +143,8 @@ def cmd_final():
                                                      "always_up": ev.baseline_scores(g)["always_up"],
                                                      "coverage80": ev.range_scores(g)["coverage80"]} for mk, g in o.groupby("mk")}
         report["horizons"][str(h)] = rep
+        final.write_text(json.dumps(report, indent=1, default=float))
         _print_h(h, rep)
-    (OUT / "final_test.json").write_text(json.dumps(report, indent=1, default=float))
 
 
 if __name__ == "__main__":
