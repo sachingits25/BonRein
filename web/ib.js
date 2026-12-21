@@ -530,8 +530,26 @@ function themeFig(fig) {
   return { data, colorway: P.series };
 }
 
+/* Plotly is 4.7 MB (1.4 MB gzipped): load it the first time a chart is drawn, not with every page. */
+let plotlyP = null;
+function ensurePlotly() {
+  if (window.Plotly) return Promise.resolve(window.Plotly);
+  plotlyP ||= new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "/vendor/plotly.min.js"; s.onload = () => ok(window.Plotly);
+    s.onerror = () => { plotlyP = null; fail(new Error("Charts could not load")); };
+    document.head.appendChild(s);
+  });
+  return plotlyP;
+}
 function drawChart(el, fig) {
   el._fig = fig;
+  if (!window.Plotly) {
+    el.innerHTML = `<div class="muted" style="padding:24px"><span class="spinner"></span> Loading chart…</div>`;
+    ensurePlotly().then(() => { el.innerHTML = ""; if (el.isConnected && el._fig === fig) drawChart(el, fig); })
+      .catch((e) => { el.innerHTML = `<div class="muted" style="padding:24px">${esc(e.message)}. The numbers in the tables below are complete.</div>`; });
+    return;
+  }
   const tf = themeFig(fig);
   const lay = Object.assign({}, fig.layout || {}, { autosize: true, colorway: tf.colorway });
   const th = themeLayout();

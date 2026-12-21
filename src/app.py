@@ -400,6 +400,25 @@ async def lifespan(_):
 app = FastAPI(title="yfinance", lifespan=lifespan)
 
 
+class StaticGzip:
+    """Gzip only the site's own files (/static, /vendor): plotly.min.js is 4.7 MB raw, ~1.4 MB gzipped, and a slow
+    phone waited ~30 s for it. API responses are never compressed here, so no secret-bearing JSON is exposed to
+    compression side channels (BREACH-style)."""
+
+    def __init__(self, app):
+        from starlette.middleware.gzip import GZipMiddleware
+        self.app, self.gz = app, GZipMiddleware(app, minimum_size=1024, compresslevel=6)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"].startswith(("/static/", "/vendor/")):
+            await self.gz(scope, receive, send)
+        else:
+            await self.app(scope, receive, send)
+
+
+app.add_middleware(StaticGzip)
+
+
 @app.middleware("http")
 async def no_stale_pages(request, call_next):
     """Pages, scripts and styles are revalidated on every load, so an update shows without a hard refresh.
@@ -408,6 +427,8 @@ async def no_stale_pages(request, call_next):
     p = request.url.path
     if not p.startswith(("/api/", "/vendor/")):
         resp.headers["Cache-Control"] = "no-cache"
+    elif p.startswith("/vendor/") and resp.status_code == 200:
+        resp.headers["Cache-Control"] = "public, max-age=604800"     # third-party bundles change only on upgrade
     return resp
 app.include_router(ib_router)
 from tracker.api import router as me_router  # noqa: E402  personal tracker (encrypted vault)
