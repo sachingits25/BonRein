@@ -620,7 +620,9 @@ function ago(iso) {
   const m = Math.round((Date.now() - t) / 60000);
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 }
-const newsImg = (n, c = "") => n.img ? `<img class="nimg ${c}" src="${esc(n.img)}" alt="" loading=lazy referrerpolicy=no-referrer onerror="this.remove()">` : "";
+const newsImg = (n, c = "") => n.img ? `<img class="nimg ${c}" src="${esc(n.img)}" alt="" loading=lazy referrerpolicy=no-referrer>` : "";
+// broken thumbnails disappear (one listener instead of inline onerror, so the strict Content-Security-Policy holds)
+document.addEventListener("error", (e) => { if (e.target?.classList?.contains("nimg")) e.target.remove(); }, true);
 const newsTag = (n) => n.t && !n.t.startsWith("^") && inUniverse(n.t) ? `<span class=tag2 data-open="${esc(n.t)}">${esc(n.t.replace(".NS", ""))} ↗</span>` : "";
 async function loadNews() {
   try {
