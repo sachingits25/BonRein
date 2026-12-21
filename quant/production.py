@@ -32,7 +32,7 @@ WORDS = {
     "vol_ratio": ("swings growing", "swings shrinking"), "ma20": ("above its 1-month average", "below its 1-month average"),
     "ma50": ("above its 2-month average", "below its 2-month average"), "ma200": ("above its 10-month average", "below its 10-month average"),
     "dd250": ("near its 1-year high", "far below its 1-year high"), "rsi14": ("many up days lately", "many down days lately"),
-    "beta": ("moves more than the market", "moves less than the market"), "age": ("long history", "recently listed"),
+    "beta": ("moves more than the market", "moves less than the market"), "age": ("listed for many years", "listed only recently"),
     "updays20": ("more up days than down this month", "more down days than up this month"),
     "volsurge": ("trading volume jumped", "trading volume dried up"), "dollarvol": ("heavily traded", "thinly traded"),
     "max20": ("had a big one-day jump this month", "no big jumps this month"),
