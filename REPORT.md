@@ -7,9 +7,9 @@
 - Range: the real price lands inside the 80% range **79-81% of the time** at every horizon. **Trust the range.**
 - Typical miss: 1.6% / 3.7% / 7.7% at 1 / 5 / 20 days. On a Rs 1,000 stock that is **Rs 16 / 37 / 77**, no better than assuming no change.
 
-**Proven:** 413 tests pass. Net worth matches a hand-totalled household to the paisa. Importing the same statement twice adds 0 duplicates. Every number says Live, Delayed, End of day, Stale, No data or Your entry, and a dead feed never looks live. The vault is AES-256 (SQLCipher) with its key in Windows Credential Manager. An outside attack review found 2 holes; both are fixed and tested. A "never bought a share" reviewer explained the forecast correctly. Every screen fits a 390 px phone.
+**Proven:** 415 tests pass. Net worth matches a hand-totalled household to the paisa. Importing the same statement twice adds 0 duplicates. Every number says Live, Delayed, End of day, Stale, No data or Your entry, and a dead feed never looks live. The vault is AES-256 (SQLCipher) with its key in Windows Credential Manager. An outside attack review found 2 holes; both are fixed and tested. A "never bought a share" reviewer explained the forecast correctly. Every screen fits a 390 px phone.
 
-**Still fails / not built:** the IB pages still use the old navy look, not the new palette.
+**Still fails / not built:** nothing known from the five outcomes; improvement rounds are running.
 
 **Needs you (NEEDS_ME.md):** a broker API key for true live prices, an NSE data licence for announcements, your choice of news RSS feed, an IBJA licence for Indian retail gold rates, and trusting a certificate to use the app on your phone.
 
