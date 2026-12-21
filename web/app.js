@@ -113,6 +113,15 @@ function marketStatus(tz, o) {
   else { const days = o.weekday === "Fri" ? 3 : o.weekday === "Sat" ? 2 : 1; mins = (24 * 60 - now) + (days - 1) * 24 * 60 + open; }
   return { open: false, text: "CLOSED · opens in " + hm(mins) };
 }
+/* How fresh a stock's last trade is, from the trade time itself (not from when we asked). */
+function quoteNote(ts, mk, now = Date.now()) {
+  if (!ts) return "No trade time from the feed";
+  const age = (now - ts * 1000) / 60000, when = new Date(ts * 1000);
+  const t = when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (age < 2) return `Live · ${t} · ${mk === "US" ? "near real-time" : "exchange data may be delayed"}`;
+  if (age < 25) return `Delayed ${Math.round(age)} min · last trade ${t}`;
+  return `Last trade ${when.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })} ${t} · market closed or no trades since`;
+}
 const clocks = $$(".clock").map((el) => {
   const d = $(".digits", el);
   d.innerHTML = "<span class=d></span><span class=d></span><span class=sep>:</span><span class=d></span><span class=d></span><span class=sep>:</span><span class='d ss'></span><span class='d ss'></span>";
@@ -175,7 +184,18 @@ async function refreshLive() {
     renderBigIndices();
   } catch (e) { console.warn(e); }
 }
-setInterval(() => { $("#updated").textContent = lastUpdate ? `updated ${Math.max(0, Math.round((Date.now() - lastUpdate) / 1000))}s ago` : "connecting…"; }, 1000);
+/* The header pill never says LIVE unless a market it covers is open AND data arrived in the last minute. */
+function liveState(now = Date.now()) {
+  const open = Object.keys(HOURS).filter((tz) => marketStatus(tz, tzParts(tz)).open);
+  const age = lastUpdate ? Math.max(0, Math.round((now - lastUpdate) / 1000)) : null;
+  if (age == null) return { cls: "wait", text: "Connecting…" };
+  if (age > 60) return { cls: "stale", text: `STALE · last update ${age >= 3600 ? Math.round(age / 3600) + "h" : Math.round(age / 60) + "m"} ago` };
+  if (!open.length) return { cls: "closed", text: "MARKETS CLOSED · last prices" };
+  const city = (tz) => (tz === "Asia/Kolkata" ? "Mumbai" : tz.split("/").pop().replace(/_/g, " "));
+  const where = open.length <= 2 ? open.map(city).join(" & ") + " open" : `${open.length} markets open`;
+  return { cls: "live", text: `LIVE · ${where} · ${age}s ago` };
+}
+setInterval(() => { const st = liveState(), pill = $(".live-pill"); pill.dataset.state = st.cls; $("#live-text").textContent = st.text; }, 1000);
 refreshLive(); setInterval(refreshLive, 8000);
 
 /* ------------------------------------------------------------------ globe */
@@ -824,7 +844,7 @@ function renderCompanyPage(d, mk) {
       if (prev && prev !== q.price) flash(el, q.price - prev);
       el.dataset.v = q.price;
       if (window.QF) QF.live(q.price, d.ticker);
-      $("#live-note").textContent = `live · ${new Date(q.ts * 1000).toLocaleTimeString()} · ${mk === "US" ? "near real-time" : "~15 min delayed"}`;
+      $("#live-note").textContent = quoteNote(q.ts, mk);
     } catch (e) { /* ignore */ }
   };
   pollQuote(); S.quoteTimer = setInterval(pollQuote, 15000);

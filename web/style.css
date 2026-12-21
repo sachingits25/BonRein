@@ -438,3 +438,9 @@ body.cp-open #ww-bar { display: none; }
 
 /* wide tables scroll inside their card on phones instead of widening the page */
 #lab-body .box, #world-table .box { overflow-x: auto; max-width: 100%; }
+
+/* header pill: only a live feed blinks; closed and stale say so in words, with a still grey or hollow dot */
+.live-pill[data-state="closed"] i, .live-pill[data-state="wait"] i { animation: none; background: var(--muted); }
+.live-pill[data-state="stale"] i { animation: none; background: transparent; border: 1.5px solid var(--amber); border-radius: 1px; }
+.live-pill[data-state="stale"] { color: var(--amber); }
+.live-pill[data-state="live"] i { background: var(--up); }
