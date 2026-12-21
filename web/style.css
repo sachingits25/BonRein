@@ -435,3 +435,6 @@ body.cp-open #ww-bar { display: none; }
 .hero-bottom { overflow: hidden; max-width: 100vw; }
 .crawl { min-width: 0; max-width: 100vw; }
 #trail { overflow: hidden; }
+
+/* wide tables scroll inside their card on phones instead of widening the page */
+#lab-body .box, #world-table .box { overflow-x: auto; max-width: 100%; }

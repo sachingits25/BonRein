@@ -339,3 +339,16 @@ table.data tr.flag td { color: var(--muted); text-decoration: line-through; }
 .rv-c span { color: rgba(243,226,176,.85); }
 .rv-c em { font-style: normal; font-size: 11px; margin-left: auto; }
 @media (prefers-reduced-motion: reduce) { .hero-reveal { display: none; } }
+
+/* phone / narrow: the top bar wraps into brand, company search, then a sideways-scrolling row of actions */
+@media (max-width: 800px) {
+  #ib-top { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; }
+  .brand .sub { display: none; }
+  .gticker { order: 3; flex: 1 1 100%; max-width: none; min-width: 0; }
+  .gticker label, .gticker .muted { display: none; }
+  .gticker input { min-width: 0; width: 100%; }
+  .dropdown { left: 0; }
+  .top-actions { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+  .top-actions::-webkit-scrollbar { display: none; }
+  #palette-btn kbd { display: none; }
+}
