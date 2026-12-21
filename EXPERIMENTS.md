@@ -104,3 +104,13 @@ Baselines: always up **57.0%** right · last week's direction continues **50.2%*
 | E16 | range: CQR with market context | 79.9% | 20.5% | 2.058 | 6.48% vs 6.45% | {"2014": 0.802, "2016": 0.817, "2018": 0.78} |
 
 **Chosen:** direction E19 (Brier skill +0.14%: beats always-up), ranges E15.
+
+## Final test (opened once, 2026-12-21): 21 markets no model ever saw, 2020-2026, ~560,000 predictions per horizon
+
+| Days ahead | Right /100 | Always up | Last week continues | Brier skill | 80% range holds | Median miss vs no-change |
+|---|---|---|---|---|---|---|
+| 1 | 50.7 | 48.7 | 49.5 | +0.02% | 79.8% | 1.61% vs 1.61% |
+| 5 | 51.0 | 51.0 | 49.7 | +0.09% | 79.1% | 3.71% vs 3.71% |
+| 20 | 52.8 | 52.8 | 49.9 | +0.04% | 81.2% | 7.65% vs 7.64% |
+
+Plain words: the **ranges are trustworthy** (every one of the 21 markets lands between 77.8% and 83.4%, target 75-85%). The **direction is not better than a coin toss in any useful way**: it matches "always up" at 5 and 20 days and beats it by 2 points only at 1 day, with skill near zero. The app must say this. No accuracy above 60% appeared, so no leakage recheck was triggered (the leakage tests in tests/test_quant_leakage.py still run on every test pass).

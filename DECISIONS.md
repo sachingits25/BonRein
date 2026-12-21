@@ -36,3 +36,11 @@
 - Money is stored as integer paise, never floats, so totals match to the rupee.
 - SQLCipher `cipher_memory_security` (locks key pages in RAM) crashed Python with a stack overflow on Windows (VirtualLock quota error 1453). Left at its default (off); the key still never touches disk. Revisit if a later SQLCipher build fixes it.
 - Strict CSP (script-src 'self', no inline handlers). News thumbnails come from Yahoo's image CDN, so img-src allows https: images; they are fetched with no referrer and carry no personal data. Personal screens show no remote images.
+- 2026-12-21, tracker lives at `/me` (Home, Money, Invest, Plan, and Pro = the existing IB suite at `/`). The IB suite stays at `/` so no bookmark breaks; the tracker is a separate page with its own strict, single-purpose code.
+- "Useful in 2 minutes with no sign-up" vs "passkey login": the no-sign-in path is `/api/me/preview`, which reads one statement in memory and stores nothing. Saving needs a vault lock (passkey or authenticator), so personal data is never stored unprotected.
+- Offline quick-add: entries typed while the server is unreachable wait in the browser's IndexedDB, encrypted with a non-extractable AES-GCM key, never as plain text in localStorage.
+- Prices for holdings: configured feed -> local end-of-day cache (labelled with its date, Stale after 4 days) -> the statement's own NAV -> "No price, shown at cost". Never an invented price.
+- Goals funded by investments move with them: a goal's share of investments = its saved amount / today's investments, so "this fall moves your House goal by N months" is computed, not guessed.
+- Stress replay uses real daily paths (Nifty 50, S&P 500 in rupees, COMEX gold x USD/INR) from the 2008 and 2020 peaks to recovery; debt, cash, deposits and loans held flat. Gold rose in both crashes, which the replay shows.
+- SIPs and transfers are not "repeating charges" (saving is not spending); rent and bills are.
+- Screenshots and demo data use a separate demo vault (data/demo_vault.db, port 8765); the user's real vault is never opened by tests or demos.
