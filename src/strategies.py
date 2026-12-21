@@ -7,12 +7,34 @@ or researchers published. Each strategy below cites where the idea comes from.
 Every function takes month-end prices `m` (rows = month-ends, cols = tickers) and daily returns `r`,
 and returns portfolio WEIGHTS decided at each month-end (rows sum to <= 1, rest is cash).
 """
+import threading
+
 import numpy as np
 import pandas as pd
 
 MIN_HISTORY_DAYS = 252  # a stock needs 1 year of history before we trade it
 
 
+_LAST = threading.local()
+
+
+def _same_inputs(fn):
+    """Remember the last result per thread. Every strategy asks for the same rolling history check and volatility
+    of the same (m, r): on the US panel (60+ years x 500 stocks) that was 6 + 4 identical rolling passes, ~3.5 s of
+    each market's start-up. Inputs are matched by identity, and the cached frames are only ever read."""
+    def wrapped(m, r, *args):
+        key = (fn.__name__, id(m), id(r), args)
+        hit = getattr(_LAST, fn.__name__, None)
+        if hit is not None and hit[0] == key and hit[1] is m and hit[2] is r:
+            return hit[3]
+        out = fn(m, r, *args)
+        setattr(_LAST, fn.__name__, (key, m, r, out))
+        return out
+    wrapped.__name__, wrapped.__doc__ = fn.__name__, fn.__doc__
+    return wrapped
+
+
+@_same_inputs
 def _eligible(m: pd.DataFrame, r: pd.DataFrame) -> pd.DataFrame:
     count = r.notna().rolling(MIN_HISTORY_DAYS, min_periods=1).sum().reindex(m.index)
     return (count >= MIN_HISTORY_DAYS * 0.9) & m.notna()
@@ -25,6 +47,7 @@ def _top_fraction(score: pd.DataFrame, ok: pd.DataFrame, frac: float, highest=Tr
     return pick.div(pick.sum(axis=1).replace(0, np.nan), axis=0).fillna(0.0)
 
 
+@_same_inputs
 def _vol(m: pd.DataFrame, r: pd.DataFrame, days=252) -> pd.DataFrame:
     return (r.rolling(days, min_periods=int(days * 0.8)).std() * np.sqrt(252)).reindex(m.index)
 

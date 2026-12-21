@@ -172,9 +172,11 @@ def mask_long_numbers(text: str) -> str:
 
 
 def clean_text(value) -> str:
+    """Collapse whitespace. split()/join treats exactly the same characters as whitespace as the old
+    whitespace regex (checked over every Unicode code point) and is ~3x faster; it runs 4 times per imported row."""
     if value is None:
         return ""
-    return _WS.sub(" ", str(value)).strip()
+    return " ".join(str(value).split())
 
 
 def clean_description(value) -> str:

@@ -28,7 +28,9 @@ _NON_ALNUM = re.compile(r"[^0-9a-z]+")
 
 
 def normalize_for_key(text: str | None) -> str:
-    return _NON_ALNUM.sub(" ", (text or "").lower()).strip()
+    if not text:  # most rows have no reference number
+        return ""
+    return _NON_ALNUM.sub(" ", text.lower()).strip()
 
 
 def assign_fingerprints(txns, account_hint: str | None) -> None:

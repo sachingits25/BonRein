@@ -22,12 +22,7 @@ import warnings
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
-from sklearn.pipeline import make_pipeline
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
+# sklearn is imported inside the functions that train or score: importing it here cost ~3 s of every app start
 
 from data import PRICES, ROOT, bad_ticks, universe
 
@@ -180,6 +175,7 @@ class GBM:
                    "l2_regularization": 10.0, "max_features": 0.5, "max_bins": 63, "random_state": 0, **kw}
 
     def fit(self, d, y, w=None):
+        from sklearn.ensemble import HistGradientBoostingClassifier
         self.m = HistGradientBoostingClassifier(**self.kw).fit(d[self.features], y, sample_weight=w)
         return self
 
@@ -192,6 +188,10 @@ class Logit:
         self.features, self.C = features or ALL_FEATURES, C
 
     def fit(self, d, y, w=None):
+        from sklearn.impute import SimpleImputer
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
         X = d[self.features].clip(-20, 120)
         self.m = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(C=self.C, max_iter=200))
         self.m.fit(X, y)
@@ -287,6 +287,7 @@ def daily_ic(o):
 
 
 def score(o, col="p") -> dict:
+    from sklearn.metrics import roc_auc_score
     p, y, base = o[col].to_numpy(), o["y"].to_numpy(), o["base"].to_numpy()
     brier, brier0 = np.mean((p - y) ** 2), np.mean((base - y) ** 2)
     acc = float(np.mean((p > 0.5) == y))
@@ -367,6 +368,7 @@ def old_model(df, hz, years, tickers):
     """The app's previous method, for comparison: one small model per stock, trained only on that stock's own past."""
     from data import INDEX, load_ticker
     from forecast import per_stock_features
+    from sklearn.ensemble import HistGradientBoostingClassifier
     h, out = HORIZONS[hz], []
     for t in tickers:
         c = load_ticker(t)["Close"]
@@ -392,6 +394,7 @@ def old_model(df, hz, years, tickers):
 
 def train():
     """Final exam on 2020-now (never used to choose anything), then fit on all history and save for the app."""
+    from sklearn.metrics import roc_auc_score
     t0 = time.time()
     df = build()
     df.to_parquet(OUT / "panel.parquet")

@@ -13,7 +13,6 @@ import os
 from datetime import date
 from pathlib import Path
 
-import anthropic
 import numpy as np
 import pandas as pd
 
@@ -37,20 +36,20 @@ _load_env()
 _client = None
 
 
-def client() -> anthropic.Anthropic:
+def client():
+    """The SDK is imported here, not at the top: it took ~8 s of the app's ~17 s cold start and is only needed
+    when someone actually asks the AI a question."""
     global _client
     if _client is None:
+        import anthropic
         _client = anthropic.Anthropic()
     return _client
 
 
 def configured() -> bool:
-    try:
-        client()
-        return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-                    or (Path.home() / ".config" / "anthropic").exists())
-    except Exception:
-        return False
+    """Credentials present? Checked without importing the SDK (run.bat polls this to know the app is up)."""
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
+                or (Path.home() / ".config" / "anthropic").exists())
 
 
 # ------------------------------------------------------------------ tool implementations
@@ -224,6 +223,7 @@ def _run_tool(name: str, args: dict) -> str:
 
 def ask(ticker: str, name: str, history: list[dict], question: str):
     """Generator of event dicts for the frontend: text / status / done / error."""
+    import anthropic
     intro = (f"Today is {date.today().isoformat()}. The company open in the app is {name} (ticker {ticker}, "
              f"{'India, NSE' if ticker.endswith('.NS') else 'USA'})." if ticker else
              f"Today is {date.today().isoformat()}. No company is open; the user is on the home page.")

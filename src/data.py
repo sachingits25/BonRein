@@ -51,15 +51,61 @@ def load_ticker(ticker: str) -> pd.DataFrame:
     return df if ticker.startswith("^") else df[~bad_ticks(df["Close"])]
 
 
-def close_panel(market: str, start: str | None = None) -> pd.DataFrame:
-    """Adjusted closing prices (splits + dividends) for every stock in the market."""
+PANELS = PRICES / "_panels"  # inside data/prices, so it is git-ignored with the prices it is built from
+PANEL_VERSION = 1  # bump when close_panel's cleaning (bad_ticks) changes, so old cached panels are rebuilt
+
+
+def _fingerprint(tickers) -> str:
+    """Changes whenever any price file is added, removed, re-downloaded or rewritten."""
+    import hashlib
+    h = hashlib.sha256(f"v{PANEL_VERSION}".encode())
+    for t in tickers:
+        p = PRICES / f"{t}.parquet"
+        st = p.stat() if p.exists() else None
+        h.update((f"|{t}:{st.st_size}:{st.st_mtime_ns}" if st else f"|{t}:-").encode())
+    return h.hexdigest()
+
+
+def _build_panel(tickers) -> pd.DataFrame:
     cols = {}
-    for t in universe(market)["ticker"]:
+    for t in tickers:
         p = PRICES / f"{t}.parquet"
         if p.exists():
-            c = pd.read_parquet(p, columns=["Close"])["Close"].dropna()
+            try:
+                c = pd.read_parquet(p, columns=["Close"])["Close"].dropna()
+            except Exception as e:  # one truncated download (a 4-byte file) used to drop the whole market
+                print(f"[data] {t} skipped, unreadable price file: {type(e).__name__}", flush=True)
+                continue
             cols[t] = c[~bad_ticks(c)]
-    px = pd.DataFrame(cols).sort_index()
+    return pd.DataFrame(cols).sort_index()
+
+
+def close_panel(market: str, start: str | None = None) -> pd.DataFrame:
+    """Adjusted closing prices (splits + dividends) for every stock in the market.
+
+    Reading 500 files and lining them up took ~6 s per market at every app start; the result is cached as one
+    file and reused while no price file has changed (0.2 s)."""
+    tickers = list(universe(market)["ticker"])
+    fp = _fingerprint(tickers)
+    cache, stamp = PANELS / f"{market}.parquet", PANELS / f"{market}.key"
+    px = None
+    try:
+        if stamp.exists() and stamp.read_text() == fp:
+            px = pd.read_parquet(cache)
+    except Exception:  # a damaged cache is simply rebuilt
+        px = None
+    if px is None:
+        px = _build_panel(tickers)
+        try:
+            import os, threading
+            PANELS.mkdir(parents=True, exist_ok=True)
+            stamp.unlink(missing_ok=True)  # key removed first and written last: a half-written panel is never trusted
+            tmp = PANELS / f"{market}.{os.getpid()}.{threading.get_ident()}.tmp"
+            px.to_parquet(tmp)
+            os.replace(tmp, cache)  # atomic, so two threads building the same market cannot interleave bytes
+            stamp.write_text(fp)
+        except Exception as e:
+            print(f"[data] panel cache for {market} not saved: {type(e).__name__}", flush=True)
     if start:
         px = px.loc[start:]
     return px.dropna(how="all")

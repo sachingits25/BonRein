@@ -402,15 +402,20 @@ app = FastAPI(title="yfinance", lifespan=lifespan)
 
 class StaticGzip:
     """Gzip only the site's own files (/static, /vendor): plotly.min.js is 4.7 MB raw, ~1.4 MB gzipped, and a slow
-    phone waited ~30 s for it. API responses are never compressed here, so no secret-bearing JSON is exposed to
-    compression side channels (BREACH-style)."""
+    phone waited ~30 s for it. Of the API, only World View's public market data is compressed (a company page was
+    748 KB, 3.8 s at 1.6 Mbps; gzipped 221 KB, 1.1 s): it holds no session, token or personal number, so a
+    compression side channel (BREACH-style) has nothing to find. The personal tracker (/api/me) and the IB suite
+    (/api/ib, which can hold uploaded files) are never compressed."""
+
+    PATHS = ("/static/", "/vendor/", "/api/company/", "/api/globe/", "/api/strategy/", "/api/news", "/api/movers/",
+             "/api/markets", "/api/forecast/", "/api/qforecast/")
 
     def __init__(self, app):
         from starlette.middleware.gzip import GZipMiddleware
         self.app, self.gz = app, GZipMiddleware(app, minimum_size=1024, compresslevel=6)
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["path"].startswith(("/static/", "/vendor/")):
+        if scope["type"] == "http" and scope["path"].startswith(self.PATHS):
             await self.gz(scope, receive, send)
         else:
             await self.app(scope, receive, send)

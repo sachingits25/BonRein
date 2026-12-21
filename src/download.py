@@ -41,12 +41,25 @@ def path_for(ticker: str) -> Path:
     return PRICES / f"{ticker.replace('^', 'IDX_')}.parquet"
 
 
+def readable(p: Path) -> bool:
+    """A price file that exists AND opens. A truncated download (a 4-byte file was found for 300223.SZ) used to
+    count as present, so it was never fetched again and the incremental update crashed on it every day."""
+    if not p.exists():
+        return False
+    try:
+        import pyarrow.parquet as pq
+        pq.read_metadata(p)
+        return True
+    except Exception:
+        return False
+
+
 def save(ticker: str, new: pd.DataFrame) -> None:
     new = new.dropna(how="all")
     if new.empty:
         return
     p = path_for(ticker)
-    if p.exists():
+    if readable(p):  # an unreadable file is replaced by the fresh full history
         old = pd.read_parquet(p)
         new = pd.concat([old, new])
         new = new[~new.index.duplicated(keep="last")].sort_index()
@@ -76,8 +89,8 @@ def fetch(tickers: list[str], **kw) -> None:
 def update(market: str) -> None:
     PRICES.mkdir(parents=True, exist_ok=True)
     tickers = tickers_for(market)
-    fresh = [t for t in tickers if not path_for(t).exists()]
-    existing = [t for t in tickers if path_for(t).exists()]
+    fresh = [t for t in tickers if not readable(path_for(t))]
+    existing = [t for t in tickers if t not in set(fresh)]
     if fresh:
         print(f"[{market}] full history for {len(fresh)} tickers")
         fetch(fresh, period="max")
@@ -86,7 +99,7 @@ def update(market: str) -> None:
         start = (last - timedelta(days=5)).strftime("%Y-%m-%d")
         print(f"[{market}] updating {len(existing)} tickers since {start}")
         fetch(existing, start=start)
-    missing = [t for t in tickers if not path_for(t).exists()]
+    missing = [t for t in tickers if not readable(path_for(t))]
     for round_ in range(2):  # Yahoo rate-limits big batches ("possibly delisted"): retry slowly in small groups
         if not missing:
             break
@@ -95,7 +108,7 @@ def update(market: str) -> None:
         for i in range(0, len(missing), 8):
             fetch(missing[i:i + 8], period="max")
             time.sleep(4)
-        missing = [t for t in missing if not path_for(t).exists()]
+        missing = [t for t in missing if not readable(path_for(t))]
     if missing:
         print(f"[{market}] no data for {len(missing)}: {missing}")
 

@@ -72,6 +72,7 @@ def _build():
 
 
 _SEP = re.compile(r"[\s._\-/]+")
+_DIGITS = re.compile(r"[0-9]+")
 
 
 def category_guesser():
@@ -84,7 +85,10 @@ def category_guesser():
     cache: dict[str, str] = {}
 
     def guess(description: str) -> str:
-        d = description or ""
+        # Narrations repeat with different reference numbers ("UPI-SWIGGY 48213"). Keywords are letters only and
+        # a digit run between words always breaks a phrase, so every digit run can be read as "0" without
+        # changing the answer; it lets those rows share one cache entry (100k rows: 2.0 s -> 0.2 s here).
+        d = _DIGITS.sub("0", description or "")
         hit = cache.get(d)
         if hit is None:
             hit = _guess(d, compiled)
