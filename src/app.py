@@ -410,6 +410,10 @@ async def no_stale_pages(request, call_next):
         resp.headers["Cache-Control"] = "no-cache"
     return resp
 app.include_router(ib_router)
+from tracker.api import router as me_router  # noqa: E402  personal tracker (encrypted vault)
+from tracker import security  # noqa: E402
+app.include_router(me_router)
+security.install(app)
 
 
 def market_of(ticker: str) -> str:
