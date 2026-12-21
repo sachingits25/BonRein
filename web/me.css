@@ -167,7 +167,9 @@ table.t select { min-height: 30px; padding: 3px 6px; font-size: 13px; }
 @keyframes flash { 0% { background: color-mix(in srgb, var(--accent) 45%, transparent); } 100% { background: transparent; } }
 
 /* quick add (the 5-second form) */
-#qa { display: grid; grid-template-columns: 150px 1fr 160px 150px auto; gap: 8px; align-items: center; }
+#qa { display: grid; grid-template-columns: auto 150px 1fr 170px 150px auto; gap: 8px; align-items: center; }
+.btn.primary .kbd { color: inherit; border-color: currentColor; opacity: .75; }
+@media (max-width: 1100px) and (min-width: 861px) { #qa { grid-template-columns: auto 1fr 1fr auto; } #qa .desc { grid-column: span 2; } }
 #qa .amt-in { font-size: 18px; font-weight: 700; }
 .pm { display: inline-flex; }
 .kbd { font-size: 11px; color: var(--quiet); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
