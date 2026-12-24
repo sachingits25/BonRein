@@ -107,8 +107,10 @@ RATIO_FMT = {"Current ratio": "x", "Quick ratio": "x", "Cash ratio": "x", "Debt 
              "Receivable days": "num0", "Payable days": "num0", "Cash conversion cycle (days)": "num0"}
 
 
-def dupont(f: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def dupont(f: pd.DataFrame, annualise: float = 1.0) -> tuple[pd.DataFrame, pd.DataFrame]:
     """DuPont analysis using closing balances, so the parts multiply exactly to ROE.
+
+    `annualise` (4 for quarters) scales asset turnover, so a quarter's ROE is a yearly rate like the ratio table's.
 
     3-step: ROE = net margin (NI/revenue) × asset turnover (revenue/assets) × equity multiplier (assets/equity)
     5-step: ROE = tax burden (NI/EBT) × interest burden (EBT/EBIT) × EBIT margin (EBIT/revenue) × asset turnover × equity multiplier
@@ -116,10 +118,10 @@ def dupont(f: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     g = lambda k: f.loc[k] if k in f.index else pd.Series(np.nan, index=f.columns)  # noqa: E731
     div = lambda a, b: a / b.where(b.abs() > 0)  # noqa: E731
     ni, rev, ta, eq, ebt, ebit = g("net_income"), g("revenue"), g("total_assets"), g("equity"), g("pretax_income"), g("ebit")
-    three = pd.DataFrame({"Net margin": div(ni, rev), "Asset turnover": div(rev, ta), "Equity multiplier": div(ta, eq)}).T
+    three = pd.DataFrame({"Net margin": div(ni, rev), "Asset turnover": div(rev * annualise, ta), "Equity multiplier": div(ta, eq)}).T
     three.loc["ROE"] = three.prod(skipna=False)
     five = pd.DataFrame({"Tax burden (NI/EBT)": div(ni, ebt), "Interest burden (EBT/EBIT)": div(ebt, ebit), "EBIT margin": div(ebit, rev),
-                         "Asset turnover": div(rev, ta), "Equity multiplier": div(ta, eq)}).T
+                         "Asset turnover": div(rev * annualise, ta), "Equity multiplier": div(ta, eq)}).T
     five.loc["ROE"] = five.prod(skipna=False)
     return three.astype(float), five.astype(float)
 
@@ -214,7 +216,7 @@ def run_ratios(x: dict) -> Result:
                               row_fmt={k: RATIO_FMT.get(k, "pct") for k in sub.index}))
         chart_df = sub.drop(index=[k for k in sub.index if RATIO_FMT.get(k, "pct") == "pct"] if cat == "Valuation" else [], errors="ignore").T
         r.charts.append((f"{cat} trend", charts.line(chart_df, f"{cat} ratios over time", pct_axis=cat == "Profitability")))
-    three, five = dupont(f)
+    three, five = dupont(f, 1 if freq == "annual" else 4)
     three.columns = five.columns = cols
     r.tables.append(Table("DuPont analysis (3-step)", three.rename_axis("Component"), fmt={"*": "num"}, currency=cur,
                           note="ROE = net margin × asset turnover × equity multiplier (closing balances, so the parts multiply exactly)."))
@@ -230,8 +232,16 @@ def run_ratios(x: dict) -> Result:
             n = (len(s) - 1) * yrs_per
             rows.append({"Item": LABELS[k], "Start": s.iloc[0], "End": s.iloc[-1], "Years": n, "CAGR": cagr(s.iloc[0], s.iloc[-1], n)})
     if rows:
-        r.tables.append(Table("Growth (CAGR)", pd.DataFrame(rows), fmt={"Start": "money", "End": "money", "Years": "num", "CAGR": "pct"}, currency=cur,
-                              note="N/A where the start value is zero or negative (CAGR is undefined)."))
+        # EPS is a per-share price (2 decimals): in the money format "$1.99 -> $2.70" read "$2 -> $3"
+        eps = [x for x in rows if x["Item"] == LABELS["eps"]]
+        main = [x for x in rows if x["Item"] != LABELS["eps"]]
+        note = "N/A where the start value is zero or negative (CAGR is undefined)."
+        if main:
+            r.tables.append(Table("Growth (CAGR)", pd.DataFrame(main), fmt={"Start": "money", "End": "money", "Years": "num", "CAGR": "pct"},
+                                  currency=cur, note=note))
+        if eps:
+            r.tables.append(Table("Growth (CAGR): earnings per share", pd.DataFrame(eps),
+                                  fmt={"Start": "price", "End": "price", "Years": "num", "CAGR": "pct"}, currency=cur, note=note))
     last = rt.iloc[:, -1]
     r.metric("ROE", last.get(("Profitability", "ROE")), "pct")
     r.metric("Net margin", last.get(("Profitability", "Net margin")), "pct")

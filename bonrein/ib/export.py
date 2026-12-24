@@ -39,7 +39,8 @@ def xl_text(v):
 
 
 def number_format(fmt: str, cur: str = "USD") -> str:
-    sym = {"INR": "₹", "USD": "$"}.get(cur, "")
+    from .fmt import symbol
+    sym = symbol(cur).replace('"', "")
     return {
         "money": f'"{sym}"#,##0;[Red]-"{sym}"#,##0', "price": f'"{sym}"#,##0.00', "pct": "0.0%", "x": '0.0"x"',
         "num": "#,##0.00", "int": "#,##0", "num0": "#,##0", "date": "yyyy-mm-dd",

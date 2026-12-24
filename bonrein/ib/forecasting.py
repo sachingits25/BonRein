@@ -227,7 +227,8 @@ def walk_forward(close: pd.Series, h: int, models: dict[str, Callable[[pd.Series
                 continue
             rec[m]["err"].append(pred - actual)
             rec[m]["ape"].append(abs(pred - actual) / actual)
-            if m != "Naive (no change)":
+            if m != "Naive (no change)" and abs(pred - last) > 1e-6 * last:
+                # a forecast of 'no change' makes no up/down call; counting it scored float noise as hits
                 rec[m]["hit"].append(np.sign(pred - last) == np.sign(actual - last))
     rows = []
     for m, r in rec.items():
@@ -274,7 +275,18 @@ def run_forecast(x: dict) -> Result:
     if x.get("use_linear"):
         fns[MODEL_KEYS["linear"]] = lambda s: f_linear(np.log(s.values), h, int(x.get("trend_window") or 120))
     if x.get("use_arima"):
-        fns[MODEL_KEYS["arima"]] = lambda s: f_arima(np.log(s.values[-500:]), h, order, seasonal)
+        bt_order: dict = {}
+
+        def _arima(s: pd.Series) -> np.ndarray:
+            ys = np.log(s.values[-500:])
+            if len(s) == len(close):
+                return f_arima(ys, h, order, seasonal)          # the live forecast: order from all the data
+            # Backtest: the order is chosen once, from data before the first (earliest) test window, so no
+            # test result can steer the model choice (choosing on the full sample overstated the hit rate).
+            if "o" not in bt_order:
+                bt_order["o"] = arima_order(ys)
+            return f_arima(ys, h, bt_order["o"], seasonal)
+        fns[MODEL_KEYS["arima"]] = _arima
     if x.get("use_holt"):
         fns[MODEL_KEYS["holt"]] = lambda s: f_holt(np.log(s.values[-500:]), h)
     if x.get("use_ml"):

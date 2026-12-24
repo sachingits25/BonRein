@@ -192,7 +192,17 @@ def run_scenarios(x: dict) -> Result:
     for res in results.values():
         for m in res.metrics:
             fmts.setdefault(m["label"], m.get("fmt", "num"))
-    r.tables.append(Table("Key outputs by scenario", comp.rename_axis("Output"), fmt={"*": "num"}, row_fmt=fmts, currency=next(iter(results.values())).currency))
+    # One table per currency: a table carries one currency, and an INR scenario under the first (USD) one's
+    # format read "$1,450.00" and "$1.7T" for Rs 1,450 and Rs 1.74 lakh crore.
+    by_cur: dict[str, list[str]] = {}
+    for n, res in results.items():
+        by_cur.setdefault(res.currency, []).append(n)
+    for c, names in by_cur.items():
+        title = "Key outputs by scenario" + (f" ({c})" if len(by_cur) > 1 else "")
+        r.tables.append(Table(title, comp[names].rename_axis("Output"), fmt={"*": "num"}, row_fmt=fmts, currency=c))
+    if len(by_cur) > 1:
+        r.notes.append("These scenarios are in different currencies, so each currency has its own table; money values across them aren't comparable.")
+    comp = comp[next(iter(by_cur.values()))]          # chart and range: the first currency's scenarios only
     for s in scns:
         for k, v in (s.get("inputs") or {}).items():
             if not k.startswith("_") and not isinstance(v, (list, dict)):

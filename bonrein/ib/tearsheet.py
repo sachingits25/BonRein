@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from . import charts, data
+from . import charts, data, fmt
 from .core import Field, Result, Table, Tool, register
 
 PERIODS = ["1mo", "3mo", "6mo", "ytd", "1y", "2y", "5y", "10y", "max"]
@@ -45,7 +45,9 @@ def tearsheet(ticker: str, period: str = "1y", ma_short: int = 50, ma_long: int 
         ("Analyst target (high)", s["target_high"], "price"), ("Analyst view", s["recommendation"], "text"),
     ]
     df = pd.DataFrame([{"Item": a, "Value": b, "Format": c} for a, b, c in rows])
-    r.tables.append(Table("Key data", df[["Item", "Value"]], fmt={}, currency=cur))
+    # each row keeps its own format in Excel and PDF too (they showed a 1.8% yield as 0.018)
+    r.tables.append(Table("Key data", df[["Item", "Value"]].set_index("Item"), fmt={}, currency=cur,
+                          row_fmt={a: c for a, b, c in rows if c != "text"}))
     r.blocks.append({"type": "kv", "title": "Key data", "rows": [[a, b, c] for a, b, c in rows]})
     if s.get("description"):
         r.blocks.append({"type": "text", "title": "Business description", "text": s["description"]})
@@ -65,7 +67,7 @@ def tearsheet(ticker: str, period: str = "1y", ma_short: int = 50, ma_long: int 
 def _p(v, cur):
     if v is None:
         return "N/A"
-    return ("₹" if cur == "INR" else "$") + f"{v:,.2f}"
+    return fmt.symbol(cur) + f"{v:,.2f}"
 
 
 register(Tool(
