@@ -22,6 +22,24 @@ HEADERS = {
 }
 
 
+# Over Wi-Fi (run_secure.bat --lan) other devices get the personal tracker only: it sits behind its own encrypted
+# vault and sign-in. The IB suite and World View have no sign-in, so they stay on this computer.
+LAN_PATHS = ("/me", "/api/me/", "/static/me.css", "/static/me.js", "/static/favicon.svg", "/vendor/fonts/")
+LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+
+
+def lan_may_serve(request) -> bool:
+    if os.environ.get("BONREIN_LAN") != "1":
+        return True                                   # not shared: the server listens on this computer only
+    client = request.client.host if request.client else ""
+    if client in LOOPBACK:
+        return True
+    if request.url.scheme != "https":
+        return False                                  # never plain HTTP to another device
+    p = request.url.path
+    return p == "/me" or any(p.startswith(x) for x in LAN_PATHS if x != "/me")
+
+
 def install(app):
     from fastapi.exceptions import RequestValidationError
     from starlette.responses import JSONResponse
@@ -38,10 +56,14 @@ def install(app):
             else (request.headers.get("host") or "").split("]")[0] + "]"
         if host not in ALLOWED_HOSTS:
             return PlainTextResponse("Unknown host", status_code=421)
+        if not lan_may_serve(request):
+            return PlainTextResponse("Over Wi-Fi only My money (/me) is available. Use this computer for the rest.",
+                                     status_code=403)
         resp = await call_next(request)
         for k, v in HEADERS.items():
             resp.headers.setdefault(k, v)
-        if request.url.scheme == "https":
+        if request.url.scheme == "https" and host not in ("localhost", "127.0.0.1", "[::1]", "::1"):
+            # not for localhost: HSTS is per host name, not port, and would force run.bat's http://localhost:8000 to https
             resp.headers["Strict-Transport-Security"] = "max-age=31536000"
         if request.url.path.startswith("/api/me"):
             resp.headers["Cache-Control"] = "no-store"

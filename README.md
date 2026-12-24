@@ -10,7 +10,7 @@ One finance app on your own computer, in three parts:
 2. Double-click `run.bat`. The first time, it sets up its packages by itself (a few minutes, once). Your browser then opens at http://localhost:8000 when the app is ready (about 20 seconds).
 3. Click **₹ My money** (top right, or on the home page) to start your private tracker.
 
-Everything stays on this computer. Read **REPORT.md** for what is proven, including how accurate the forecasts really are, and **NEEDS_ME.md** for the few things that need your own accounts or keys. Tests: `.venv\Scripts\python -m pytest`.
+Everything stays on this computer. To open **My money** on your phone over your home Wi-Fi (encrypted, TLS 1.3), see NEEDS_ME.md item 5 and `run_secure.bat`. Read **REPORT.md** for what is proven, including how accurate the forecasts really are, and **NEEDS_ME.md** for the few things that need your own accounts or keys. Tests: `.venv\Scripts\python -m pytest`.
 
 ---
 

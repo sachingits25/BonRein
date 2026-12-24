@@ -32,3 +32,4 @@ lightgbm==4.7.0
 exchange_calendars==4.13.4
 pdfplumber==0.11.11
 casparser==1.5.0
+cryptography==51.0.1
