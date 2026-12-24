@@ -104,3 +104,45 @@ def test_hsts_only_for_the_wifi_name_never_localhost(monkeypatch):
     security.install(app)
     assert "strict-transport-security" not in TestClient(app, base_url="https://localhost").get("/me").headers
     assert TestClient(app, base_url="https://192.168.1.23").get("/me").headers["strict-transport-security"]
+
+
+def test_wifi_paths_cannot_climb_out_of_the_allowed_files(monkeypatch):
+    """Attack review pass 3: '/static/me.css/../ib.html' passed a prefix check and served the IB suite page."""
+    from starlette.types import Scope
+
+    monkeypatch.setenv("BONREIN_LAN", "1")
+
+    class R:  # a request from a phone on the Wi-Fi, with the path exactly as sent
+        def __init__(self, raw):
+            from urllib.parse import unquote
+            path = unquote(raw)
+            self.client = type("C", (), {"host": "192.168.1.50"})()
+            self.url = type("U", (), {"scheme": "https", "path": path})()
+            self.scope: Scope = {"raw_path": raw.encode()}
+
+    for ok in ("/me", "/static/me.css", "/static/me.js", "/static/favicon.svg", "/api/me/home",
+               "/api/me/login/totp", "/vendor/fonts/texgyreheros-bold.otf"):
+        assert security.lan_may_serve(R(ok)), ok
+    for bad in ("/static/me.css/../ib.html", "/static/me.css%2f..%2fib.html", "/static/me.css/%2e%2e/ib.js",
+                "/static/me.css%5c..%5cib.html", "/vendor/fonts/../plotly.min.js", "/static/me.css.",
+                "/static/me.css::$DATA", "/api/me/../ib/tools", "/static/ib.html", "/mexyz", "//api/me/home"):
+        assert not security.lan_may_serve(R(bad)), bad
+
+
+def test_a_phone_on_the_wifi_cannot_claim_a_new_vault(tmp_path, monkeypatch):
+    """Attack review pass 3: before setup, a Wi-Fi device could register its own authenticator and own the vault."""
+    from fastapi import HTTPException
+    from tracker import api
+
+    monkeypatch.setenv("BONREIN_LAN", "1")
+    a = type("A", (), {"is_set_up": lambda self: False, "check": lambda self, t: False})()
+    monkeypatch.setattr(api, "services", lambda: (None, a))
+    monkeypatch.setattr(api, "csrf", lambda r: None)
+    phone = type("R", (), {"client": type("C", (), {"host": "192.168.1.50"})(), "cookies": {}, "headers": {}})()
+    here = type("R", (), {"client": type("C", (), {"host": "127.0.0.1"})(), "cookies": {}, "headers": {}})()
+    with pytest.raises(HTTPException) as e:
+        api._may_add_method(phone)
+    assert e.value.status_code == 403
+    assert api._may_add_method(here) is a
+    monkeypatch.delenv("BONREIN_LAN")
+    assert api._may_add_method(phone) is a          # sharing off: server is loopback-only anyway

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 
 from starlette.responses import PlainTextResponse
 
@@ -24,20 +25,31 @@ HEADERS = {
 
 # Over Wi-Fi (run_secure.bat --lan) other devices get the personal tracker only: it sits behind its own encrypted
 # vault and sign-in. The IB suite and World View have no sign-in, so they stay on this computer.
-LAN_PATHS = ("/me", "/api/me/", "/static/me.css", "/static/me.js", "/static/favicon.svg", "/vendor/fonts/")
+# Files are matched exactly, never by prefix: StaticFiles (and Windows) resolve '..', so '/static/me.css/../ib.html'
+# would otherwise pass a prefix check and serve another page.
+LAN_FILES = {"/me", "/static/me.css", "/static/me.js", "/static/favicon.svg"}
+LAN_FONT = re.compile(r"/vendor/fonts/[A-Za-z0-9_-]+\.(otf|woff2?|ttf)")
+LAN_API = re.compile(r"/api/me/[A-Za-z0-9_/-]*")
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+
+
+def is_local(request) -> bool:
+    """The request comes from this computer itself (uvicorn trusts forwarded headers only from loopback)."""
+    return (request.client.host if request.client else "") in LOOPBACK
 
 
 def lan_may_serve(request) -> bool:
     if os.environ.get("BONREIN_LAN") != "1":
         return True                                   # not shared: the server listens on this computer only
-    client = request.client.host if request.client else ""
-    if client in LOOPBACK:
+    if is_local(request):
         return True
     if request.url.scheme != "https":
         return False                                  # never plain HTTP to another device
+    raw = request.scope.get("raw_path", b"").decode("latin-1").split("?", 1)[0]
     p = request.url.path
-    return p == "/me" or any(p.startswith(x) for x in LAN_PATHS if x != "/me")
+    if raw != p or any(c in p for c in ("%", ":", "\\")) or "/." in p or "//" in p or p.endswith("."):
+        return False                                  # no encoded, dotted or back-slashed paths from other devices
+    return p in LAN_FILES or bool(LAN_FONT.fullmatch(p)) or bool(LAN_API.fullmatch(p))
 
 
 def install(app):

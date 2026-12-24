@@ -16,6 +16,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import security
 from .auth import Auth
 from .vault import DEFAULT_PATH, Vault, paise
 
@@ -78,6 +79,9 @@ def _may_add_method(request: Request):
     _, a = services()
     if a.is_set_up() and not a.check(_token(request)):
         raise HTTPException(401, "Unlock first to add another sign-in method")
+    if not a.is_set_up() and os.environ.get("BONREIN_LAN") == "1" and not security.is_local(request):
+        # first-run setup decides who owns the vault: only from this computer, never from a phone on the Wi-Fi
+        raise HTTPException(403, "Set up My money on the computer first, then sign in from your phone")
     return a
 
 
