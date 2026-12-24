@@ -96,3 +96,43 @@ def test_serial_number_text_in_a_csv_is_not_a_date():
     from tracker.importers.normalize import parse_date
     assert parse_date("46329") is None and parse_date(46329) == date(2026, 11, 3)
     assert parse_date(12) is None and parse_date(True) is None and parse_date(float("nan")) is None
+
+
+# ---- third messy-data pass (2026-12-24): text PDFs, 4 files, 3 imported wrong
+
+def _pdf(lines):
+    import io
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    b = io.BytesIO()
+    c = canvas.Canvas(b, pagesize=A4)
+    for i, ln in enumerate(lines):
+        c.drawString(40, 800 - 16 * i, ln)
+    c.save()
+    return core.parse(b.getvalue(), "s.pdf")
+
+
+_ROWS = ["03/11/2026 UPI-SWIGGY-BLR 450.50 9,549.50", "05/11/2026 NEFT SALARY ACME LTD 75,000.00 84,549.50",
+         "09/11/2026 AMAZON PAY INDIA 1,234.50 83,315.00"]
+_HEAD = ["Example Bank - Statement of Account", "Date Narration Amount Balance"]
+
+
+def test_pdf_listed_newest_first_keeps_salary_as_money_in():
+    """Read top-down, a newest-first PDF turned every balance change around: the Rs 75,000 salary became spending."""
+    for opening in (["Opening Balance: 10,000.00"], []):
+        r = _pdf(_HEAD + opening + _ROWS[::-1])
+        assert [t.amount_paise for t in r.transactions] == [-45050, 7_500_000, -123450]
+        assert [t.date for t in r.transactions] == sorted(t.date for t in r.transactions)
+        assert any("newest first" in w for w in r.warnings)
+
+
+def test_pdf_in_date_order_is_unchanged():
+    r = _pdf(_HEAD + ["Opening Balance: 10,000.00"] + _ROWS)
+    assert [t.amount_paise for t in r.transactions] == [-45050, 7_500_000, -123450] and not r.warnings
+
+
+def test_pdf_first_row_without_opening_balance_reads_its_words():
+    r = _pdf(_HEAD + ["01/11/2026 CASH DEPOSIT 5,000.00 15,000.00", "03/11/2026 UPI-SWIGGY-BLR 450.50 14,549.50"])
+    assert [t.amount_paise for t in r.transactions] == [500000, -45050]          # deposit was read as money out
+    r = _pdf(_HEAD + ["01/11/2026 UPI-SWIGGY-BLR 450.50 9,549.50", "03/11/2026 AMAZON 1,234.50 8,315.00"])
+    assert [t.amount_paise for t in r.transactions] == [-45050, -123450]

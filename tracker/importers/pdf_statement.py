@@ -73,40 +73,62 @@ def _signed(v: str, side: str | None) -> int:
     return p
 
 
+_MONEY_IN = re.compile(r"\b(?:deposit|refund|cashback|reversal|reversed|credited)\b", re.IGNORECASE)
+
+
+def _infer(rows: list[dict], opening: int | None) -> tuple[list[int], int, int]:
+    """Signed amounts for rows in time order: the marker if printed, else the change in balance from the row before.
+    Returns (amounts, rows guessed as money out, rows whose direction the balance confirmed)."""
+    prev, out, guessed, matched = opening, [], 0, 0
+    for r in rows:
+        if r["side"]:
+            amount = -r["amt"] if r["side"].lower() == "dr" else r["amt"]
+        elif prev is not None and abs(r["bal"] - prev) == r["amt"]:
+            amount = r["bal"] - prev
+            matched += 1
+        else:
+            # nothing to compare with (usually the first row and no opening balance): the words decide if they can
+            amount = r["amt"] if _MONEY_IN.search(r["desc"]) or guess_category(r["desc"]) in ("Salary", "Interest") else -r["amt"]
+            guessed += 1
+        out.append(amount)
+        prev = r["bal"]
+    return out, guessed, matched
+
+
 def parse_text_lines(lines: list[str], warnings: list[str]) -> list[Txn]:
-    txns: list[Txn] = []
-    prev_bal = None
+    opening = None
     for ln in lines:
         m = _OPENING.search(ln)
-        if m and prev_bal is None and not txns:
-            prev_bal = _signed(m.group("bal"), m.group("bside"))
-    guessed = 0
+        if m:
+            opening = _signed(m.group("bal"), m.group("bside"))
+            break
+    rows = []
     for ln in lines:
-        ln = ln.strip()
-        m = _LINE.match(ln)
+        m = _LINE.match(ln.strip())
         if not m:
             continue
         d = parse_date(m.group("date"))
         if d is None:
             continue
-        bal = _signed(m.group("bal"), m.group("bside"))
-        amt_abs = abs(to_paise(parse_money(m.group("amt"))[0]))
-        side = m.group("side")
-        if side:
-            amount = -amt_abs if side.lower() == "dr" else amt_abs
-        elif prev_bal is not None and abs(bal - prev_bal) == amt_abs:
-            amount = bal - prev_bal
-        else:
-            amount = -amt_abs
-            guessed += 1
-        desc = clean_description(m.group("desc"))
-        txns.append(Txn(date=d, amount_paise=amount, description=desc, balance_paise=bal,
-                        category=guess_category(desc)))
-        prev_bal = bal
+        rows.append({"date": d, "desc": clean_description(m.group("desc")), "side": m.group("side"),
+                     "amt": abs(to_paise(parse_money(m.group("amt"))[0])), "bal": _signed(m.group("bal"), m.group("bside"))})
+    if not rows:
+        return []
+    # Many bank PDFs list the newest row first. Reading those top-down made every balance change point the wrong way,
+    # so a salary became spending. Try both orders and keep the one whose balances reconcile with more rows.
+    fwd = _infer(rows, opening)
+    rev_rows = rows[::-1]
+    rev = _infer(rev_rows, opening)
+    if rev[2] > fwd[2]:
+        rows, (amounts, guessed, _) = rev_rows, rev
+        warnings.append("Rows are listed newest first; read in date order")
+    else:
+        amounts, guessed, _ = fwd
     if guessed:
         warnings.append(f"{guessed} row{'s' if guessed != 1 else ''}: direction (in/out) couldn't be "
-                        "worked out from the balance and was assumed to be money out")
-    return txns
+                        "worked out from the balance; read from the description (money out unless it says salary, interest, deposit or refund)")
+    return [Txn(date=r["date"], amount_paise=a, description=r["desc"], balance_paise=r["bal"], category=guess_category(r["desc"]))
+            for r, a in zip(rows, amounts)]
 
 
 def parse_bank_pdf(texts: list[str], table_rows: list[list]) -> dict:
