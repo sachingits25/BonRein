@@ -1,15 +1,15 @@
 # Bonrein mission report (2026-12-24)
 
-**What changed and how to see it.** Run `run.bat` (it installs itself the first time) and click **My money**. Drop a bank statement on the first screen (nothing is saved). After a passkey or authenticator app: **Home** (net worth, since you last looked, goals), **Money** (5-second add, forward budget, imports), **Invest** (holdings with price freshness, 2008/2020 replay, insurance) and **Plan** (goals, tax, decision journal, privacy). **World View**: open any stock for its forecast.
+**What changed and how to see it.** Run `run.bat` (it installs itself the first time) and click **My money**. Drop a bank statement on the first screen. After a passkey or authenticator app: **Home**, **Money**, **Invest** and **Plan**. **World View**: open any stock for its forecast.
 
 **Model accuracy (final test, opened once, 21 markets it never saw, 2020-2026):**
-- Direction, 5 days ahead: right **51 times in 100**. The best simple rule ("always up") also gets **51**. **Don't trust the up/down call.** The app says so on every forecast.
+- Direction, 5 days ahead: right **51 times in 100**. The best simple rule ("always up") also gets **51**. **Don't trust the up/down call.**
 - Range: the real price lands inside the 80% range **79-81% of the time** at every horizon. **Trust the range.**
 - Typical miss: 1.6% / 3.7% / 7.7% at 1 / 5 / 20 days. On a Rs 1,000 stock that is **Rs 16 / 37 / 77**, no better than assuming no change.
 
-**Proven:** 543 tests pass. Net worth matches a hand-totalled household to the paisa. Importing the same statement twice adds 0 duplicates. Every number shows its freshness; a dead feed never looks live. The vault is AES-256 (SQLCipher) with its key in Windows Credential Manager. Three attack reviews found 9 holes (none critical, one high), all fixed and tested. A "never bought a share" reviewer explained the forecast correctly. Every screen fits a 390 px phone.
+**Proven:** 547 tests pass. Net worth matches a hand-totalled household to the paisa. Importing the same statement twice adds 0 duplicates. Every number shows its freshness; a dead feed never looks live. The vault is AES-256 (SQLCipher) with its key in Windows Credential Manager. Three attack reviews found 9 holes (none critical, one high), all fixed and tested. Every screen fits a 390 px phone.
 
-**Still fails / not built:** nothing known. A second pass through all ten views fixed 19 problems, including chart dates a day early in India, dividend yields 100x too high, typed-text formulas running in Excel exports, other websites able to post to the IB suite, card spends read as income, and PDF/CAS imports missing on a new computer. The up-chance's 2-3 point excess on unseen markets is the 2020-2026 period, not the model (EXPERIMENTS.md).
+**Still fails / not built:** nothing known. A second pass through all ten views fixed 19 problems, including chart dates a day early in India, dividend yields 100x too high, typed-text formulas running in Excel exports, other websites able to post to the IB suite, card spends read as income, and PDF/CAS imports missing on a new computer. A third pass has so far fixed newest-first PDF statements (a salary read as spending) and a Home screen left blank while prices were slow. The up-chance's 2-3 point excess on unseen markets is the 2020-2026 period, not the model (EXPERIMENTS.md).
 
 **Needs you (NEEDS_ME.md):** a broker API key (true live prices), an NSE data licence (announcements), a news RSS feed, an IBJA licence (retail gold) and a certificate to use the app on your phone.
 
