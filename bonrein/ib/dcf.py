@@ -316,6 +316,7 @@ def dcf_excel(inp: DCFInputs, x: dict, v: dict, hist: pd.DataFrame, name: str, c
     from openpyxl import Workbook
     from openpyxl.formatting.rule import ColorScaleRule
     from openpyxl.styles import Font, PatternFill
+    from .export import xl_text
     from openpyxl.utils import get_column_letter as L
     from .export import NAVY, number_format, style_header
     money, pct, px = number_format("money", cur), "0.0%", number_format("price", cur)
@@ -324,7 +325,7 @@ def dcf_excel(inp: DCFInputs, x: dict, v: dict, hist: pd.DataFrame, name: str, c
     wb = Workbook()
     ws = wb.active
     ws.title = "DCF"
-    ws["A1"] = f"{name} – Discounted cash flow model"
+    ws["A1"] = xl_text(f"{name} – Discounted cash flow model")
     ws["A1"].font = Font(bold=True, size=14, color=NAVY)
     ws["A2"] = f"Currency {cur}. Blue cells on yellow are inputs; everything else is a formula. {DISCLAIMER}"
     ws["A2"].font = Font(italic=True, color="8A93A3")

@@ -199,11 +199,11 @@ def comps_excel(table: pd.DataFrame, imp: pd.DataFrame, target: dict, cur: str, 
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
-    from .export import GOLD, NAVY, number_format, style_header
+    from .export import GOLD, NAVY, number_format, style_header, xl_text
     wb = Workbook()
     ws = wb.active
     ws.title = "Comps"
-    ws["A1"] = f"{target['name']} – Comparable companies analysis"
+    ws["A1"] = xl_text(f"{target['name']} – Comparable companies analysis")
     ws["A1"].font = Font(bold=True, size=14, color=NAVY)
     ws["A2"] = f"Currency: {cur} · Source: Yahoo Finance (TTM) · {DISCLAIMER}"
     ws["A2"].font = Font(italic=True, color="8A93A3")
@@ -222,7 +222,7 @@ def comps_excel(table: pd.DataFrame, imp: pd.DataFrame, target: dict, cur: str, 
             if (excl is not None and i >= 1 and c in excl.columns and isinstance(v, (int, float))
                     and bool(excl.iloc[i - 1][c])):
                 v = f"{v:.1f}x (outlier, excluded)"     # text: Excel's statistics skip it, as the app's do
-            cell = ws.cell(row=rr, column=j, value=v)
+            cell = ws.cell(row=rr, column=j, value=xl_text(v))
             if c in FMT and isinstance(v, (int, float)):
                 cell.number_format = number_format(FMT[c], cur)
             if i == 0:

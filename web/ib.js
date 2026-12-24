@@ -10,7 +10,7 @@ const S = { tools: [], byId: {}, tool: null, values: LS.get("values", {}), ticke
 
 async function apiGet(u) { const r = await fetch(u); if (!r.ok) throw new Error(await errText(r)); return r.json(); }
 async function apiPost(u, body) {
-  const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
+  const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json", "X-Bonrein": "1" }, body: JSON.stringify(body ?? {}) });
   if (!r.ok) throw new Error(await errText(r));
   return r;
 }
@@ -307,7 +307,7 @@ function wireFile(f) {
     lab.innerHTML = `<span class="spinner"></span> Uploading…`;
     const fd = new FormData(); fd.append("file", inp.files[0]);
     try {
-      const r = await fetch("/api/ib/upload", { method: "POST", body: fd });
+      const r = await fetch("/api/ib/upload", { method: "POST", headers: { "X-Bonrein": "1" }, body: fd });
       if (!r.ok) throw new Error(await errText(r));
       const j = await r.json();
       hid.value = j.id;

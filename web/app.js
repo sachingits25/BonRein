@@ -1196,7 +1196,7 @@ async function sendAI(q) {
   const paint = () => { a.innerHTML = md(text) + (status ? `<div class=status-line>${esc(status)}</div>` : ""); log.scrollTop = log.scrollHeight; };
   paint();
   try {
-    const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker, question: q, history: S.chat }) });
+    const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json", "X-Bonrein": "1" }, body: JSON.stringify({ ticker, question: q, history: S.chat }) });
     const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
     while (true) {
       const { value, done } = await reader.read(); if (done) break;
@@ -1278,7 +1278,7 @@ $("#world-bm").addEventListener("click", async () => {  // bookmark this view; i
   if (!name) return;
   const toast = (t) => { const el = $("#ww-toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600); };
   try {
-    const r = await fetch("/api/ib/store/bookmark", { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch("/api/ib/store/bookmark", { method: "POST", headers: { "Content-Type": "application/json", "X-Bonrein": "1" },
       body: JSON.stringify({ section: "world", name: name.trim(), hash: location.hash, tab: cpOpen ? S.tab : null, ticker: cpOpen ? S.selected : "", url: "/world" + location.hash, note: "" }) });
     if (!r.ok) throw new Error(r.status);
     toast("🔖 Saved to Bonrein Bookmarks");

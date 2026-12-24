@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import yfinance as yf
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
@@ -809,7 +809,9 @@ def api_ai_status():
 
 
 @app.post("/api/ask")
-def api_ask(body: AskBody):
+def api_ask(body: AskBody, request: Request):
+    from bonrein.ib.api import same_site_only
+    same_site_only(request)
     name = ""
     if body.ticker:
         comp = get_market(market_of(body.ticker))["companies"]

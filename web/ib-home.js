@@ -342,7 +342,7 @@ function drawBookmarks() {
     });
     $("[data-act=del]", card).addEventListener("click", async () => {
       if (!confirm(`Delete the bookmark “${b.name}”?`)) return;
-      await fetch("/api/ib/store/bookmark/" + b.id, { method: "DELETE" });
+      await fetch("/api/ib/store/bookmark/" + b.id, { method: "DELETE", headers: { "X-Bonrein": "1" } });
       BM.items = BM.items.filter((x) => x.id !== b.id); drawBookmarks();
     });
     $(".bm-note", card).addEventListener("change", async (e) => {

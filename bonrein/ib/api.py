@@ -9,14 +9,24 @@ import traceback
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
 from . import data
 from .core import REGISTRY, jsonable
 
 log = logging.getLogger("bonrein")
-router = APIRouter(prefix="/api/ib")
+
+
+def same_site_only(request: Request) -> None:
+    """Every change (POST/PUT/PATCH/DELETE) must carry X-Bonrein: 1, which only this app's own pages send. A custom
+    header can't be added by a plain form or by another website without a CORS preflight, which this server never
+    approves. Without it, any page open in the browser could upload a sheet or edit deals here."""
+    if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("x-bonrein") != "1":
+        raise HTTPException(403, "Missing X-Bonrein header")
+
+
+router = APIRouter(prefix="/api/ib", dependencies=[Depends(same_site_only)])
 UPLOADS = data.ROOT / "data" / "uploads"
 
 # every tool module registers itself on import; a broken module must not take the others down
