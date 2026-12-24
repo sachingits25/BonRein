@@ -557,7 +557,7 @@ async function renderWorldTable() {
     return `<tr class="interactive" data-mk="${m.code}"><td>${m.flag} ${esc(m.name)}</td><td>${esc(ix.name || m.index_name)}</td>
       <td class=num>${ix.price == null ? "–" : num(ix.price, 2)}</td><td class="num ${cls(ix.chg)}">${pct(ix.chg)}</td>
       <td class="num ${cls(m.chg)}">${m.ready ? pct(m.chg) : "…"}</td><td class=num>${m.companies || "…"}</td>
-      <td class=num>${m.total_mc_usd ? money(m.total_mc_usd, "USD") : "…"}</td><td>${m.open ? '<span class="up">● open</span>' : '<span class="muted">closed</span>'}</td></tr>`;
+      <td class=num>${m.total_mc_usd ? money(m.total_mc_usd, "USD") : "…"}</td><td>${m.open ? '<span class="up">● open</span>' : '<span class="muted">○ closed</span>'}</td></tr>`;
   }).join("");
   box.innerHTML = `<h3><span>World markets · ${reg.length} countries</span><span>value in US dollars · click a row to fly there</span></h3>
     <div class=wt-wrap><table class=wtable><thead><tr><th>Market</th><th>Main index</th><th class=num>Level</th><th class=num>Index today</th>
