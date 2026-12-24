@@ -24,7 +24,7 @@ SECTORS = {
 
 def _row(t: str) -> dict:
     q = data.quote(t)
-    px = data.price_history(t, "1y")
+    px = data.price_history(t, "2y")          # "1y" holds no close a full year back on Mondays: 1Y showed blank
     pr = period_returns(px["Close"]) if px is not None and not px.empty else {}
     return {"price": q.get("price"), "change": q.get("change"), **pr, "spark": px["Close"].iloc[-66:] if px is not None and not px.empty else None}
 

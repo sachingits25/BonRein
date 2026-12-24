@@ -92,3 +92,25 @@ def test_price_symbols_cover_other_currencies():
     assert tearsheet._p(100, "EUR") == "€100.00" and tearsheet._p(100, "GBP") == "£100.00"
     assert tearsheet._p(100, "INR") == "₹100.00" and tearsheet._p(100, "USD") == "$100.00"
     assert "€" in export.number_format("money", "EUR")
+
+
+def test_dashboard_one_year_return_is_not_blank_on_a_monday(monkeypatch):
+    from bonrein.ib import dashboard
+    asked = []
+    real = data.price_history
+    monkeypatch.setattr(data, "price_history", lambda t, p="1y", *a, **k: (asked.append(p), real(t, p, *a, **k))[1])
+    src = open(dashboard.__file__, encoding="utf-8").read()
+    assert 'price_history(t, "1y")' not in src                    # one year of bars has no close 365 days back on Mondays
+    idx = pd.bdate_range(end="2026-12-21", periods=253)            # a Monday, one year of business days
+    close = pd.Series(np.linspace(100, 120, len(idx)), index=idx)
+    from bonrein.ib.competitors import period_returns
+    assert period_returns(close)["1Y"] is None                     # why "1y" failed
+    idx2 = pd.bdate_range(end="2026-12-21", periods=510)
+    assert period_returns(pd.Series(np.linspace(100, 120, len(idx2)), index=idx2))["1Y"] is not None
+
+
+def test_portfolio_accepts_lowercase_tickers_and_says_when_weights_dont_match():
+    from bonrein.ib import risk
+    x = core.REGISTRY["portfolio"].inputs({"tickers": ["demo", "demoin.ns"], "weights": "60, 30, 10"})
+    r = risk.run_portfolio(x)                                      # raised KeyError
+    assert any("Your weights" in w for w in r.warnings)

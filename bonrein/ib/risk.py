@@ -195,7 +195,7 @@ def run_risk(x: dict) -> Result:
 
 
 def run_portfolio(x: dict) -> Result:
-    tickers = [t for t in x.get("tickers") or [] if t]
+    tickers = list(dict.fromkeys(str(t).strip().upper() for t in x.get("tickers") or [] if str(t).strip()))  # "infy.ns" crashed
     if len(tickers) < 2:
         raise ValueError("Enter at least two tickers for a portfolio.")
     px = data.close_prices(tickers, x.get("period") or "5y").dropna(axis=1, thresh=120)
@@ -223,10 +223,13 @@ def run_portfolio(x: dict) -> Result:
     cur_w = None
     if x.get("weights"):
         vals = [float(v) for v in str(x["weights"]).replace("%", "").split(",") if v.strip()]
-        if len(vals) == len(tickers):
+        if len(vals) == len(tickers) and sum(vals) > 0:
             m = {t: v for t, v in zip(tickers, vals)}
             cur_w = np.array([m[n] for n in names], dtype=float)
             cur_w = cur_w / cur_w.sum()
+        else:
+            r.warnings.append(f"Your weights: {len(vals)} numbers for {len(tickers)} tickers (they must match and add up "
+                              "to more than 0), so that row is left out.")
     ports = {"Equal weight": w_eq, "Minimum variance": w_mv, "Maximum Sharpe": w_ms}
     if cur_w is not None:
         ports = {"Your weights": cur_w, **ports}
