@@ -11,6 +11,6 @@
 
 **Still fails / not built:** nothing known. A second pass through all ten views fixed 19 problems, including chart dates a day early in India, dividend yields 100x too high, typed-text formulas running in Excel exports, other websites able to post to the IB suite, card spends read as income, and PDF/CAS imports missing on a new computer. A third pass has so far fixed newest-first PDF statements (a salary read as spending) and a Home screen left blank while prices were slow. The up-chance's 2-3 point excess on unseen markets is the 2020-2026 period, not the model (EXPERIMENTS.md).
 
-**Needs you (NEEDS_ME.md):** a broker API key (true live prices), an NSE data licence (announcements), a news RSS feed, an IBJA licence (retail gold) and a certificate to use the app on your phone.
+**Needs you (NEEDS_ME.md):** an NSE data licence (announcements), a news RSS feed, an IBJA licence (retail gold) and a certificate to use the app on your phone.
 
 **One idea from your own code worth learning:** `tracker/feeds/base.py` `freshness()`. One function decides whether a number may call itself "Live" and refuses when the market is closed or the data is old, so no screen can lie by accident.
