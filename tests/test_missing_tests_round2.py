@@ -47,3 +47,14 @@ def test_stress_route_refuses_unknown_scenarios(client):  # noqa: F811
     assert client.get("/api/me/stress/1929", headers=H).status_code == 404
     r = client.get("/api/me/stress/2008?offline=1", headers=H)
     assert r.status_code == 200 and r.json()
+
+
+def test_invest_and_home_show_the_same_fd_value(client):  # noqa: F811
+    """Beginner pass 3: the FD read Rs 2,07,983.48 on Home (with interest) and Rs 2,00,000.00 on Invest."""
+    sign_up(client)
+    client.post("/api/me/assets", json={"kind": "fd", "name": "SBI FD", "value": "2,00,000", "rate_pct": 7.1,
+                                        "as_of": "2026-06-04"}, headers=H)
+    fd_home = next(i for i in client.get("/api/me/home?offline=1").json()["net_worth"]["items"] if i["name"] == "SBI FD")
+    fd_inv = next(a for a in client.get("/api/me/assets", headers=H).json()["assets"] if a["name"] == "SBI FD")
+    assert fd_inv["now_paise"] == fd_home["value_paise"] > fd_inv["value_paise"] == 2_00_000_00
+    assert "7.1%" in fd_inv["now_note"]

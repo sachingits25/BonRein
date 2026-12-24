@@ -143,18 +143,31 @@ function route() {
   document.title = { home: "Home", money: "Money", invest: "Invest", plan: "Plan" }[S.screen] + " · Bonrein";
   load(S.screen);
 }
+function refreshLive(screen, url, put, key) {
+  const before = key(screen === "home" ? S.data.home : S.data.holdings);
+  get(url).then((d) => {
+    if (S.screen !== screen || key(d) === before) return;      // moved on, or nothing changed: no redraw
+    put(d); render();
+  }).catch(() => {});                                            // the cached values stay, labelled with their age
+}
 async function load(screen, quiet) {
   const main = $("#main");
   if (!quiet) main.innerHTML = `<div class="screen">${skel(90)}<div class="grid" style="margin-top:18px"><div class="c8">${skel(300)}</div><div class="c4">${skel(300)}</div></div></div>`;
   try {
-    if (screen === "home") S.data.home = await get("/api/me/home" + (navigator.onLine ? "" : "?offline=1"));
+    // Home and Invest first show what is cached on this computer (instant, each value labelled with its age), then
+    // ask the price feeds. Waiting for the feeds first left a blank skeleton for as long as Yahoo was slow.
+    if (screen === "home") {
+      S.data.home = await get("/api/me/home?offline=1");
+      if (navigator.onLine) refreshLive(screen, "/api/me/home", (d) => (S.data.home = d), (d) => JSON.stringify(d.net_worth.items.map((i) => [i.value_paise, i.fresh.label])));
+    }
     if (screen === "money") {
       const [b, a, t, s, c] = await Promise.all([get("/api/me/budget"), get("/api/me/accounts"), get("/api/me/transactions?limit=300"), get("/api/me/subscriptions"), get("/api/me/categories")]);
       Object.assign(S.data, { budget: b, txns: t, subs: s }); S.accounts = a; S.cats = c;
     }
     if (screen === "invest") {
-      const [h, a, acc, pol] = await Promise.all([get("/api/me/holdings" + (navigator.onLine ? "" : "?offline=1")), get("/api/me/assets"), get("/api/me/accounts"), get("/api/me/policies")]);
+      const [h, a, acc, pol] = await Promise.all([get("/api/me/holdings?offline=1"), get("/api/me/assets"), get("/api/me/accounts"), get("/api/me/policies")]);
       Object.assign(S.data, { holdings: h, assets: a, policies: pol }); S.accounts = acc;
+      if (navigator.onLine) refreshLive(screen, "/api/me/holdings", (d) => (S.data.holdings = d), (d) => JSON.stringify(d));
       S.data.stress = S.data.stress || {};
     }
     if (screen === "plan") {
@@ -186,6 +199,9 @@ function lineChart(el, pts, o = {}) {
   const xs = pts.map((p) => new Date(p.x + "T00:00:00").getTime()), ys = pts.map((p) => p.y);
   let y0 = Math.min(...ys, o.base ?? Infinity), y1 = Math.max(...ys, o.base ?? -Infinity);
   if (y0 === y1) { y0 -= Math.abs(y0) * 0.05 + 100; y1 += Math.abs(y1) * 0.05 + 100; }
+  // the axis spans at least 2% of the value: fitted tightly, a Rs 108 dip on Rs 15.7 lakh filled the chart like a crash
+  const minSpan = Math.abs((y0 + y1) / 2) * 0.02;
+  if (y1 - y0 < minSpan) { const m = (y0 + y1) / 2; y0 = m - minSpan / 2; y1 = m + minSpan / 2; }
   const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
   const ticks = axisTicks(y0, y1);
   const L = Math.max(56, 14 + 7 * Math.max(...ticks.map((t) => (S.hide ? 4 : t.label.length))));
@@ -269,13 +285,18 @@ function renderHome() {
     const tip = $("#nw-tip");
     const rest = `Today ${rs(nw.total_paise, { whole: true })}. Hover or drag across the chart to see each day.`;
     tip.innerHTML = rest;
-    lineChart($("#nw-chart"), pts, { draw: true, tip, rest });
+    lineChart($("#nw-chart"), pts, { draw: !S.homeDrawn, tip, rest });     // draws in once; a live refresh just updates
+    S.homeDrawn = true;
   }
 }
+const KIND_WORDS = { bank: "bank", cash: "cash", card: "credit card", demat: "shares (demat account)", gold: "gold", mf: "mutual funds", loan: "loan" };
 function freshSummary(nw) {
   const labels = nw.items.map((i) => i.fresh.label);
   const c = (l) => labels.filter((x) => x === l).length;
   if (c("No data") || c("Stale")) return `${c("No data") + c("Stale")} item${c("No data") + c("Stale") > 1 ? "s" : ""} not current`;
+  // the header agrees with the badges: when every market price says "Market closed", so does the summary
+  const quoted = nw.items.filter((i) => ["Live", "Delayed"].includes(i.fresh.label));
+  if (quoted.length && quoted.every((i) => /^market closed/i.test(i.fresh.display || ""))) return "Markets closed · last prices";
   if (c("Live")) return "Live prices";
   if (c("Delayed")) return "Prices delayed ~15 min";
   if (c("End of day")) return "End-of-day values";
@@ -290,7 +311,7 @@ function itemLine(i) {
 function goalLine(g) {
   const pct = Math.round(g.progress * 100);
   const when = g.months === 0 ? "Reached" : g.months == null ? "Not reachable at this pace" : `${mfmt(g.eta)} · ${g.months} month${g.months === 1 ? "" : "s"}`;
-  const track = g.on_track === false ? ` · <b class="neg">▼ ${g.months_late} month${g.months_late === 1 ? "" : "s"} late</b>` : g.on_track ? " · ✓ on track" : "";
+  const track = g.on_track === false ? ` · <b class="neg">⚠ ${g.months_late} month${g.months_late === 1 ? "" : "s"} late</b>` : g.on_track ? " · ✓ on track" : "";
   return `<li><span class="nm">${esc(g.name)}</span><span class="v">${pct}%</span>
     <span class="sub" style="display:block;width:100%"><span class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(g.name)} progress"><i style="width:${pct}%"></i></span>
     ${esc(when)}${track}</span></li>`;
@@ -357,16 +378,18 @@ function renderMoney() {
         ${b.upcoming_subscriptions.length ? `<p class="note">Due before month end: ${b.upcoming_subscriptions.map((s) => `${esc(s.merchant)} ${rs(s.amount_paise, { whole: true })} (~${esc(dfmt(s.next))})`).join(" · ")}</p>` : ""}
       </section>
       <section class="card c5" aria-label="Accounts"><div class="card-h"><h2>Accounts</h2><button class="btn sm" type="button" id="add-acc">+ Account</button></div>
-        <ul class="lst">${S.accounts.map((a) => `<li><span class="nm">${esc(a.name)}${a.mask ? ` <small>••${esc(a.mask)}</small>` : ""}</span><span class="v ${a.balance_paise < 0 ? "neg" : ""}">${rs(a.balance_paise)}</span>
-          <span class="sub">${esc(a.kind)} · <label class="btn sm" style="cursor:pointer">Import statement<input type="file" class="imp sr" data-a="${a.id}" accept=".csv,.xls,.xlsx,.pdf,.txt"></label></span></li>`).join("") || `<li class="quiet">No accounts yet.</li>`}</ul>
+        <ul class="lst">${S.accounts.map((a) => `<li><span class="nm">${esc(a.name)}${a.mask ? ` <small>••${esc(a.mask)}</small>` : ""}</span>${["demat", "gold", "mf"].includes(a.kind) && !a.balance_paise
+            ? `<span class="v"><a href="#/invest">Holdings on Invest →</a></span>`        // was ₹0.00 beside a ₹2 lakh gold bond
+            : `<span class="v ${a.balance_paise < 0 ? "neg" : ""}">${rs(a.balance_paise)}</span>`}
+          <span class="sub">${esc(KIND_WORDS[a.kind] || a.kind)} · <label class="btn sm" style="cursor:pointer">Import statement<input type="file" class="imp sr" data-a="${a.id}" accept=".csv,.xls,.xlsx,.pdf,.txt"></label></span></li>`).join("") || `<li class="quiet">No accounts yet.</li>`}</ul>
         <p class="quiet"><small>CSV, Excel and PDF statements from Indian banks and cards, and CAMS/KFintech CAS for mutual funds. Same file twice = no duplicates.</small></p>
       </section>
       <section class="card c12" aria-label="Transactions"><div class="card-h"><h2>Transactions</h2><input id="tq" type="search" placeholder="Search" aria-label="Search transactions" style="max-width:260px"></div>
-        <div class="scroll"><table class="t"><thead><tr><th>Date</th><th>Description</th><th class="hide-s">Account</th><th>Category</th><th class="r">Amount</th><th><span class="sr">Delete</span></th></tr></thead>
+        <div class="scroll"><table class="t"><thead><tr><th class="hide-s">Date</th><th>Description</th><th class="hide-s">Account</th><th>Category</th><th class="r">Amount</th><th><span class="sr">Delete</span></th></tr></thead>
         <tbody id="tbody"></tbody></table></div><button class="btn" type="button" id="tx-more" hidden style="margin-top:10px;width:100%">Show more</button></section>
       <section class="card c12" aria-label="Repeating charges"><h2>Repeating charges</h2>
-        ${S.data.subs.length ? `<div class="scroll"><table class="t"><thead><tr><th>From</th><th>How often</th><th class="r">Each time</th><th class="r">A year</th><th>Next (about)</th></tr></thead><tbody>
-          ${S.data.subs.map((s) => `<tr><td>${esc(s.merchant)}</td><td>${esc(s.every)}</td><td class="r">${rs(s.amount_paise)}</td><td class="r">${rs(s.yearly_paise, { whole: true })}</td><td>${esc(dfmt(s.next))}</td></tr>`).join("")}</tbody></table></div>`
+        ${S.data.subs.length ? `<div class="scroll"><table class="t"><thead><tr><th>From</th><th class="hide-s">How often</th><th class="r">Each time</th><th class="r">A year</th><th class="hide-s">Next (about)</th></tr></thead><tbody>
+          ${S.data.subs.map((s) => `<tr><td>${esc(s.merchant)}<small class="show-s quiet">${esc(s.every)} · next about ${esc(dfmt(s.next))}</small></td><td class="hide-s">${esc(s.every)}</td><td class="r">${rs(s.amount_paise)}</td><td class="r">${rs(s.yearly_paise, { whole: true })}</td><td class="hide-s">${esc(dfmt(s.next))}</td></tr>`).join("")}</tbody></table></div>`
           : `<p class="quiet">None found yet. A charge shows here after it repeats three times at a steady interval.</p>`}</section>
     </div></div>`;
   drawTxns();
@@ -385,7 +408,7 @@ function drawTxns() {
   const rows = all.slice(0, S.txShow);
   const more = $("#tx-more");
   if (more) { more.hidden = all.length <= S.txShow; more.textContent = `Show more (${all.length - S.txShow} left)`; }
-  $("#tbody").innerHTML = rows.map((t) => `<tr data-id="${t.id}"><td class="num">${esc(dfmt(t.date))}</td><td>${esc(t.description)}</td><td class="hide-s quiet">${esc(name[t.account_id] || "")}</td>
+  $("#tbody").innerHTML = rows.map((t) => `<tr data-id="${t.id}"><td class="num hide-s">${esc(dfmt(t.date))}</td><td>${esc(t.description)}<small class="show-s quiet num">${esc(dfmt(t.date))}</small></td><td class="hide-s quiet">${esc(name[t.account_id] || "")}</td>
     <td><select class="cat" aria-label="Category">${(S.cats.includes(t.category || "Other") ? S.cats : [...S.cats, t.category]).map((c) => `<option ${c === (t.category || "Other") ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></td>
     <td class="r ${t.amount_paise < 0 ? "" : ""}">${t.amount_paise < 0 ? "−" : "+"}${rs(Math.abs(t.amount_paise))}</td>
     <td><button class="btn ghost sm del" type="button" aria-label="Delete this transaction" title="Delete">✕</button></td></tr>`).join("")
@@ -527,12 +550,12 @@ function renderInvest() {
       <section class="card c12" aria-label="Holdings"><div class="card-h"><h2>Holdings</h2><button class="btn sm" type="button" id="add-h" ${demats.length ? "" : "disabled title='Add a demat, mutual fund or gold account first'"}>+ Holding</button></div>
         ${hs.length ? `<div class="scroll"><table class="t"><thead><tr><th>Name</th><th class="r hide-s">Units</th><th class="r hide-s">Price</th><th class="hide-s">Freshness</th><th class="r">Value</th><th class="r hide-s">Gain</th><th><span class="sr">Remove</span></th></tr></thead><tbody>
           ${hs.map((h) => `<tr><td>${esc(h.name)}${h.symbol && h.symbol !== h.name ? `<br><small class="quiet">${esc(h.symbol)}</small>` : ""}<span class="show-s">${fresh(h.fresh)}</span></td><td class="r hide-s num">${esc(h.units)}</td>
-            <td class="r num hide-s">${h.price ? (S.hide ? "••" : "₹" + esc(Number(h.price).toLocaleString("en-IN", { maximumFractionDigits: 4 }))) : "—"}</td><td class="hide-s">${fresh(h.fresh)}</td>
+            <td class="r num hide-s">${h.price ? (S.hide ? "••" : "₹" + esc(Number(h.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))) : "—"}</td><td class="hide-s">${fresh(h.fresh)}</td>
             <td class="r">${rs(h.value_paise)}</td><td class="r hide-s">${h.gain_paise != null ? chg(h.gain_paise, { whole: true }) : "—"}</td>
             <td><button class="btn ghost sm rm-h" data-id="${esc(h.key.slice(1))}" type="button" aria-label="Remove ${esc(h.name)}">✕</button></td></tr>`).join("")}</tbody></table></div>`
           : `<div class="empty"><div class="ill" aria-hidden="true">◭</div><b>No holdings yet</b>Import a mutual fund CAS on the Money screen, or add shares here.</div>`}</section>
       <section class="card c6" aria-label="Deposits and other assets"><div class="card-h"><h2>Deposits, PPF, EPF & other assets</h2><button class="btn sm" type="button" id="add-as">+ Asset</button></div>
-        <ul class="lst">${a.assets.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v">${rs(x.value_paise)}</span><span class="sub">${esc(x.kind.toUpperCase())}${x.rate_pct ? ` · ${x.rate_pct}%` : ""}${x.maturity ? ` · matures ${esc(dfmt(x.maturity))}` : ""} · entered ${esc(dfmt(x.as_of))} <button class="btn ghost sm rm" data-t="assets" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`).join("") || `<li class="quiet">None yet.</li>`}</ul></section>
+        <ul class="lst">${a.assets.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v">${rs(x.now_paise ?? x.value_paise)}</span><span class="sub">${esc(x.kind.toUpperCase())}${x.rate_pct ? ` · ${x.rate_pct}%` : ""}${x.maturity ? ` · matures ${esc(dfmt(x.maturity))}` : ""} · ${x.now_note ? `${rs(x.value_paise, { whole: true })} entered ${esc(dfmt(x.as_of))}, ${esc(x.now_note.replace(/ since .*/, ""))}` : `entered ${esc(dfmt(x.as_of))}`} <button class="btn ghost sm rm" data-t="assets" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`).join("") || `<li class="quiet">None yet.</li>`}</ul></section>
       <section class="card c6" aria-label="Loans"><div class="card-h"><h2>Loans</h2><button class="btn sm" type="button" id="add-li">+ Loan</button></div>
         <ul class="lst">${a.liabilities.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v neg">${rs(-x.outstanding_paise)}</span><span class="sub">${x.rate_pct ? `${x.rate_pct}% · ` : ""}${x.emi_paise ? `EMI ${rs(x.emi_paise)} · ` : ""}entered ${esc(dfmt(x.as_of))} <button class="btn ghost sm rm" data-t="liabilities" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`).join("") || `<li class="quiet">None. Nice.</li>`}</ul></section>
       ${insuranceCard(S.data.policies)}
@@ -550,14 +573,14 @@ function renderInvest() {
 async function drawStress(animate) {
   const name = S.data.stressName || "2008";
   let r = S.data.stress[name];
-  try { if (!r) r = S.data.stress[name] = await get(`/api/me/stress/${name}`); }
+  try { if (!r) r = S.data.stress[name] = await get(`/api/me/stress/${name}?offline=${navigator.onLine ? 0 : 1}`); }
   catch (e) { if (!(e instanceof Locked)) $("#stress-sum").innerHTML = `<span class="note err">Couldn't replay: ${esc(e.message)}</span>`; return; }
   if (S.screen !== "invest" || !$("#stress-chart")) return;
   const start = r.points[0]?.value_paise || 0;
   const months = r.days_to_recover != null ? Math.round(r.days_to_recover / 30.4) : null;
   const sum = start <= 0 ? `<span class="quiet">Add investments or balances to replay them.</span>`
     : `Net worth at its lowest: ${chg(r.worst_paise, { whole: true, pct: r.worst_pct })} on ${esc(dfmt(r.low_date))}. ${months != null ? `Back to where it started after about <b>${months} months</b>.` : "It had not recovered by the end of the window."}
-       <br><small class="quiet">${esc(r.story)} ${r.invest_start_paise ? `Your investments alone fell ${pctTxt(r.invest_worst_pct)} (${rs(r.invest_worst_paise, { whole: true })}); ` : ""}the Nifty fell ${pctTxt(r.nifty_fall_pct)}. Deposits, cash and loans are held flat, which is why net worth falls less.</small>`;
+       <br><small class="quiet">${esc(r.story)} ${r.invest_start_paise ? `Your investments (${rs(r.invest_start_paise, { whole: true })} today) would fall ${pctTxt(r.invest_worst_pct)} (${rs(r.invest_worst_paise, { whole: true })}); ` : ""}the Nifty fell ${pctTxt(r.nifty_fall_pct)}. Deposits, cash and loans are held flat, which is why net worth falls less.</small>`;
   $("#stress-sum").innerHTML = sum;
   $("#stress-src").textContent = r.source;
   const tip = $("#stress-tip"), rest = "Hover or drag to see any week.";
@@ -646,7 +669,7 @@ function renderPlan() {
   const top = g.find((x) => x.months != null && x.months > 0);
   $("#main").innerHTML = `<div class="screen">
     <section class="hero" aria-label="Next goal">${top ? `<div><div class="lbl">Months to ${esc(top.name)}</div><div class="big"><span class="mark-accent">${top.months}</span></div></div>
-      <div class="since">${esc(mfmt(top.eta))} at ${rs(top.monthly_paise, { whole: true })} a month and ${top.rate_pct}% a year<br><small class="quiet">${top.on_track === false ? `▼ ${top.months_late} months after your target date` : top.on_track ? "✓ before your target date" : "No target date set"}</small></div>`
+      <div class="since">${esc(mfmt(top.eta))} at ${rs(top.monthly_paise, { whole: true })} a month and ${top.rate_pct}% a year<br><small class="quiet">${top.on_track === false ? `⚠ ${top.months_late} months after your target date` : top.on_track ? "✓ before your target date" : "No target date set"}</small></div>`
       : `<div><div class="lbl">Plan</div><div class="big">Goals</div></div><div class="since quiet">Add a goal to see when you'll get there.</div>`}</section>
     <div class="grid">
       <section class="card c7" aria-label="Goals"><div class="card-h"><h2>Goals</h2><button class="btn sm" type="button" id="add-g">+ Goal</button></div>

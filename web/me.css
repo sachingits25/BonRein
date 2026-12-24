@@ -120,9 +120,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 26px 22px 110px; }
 .neg { color: var(--down); }
 
 table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
+/* cards break long tokens anywhere; inside a table that let columns shrink to one letter ("De c 20 26") */
+table.t { overflow-wrap: normal; } table.t td { overflow-wrap: break-word; }
 table.t th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--quiet); font-weight: 700; padding: 8px 8px; border-bottom: 1px solid var(--line); }
 table.t td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-table.t td.r, table.t th.r { text-align: right; }
+table.t td.r, table.t th.r { text-align: right; white-space: nowrap; }   /* "−₹18,430.00" stays on one line */
 table.t tr:last-child td { border-bottom: 0; }
 table.t select { min-height: 30px; padding: 3px 6px; font-size: 13px; }
 .scroll { overflow-x: auto; max-width: 100%; width: 100%; position: relative; }
@@ -226,6 +228,8 @@ dialog[open] { animation: in var(--t-panel) var(--ease); }
   .show-s { display: block; margin-top: 4px; }
   .show-s .fresh, .lst .sub .fresh { white-space: normal; border-radius: 10px; max-width: 100%; }
   table.t td, table.t th { padding: 8px 5px; }
+  table.t select { max-width: 96px; }
+  table.t .btn.sm { padding: 4px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

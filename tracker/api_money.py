@@ -204,7 +204,13 @@ class GoalIn(BaseModel):
 
 @router.get("/assets")
 def list_assets(v: Vault = Depends(ready)):
-    return {"assets": v.q("select * from assets order by id"), "liabilities": v.q("select * from liabilities order by id")}
+    # each asset carries the value Home counts (an FD with interest earned since it was entered), so Invest and Home
+    # never show two different numbers for the same deposit (Rs 2,07,983 on Home vs Rs 2,00,000 on Invest)
+    assets = []
+    for a in v.q("select * from assets order by id"):
+        now, note = L._asset_value(a)
+        assets.append({**a, "now_paise": now, "now_note": note})
+    return {"assets": assets, "liabilities": v.q("select * from liabilities order by id")}
 
 
 @router.post("/assets")
