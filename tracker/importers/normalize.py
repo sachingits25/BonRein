@@ -132,6 +132,12 @@ def parse_date(value) -> _dt.date | None:
         return value.date()
     if isinstance(value, _dt.date):
         return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        # An Excel date cell saved as a plain number (days since 30 Dec 1899): 46329 is 3 Nov 2026.
+        # Only real numbers from a spreadsheet reach here; "46329" typed in a CSV stays text and is refused.
+        if value == value and 36_526 <= value < 73_051:          # 2000-01-01 .. 2099-12-31
+            return _dt.date(1899, 12, 30) + _dt.timedelta(days=int(value))
+        return None
     return _parse_date_text(str(value).strip())
 
 

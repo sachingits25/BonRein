@@ -214,6 +214,18 @@ def rows_to_txns(rows: list[list], layout: Layout, kind: str, warnings: list[str
             return -to_paise(abs(a)) if side == "dr" else to_paise(abs(a)) if side == "cr" else to_paise(a)
     else:
         parse_money, money_paise = _N.parse_money, _N.money_paise
+    # One Amount column where only one marker ever appears ("75,000.00 CR" on a payment, nothing on spends):
+    # the marker flags the exceptions, so unmarked rows are the other side. Reading them as money in had turned
+    # a card statement's spends into income.
+    unmarked_side = None
+    if amt_i is not None and typ_i is None:
+        seen = {parse_money(_cell(r, amt_i))[1] for r in body if r and parse_date(_cell(r, di)) is not None}
+        marks = seen - {None}
+        if len(marks) == 1 and None in seen:
+            unmarked_side = "dr" if marks == {"cr"} else "cr"
+            warnings.append(f"Only {'credits' if marks == {'cr'} else 'debits'} carry a "
+                            f"{'Cr' if marks == {'cr'} else 'Dr'} marker, so amounts without one were read as "
+                            f"{'money out' if unmarked_side == 'dr' else 'money in'}")
     summary = 0
     for row in body:
         if not row or all(clean_text(x) == "" for x in row):
@@ -251,7 +263,7 @@ def rows_to_txns(rows: list[list], layout: Layout, kind: str, warnings: list[str
             av, side = parse_money(_cell(row, amt_i))
             if av is not None:
                 tside = _side_from_type(_cell(row, typ_i)) if typ_i is not None else None
-                side = tside or side
+                side = tside or side or (unmarked_side if av >= 0 else None)
                 if side == "dr":
                     amount = -to_paise(abs(av))
                 elif side == "cr":

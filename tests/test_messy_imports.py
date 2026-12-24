@@ -52,3 +52,47 @@ def test_identical_same_day_rows_both_survive_and_reimport_matches():
 def test_latin1_file_keeps_accents():
     r = core.parse("Date,Description,Amount\n17/12/2026,Caf\xe9 Mocha,-250\n".encode("latin-1"), "x.csv")
     assert (getattr(r, "transactions", None) or r.txns)[0].description == "Caf\xe9 Mocha"
+
+
+# ---- second messy-data pass (2026-12-24): 9 new files, 2 imported wrong
+
+def test_only_credits_marked_means_unmarked_rows_are_spends():
+    """A card export with one Amount column marks payments 'CR' and leaves spends bare: spends had been
+    read as money in (Rs 1,685 of spending showed as income)."""
+    t, w = txns("Date,Transaction Details,Amount\n03/11/2026,SWIGGY BANGALORE,450.50\n"
+                "05/11/2026,PAYMENT RECEIVED THANK YOU,75000.00 CR\n09/11/2026,AMAZON,1234.50\n")
+    assert [x.amount_paise for x in t] == [-45050, 7_500_000, -123450]
+    assert any("Cr marker" in x for x in w)
+
+
+def test_only_debits_marked_means_unmarked_rows_are_money_in():
+    t, _ = txns("Date,Narration,Amount\n03/11/2026,ATM,2000.00 Dr\n05/11/2026,SALARY,90000.00\n")
+    assert [x.amount_paise for x in t] == [-200000, 9_000_000]
+
+
+def test_both_markers_or_none_keep_the_old_reading():
+    t, w = txns("Date,Narration,Amount\n03/11/2026,ATM,2000.00 Dr\n05/11/2026,SALARY,90000.00 Cr\n")
+    assert [x.amount_paise for x in t] == [-200000, 9_000_000]
+    t, w = txns("Date,Narration,Amount\n03/11/2026,ATM,-2000.00\n05/11/2026,SALARY,90000.00\n")
+    assert [x.amount_paise for x in t] == [-200000, 9_000_000] and not any("marker" in x for x in w)
+
+
+def test_excel_dates_saved_as_serial_numbers():
+    """An .xlsx whose date cells are plain numbers (46329) had imported 0 rows: 'no date'."""
+    import io
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["Date", "Description", "Withdrawal", "Deposit"])
+    ws.append([46329, "UPI SWIGGY", "₹450.50", None])
+    ws.append([46331.0, "SALARY ACME", None, "₹75,000.00"])
+    b = io.BytesIO()
+    wb.save(b)
+    r = core.parse(b.getvalue(), "s.xlsx")
+    assert [(x.date, x.amount_paise) for x in r.transactions] == [(date(2026, 11, 3), -45050), (date(2026, 11, 5), 7_500_000)]
+
+
+def test_serial_number_text_in_a_csv_is_not_a_date():
+    from tracker.importers.normalize import parse_date
+    assert parse_date("46329") is None and parse_date(46329) == date(2026, 11, 3)
+    assert parse_date(12) is None and parse_date(True) is None and parse_date(float("nan")) is None
