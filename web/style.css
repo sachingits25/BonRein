@@ -444,3 +444,5 @@ body.cp-open #ww-bar { display: none; }
 .live-pill[data-state="stale"] i { animation: none; background: transparent; border: 1.5px solid var(--amber); border-radius: 1px; }
 .live-pill[data-state="stale"] { color: var(--amber); }
 .live-pill[data-state="live"] i { background: var(--up); }
+/* focus ring for inputs that turn the browser outline off */
+#search:focus, .searchkv:focus, .ai-input textarea:focus { border-color: #FFB84D; box-shadow: 0 0 0 3px rgba(255, 184, 77, .35); }

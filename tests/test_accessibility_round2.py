@@ -31,3 +31,23 @@ def test_world_table_has_no_fixed_low_contrast_greys():
     rules = " ".join(l for l in css.splitlines() if "wtable" in l or ".intro-more span" in l)
     assert "#8a94a3" not in rules.lower() and "#6b7380" not in rules.lower()
     assert "○ closed" in (WEB / "app.js").read_text(encoding="utf-8")       # open/closed differ without colour too
+
+
+def test_every_input_that_hides_the_outline_shows_a_focus_ring():
+    """Accessibility pass 3: the company box and five other inputs turned the browser outline off and showed only a
+    1 px border colour (or nothing) when reached by keyboard."""
+    import re
+    from pathlib import Path
+    web = Path(__file__).resolve().parents[1] / "web"
+    for css in ("ib.css", "style.css", "me.css"):
+        s = re.sub(r"/\*.*?\*/", "", (web / css).read_text(encoding="utf-8"), flags=re.S)
+        rules = re.findall(r"([^{}]+)\{([^{}]*)\}", s)
+        focus_rules = [(sel, body) for sel, body in rules if ":focus" in sel]
+        for sel, body in rules:
+            if not re.search(r"outline:\s*(none|0)\b", body):
+                continue
+            for one in (x.strip() for x in sel.split(",")):
+                base = one.replace(":focus-visible", "").replace(":focus", "")
+                ringed = any(base in fs.replace(":focus-visible", "").replace(":focus", "") and "box-shadow" in fb
+                             for fs, fb in focus_rules)
+                assert ringed, f"{css}: '{one}' removes the outline but has no :focus box-shadow ring"

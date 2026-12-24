@@ -26,7 +26,7 @@ kbd { font-size: 10px; border: 1px solid var(--line2); border-radius: 4px; paddi
 .btn { border: 1px solid var(--line2); background: var(--panel2); color: var(--ink); padding: 6px 12px; border-radius: 6px; cursor: pointer; text-decoration: none; white-space: nowrap; font-size: 13px; }
 #ib-top .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.18); }
 #ib-top .btn:hover { border-color: #FFB84D; }
-.gticker input:focus { outline: none; border-color: #FFB84D; }
+.gticker input:focus { outline: none; border-color: #FFB84D; box-shadow: 0 0 0 3px rgba(255, 184, 77, .35); }
 .btn:hover { border-color: var(--gold); }
 .btn.gold { background: var(--fill); color: var(--on-fill); border-color: var(--fill); font-weight: 700; }
 .btn.gold:hover { background: var(--fill2); }
@@ -47,7 +47,7 @@ kbd { font-size: 10px; border: 1px solid var(--line2); border-radius: 4px; paddi
 #ib-nav .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-search { padding: 0 12px 10px; }
 .nav-search input { width: 100%; box-sizing: border-box; background: var(--bg); border: 1px solid var(--line2); color: var(--ink); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; }
-.nav-search input:focus { outline: none; border-color: var(--gold); }
+.nav-search input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 184, 77, .35); }
 .nav-main { padding-bottom: 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 #ib-nav a.recent { font-size: 13px; color: var(--muted); }
 #ib-nav a.recent:hover { color: var(--ink); }
@@ -82,7 +82,7 @@ kbd { font-size: 10px; border: 1px solid var(--line2); border-radius: 4px; paddi
 .field .q { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line2); font-size: 9px; cursor: help; color: var(--muted); flex: none; }
 .field input, .field select, .field textarea { background: var(--input); border: 1px solid var(--line2); border-radius: 6px; padding: 6px 8px; width: 100%; }
 .field textarea { min-height: 60px; resize: vertical; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 184, 77, .35); }
 .field .pctwrap { position: relative; }
 .field .pctwrap::after { content: "%"; position: absolute; right: 8px; top: 7px; color: var(--muted); pointer-events: none; }
 .field.bool { flex-direction: row; align-items: center; gap: 8px; padding-top: 16px; }
@@ -361,3 +361,5 @@ table.data tr.flag td { color: var(--muted); text-decoration: line-through; }
 
 /* laptop widths: three section tabs need room, so Bookmarks shows its icon (it keeps its name for screen readers) */
 @media (max-width: 1500px) and (min-width: 801px) { #ib-top .bm-lbl, #palette-btn kbd { display: none; } .gticker .muted { max-width: 150px; } #ib-top { gap: 12px; } }
+/* keyboard users must see where they are: the modal search had no focus mark at all */
+.modal-box input:focus { border-bottom-color: var(--gold); box-shadow: 0 2px 0 0 var(--gold); }
