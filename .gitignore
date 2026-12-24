@@ -1,20 +1,69 @@
+# Virtual environments & Python artifacts
 .venv/
-data/prices/
-data/results/
+.venv*/
+venv/
+env/
 __pycache__/
-*.pyc
+*.py[cod]
 .ipynb_checkpoints/
-.env
-data/ml/*.parquet
-data/ml/model.joblib
-data/textures/
-data/bonrein.db
-data/bonrein.db-*
-data/uploads/
-reports/
 .pytest_cache/
-data/*log*.txt
-_backup/
-data/quant/*.parquet
+.mypy_cache/
+
+# Secrets, keys, certificates & environment files
+.env
+.env.*
+!.env.example
+*.env
+*.key
+*.pem
+*.crt
+*.cer
+*.pfx
+*.p12
+*.jks
+*.kdbx
+*.keyring
+secrets/
+credentials*.json
+client_secret*.json
+
+# Personal vault & local databases (SQLite / SQLCipher + WAL/SHM)
 data/vault.db*
 data/demo_vault*
+data/bonrein.db
+data/bonrein.db-*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Backups, uploads, generated reports & logs
+_backup/
+backups/
+*.bak
+*.backup
+*.tmp
+*.swp
+data/uploads/
+reports/
+data/*log*.txt
+*.log
+
+# Large local datasets, caches & trained model artifacts
+data/prices/
+data/results/
+data/textures/
+data/ml/*.parquet
+data/ml/model.joblib
+data/quant/*.parquet
+*.joblib
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+
+# Test coverage data
+.coverage
