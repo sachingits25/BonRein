@@ -6,8 +6,8 @@ One finance app on your own computer, in three parts:
 - **World View** (`/world`): a 3D globe of about 2,700 companies in 23 markets, with forecasts that show their own track record.
 
 ## Quick start (Windows)
-1. Install Python 3.12, then in this folder run `py -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt`.
-2. Double-click `run.bat`. Your browser opens at http://localhost:8000 once the app is ready (about 20 seconds).
+1. Install Python 3.12 from python.org (tick "Add python.exe to PATH").
+2. Double-click `run.bat`. The first time, it sets up its packages by itself (a few minutes, once). Your browser then opens at http://localhost:8000 when the app is ready (about 20 seconds).
 3. Click **₹ My money** (top right, or on the home page) to start your private tracker.
 
 Everything stays on this computer. Read **REPORT.md** for what is proven, including how accurate the forecasts really are, and **NEEDS_ME.md** for the few things that need your own accounts or keys. Tests: `.venv\Scripts\python -m pytest`.
