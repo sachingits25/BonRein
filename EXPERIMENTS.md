@@ -114,3 +114,18 @@ Baselines: always up **57.0%** right · last week's direction continues **50.2%*
 | 20 | 52.8 | 52.8 | 49.9 | +0.04% | 81.2% | 7.65% vs 7.64% |
 
 Plain words: the **ranges are trustworthy** (every one of the 21 markets lands between 77.8% and 83.4%, target 75-85%). The **direction is not better than a coin toss in any useful way**: it matches "always up" at 5 and 20 days and beats it by 2 points only at 1 day, with skill near zero. The app must say this. No accuracy above 60% appeared, so no leakage recheck was triggered (the leakage tests in tests/test_quant_leakage.py still run on every test pass).
+
+## Why the up-chance runs high on the final test (pass 2, 2026-12-24; no refit, no retuning)
+
+Read from the saved predictions only (`data/quant/wf_dev_h1.parquet`, `final_h*.parquet`); the sealed test was not rerun.
+
+| Data | Predicted rise | Actually rose | Model gap | "Always up" gap (each stock's own past rise rate) |
+|---|---|---|---|---|
+| Dev walk-forward, US + India, 2014-2026, 1 day | 51.0% | 50.7% | +0.2 pts | -0.6 pts |
+| Final test, 21 markets, 1 day | 51.1% | 48.7% | +2.4 pts | +1.8 pts |
+| Final test, 5 days | 53.4% | 51.0% | +2.4 pts | +2.2 pts |
+| Final test, 20 days | 57.0% | 52.8% | +4.3 pts | +4.1 pts |
+
+The model is calibrated where it was developed. On the 21 unseen markets the simplest possible rule, each stock's own history, is almost exactly as over-hopeful, and the gap peaks in the falling years (2022: +7.9 pts at 20 days for both; 2025, a rising year: -1.0). So the excess is the period, not the model: those markets rose less often in 2020-2026 than in their own past, and the model adds at most 0.6 pts on top. 1-day results also count flat days (3.3% of days in these markets, many with large tick sizes, vs 0.9% in US/India) as "did not rise".
+
+Decision: no correction. Shrinking the chance toward a lower number would be tuned on the test. The app already states what each chance really came to on the test, which shows a user the gap without hiding it.
