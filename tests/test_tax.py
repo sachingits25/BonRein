@@ -56,6 +56,9 @@ def test_mid_year_salary_is_projected_to_twelve_months(tmp_path):
     seen = T.from_vault(v, "2026-04-01", "2027-03-31", today=_d(2026, 12, 21))
     assert seen["projected"] and seen["salary_months"] == 9
     assert seen["salary_seen_paise"] == 9 * 73_889_00 and seen["salary_paise"] == 12 * 73_889_00
+    # second beginner pass: the note wrote "Rs 665,001" and "2026-04-01" beside "₹6,65,001" on the same card
+    assert "₹6,65,001" in seen["source"] and "1 Apr 2026 to 31 Mar 2027" in seen["source"]
+    assert "Rs " not in seen["source"] and "2026-04-01" not in seen["source"]
     done = T.from_vault(v, "2026-04-01", "2027-03-31", today=_d(2027, 4, 5))       # year over: what was paid, no projection
     assert not done["projected"] and done["salary_paise"] == 9 * 73_889_00
     v.close()

@@ -224,7 +224,7 @@ dialog[open] { animation: in var(--t-panel) var(--ease); }
   .chart { height: 210px; }
   table.t .hide-s { display: none; }
   .show-s { display: block; margin-top: 4px; }
-  .show-s .fresh { white-space: normal; border-radius: 10px; }
+  .show-s .fresh, .lst .sub .fresh { white-space: normal; border-radius: 10px; max-width: 100%; }
   table.t td, table.t th { padding: 8px 5px; }
 }
 

@@ -636,7 +636,7 @@ function wireBlocks(r) {
         e.preventDefault(); col.classList.remove("over");
         const item = (b.items || []).find((x) => x.id === dragId);
         if (!item || item.stage === col.dataset.stage) return;
-        await apiPost(`/api/ib/store/${b.kind}`, { ...item, stage: col.dataset.stage, stage_since: new Date().toISOString().slice(0, 10) });
+        await apiPost(`/api/ib/store/${b.kind}`, { ...item, stage: col.dataset.stage, stage_since: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })() });
         if (S.tool.prefill) await prefill();
         run();
       });

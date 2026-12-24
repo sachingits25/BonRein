@@ -46,13 +46,19 @@ function rs(paise, opts = {}) {
   const body = opts.whole ? `₹${groupIN(Math.round(a / 100))}` : `₹${groupIN(r)}.${p}`;
   return `<span class="amt">${neg ? "−" : ""}${body}</span>`;
 }
-function rsShort(paise) {                   // for chart axes: ₹1.2 L, ₹3.4 Cr
-  if (S.hide) return "₹ ••";
-  const a = Math.abs(paise) / 100, s = paise < 0 ? "−" : "";
-  if (a >= 1e7) return `${s}₹${(a / 1e7).toFixed(1)} Cr`;
-  if (a >= 1e5) return `${s}₹${(a / 1e5).toFixed(1)} L`;
-  if (a >= 1e3) return `${s}₹${(a / 1e3).toFixed(1)} K`;
-  return `${s}₹${a.toFixed(0)}`;
+function axisTicks(lo, hi) {                // round-number ticks (paise) whose labels all differ
+  /* 1, 2, 2.5 or 5 x 10^k rupees, about 3-5 lines. When the span is under 0.1 lakh the short form
+     (₹15.7 L) would repeat on every line, so the labels fall back to whole grouped rupees. */
+  const span = Math.max((hi - lo) / 100, 1), raw = span / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) * 100;
+  const vals = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-6; v += step) vals.push(Math.round(v));
+  const short = (v, d) => { const a = Math.abs(v) / 100, s = v < 0 ? "−" : "";
+    if (a >= 1e7) return `${s}₹${(a / 1e7).toFixed(d)} Cr`; if (a >= 1e5) return `${s}₹${(a / 1e5).toFixed(d)} L`;
+    if (a >= 1e3) return `${s}₹${(a / 1e3).toFixed(d)} K`; return `${s}₹${a.toFixed(0)}`; };
+  let labels = null;
+  for (const d of [0, 1, 2]) { const ls = vals.map((v) => short(v, d)); if (new Set(ls).size === ls.length) { labels = ls; break; } }
+  if (!labels) labels = vals.map((v) => `${v < 0 ? "−" : ""}₹${groupIN(Math.round(Math.abs(v) / 100))}`);
+  return vals.map((v, i) => ({ v, label: labels[i] }));
 }
 function chg(paise, opts = {}) {            // arrows and signs, never colour alone
   if (paise == null) return "";
@@ -71,6 +77,8 @@ function fresh(f) {
   const tip = [f.display, f.source ? "Source: " + f.source : "", f.note || ""].filter(Boolean).join(" · ");
   return `<span class="fresh ${FRESH_CLS[f.label] || "eod"}" title="${esc(tip)}">${esc(f.display || f.label)}</span>`;
 }
+// today's date on this device: toISOString() is UTC, which in India is still yesterday until 5:30 am
+const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const dfmt = (s) => { try { return new Date(s.length <= 10 ? s + "T00:00:00" : s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch { return s; } };
 const mfmt = (s) => { try { return new Date(s + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" }); } catch { return s; } };
 function ago(when) {   // ISO text, or a Unix time in seconds (sessions) - a bare number is never read as milliseconds
@@ -174,22 +182,27 @@ function errorCard(title, body, e, retry) {
 function lineChart(el, pts, o = {}) {
   /* pts: [{x: "YYYY-MM-DD", y: paise}] ; o: {base, low, draw, label(x,y)} */
   if (!pts.length) { el.innerHTML = ""; return; }
-  const W = el.clientWidth || 640, H = el.clientHeight || 260, L = 64, R = 14, T = 14, B = 28;
+  const W = el.clientWidth || 640, H = el.clientHeight || 260, R = 14, T = 14, B = 28;
   const xs = pts.map((p) => new Date(p.x + "T00:00:00").getTime()), ys = pts.map((p) => p.y);
   let y0 = Math.min(...ys, o.base ?? Infinity), y1 = Math.max(...ys, o.base ?? -Infinity);
   if (y0 === y1) { y0 -= Math.abs(y0) * 0.05 + 100; y1 += Math.abs(y1) * 0.05 + 100; }
   const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
+  const ticks = axisTicks(y0, y1);
+  const L = Math.max(56, 14 + 7 * Math.max(...ticks.map((t) => (S.hide ? 4 : t.label.length))));
   const x0 = Math.min(...xs), x1 = Math.max(...xs) === x0 ? x0 + 1 : Math.max(...xs);
   const X = (t) => L + (t - x0) / (x1 - x0) * (W - L - R), Y = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
   const d = pts.map((p, i) => `${i ? "L" : "M"}${X(xs[i]).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
-  const ticks = [0, 1, 2, 3].map((i) => y0 + (y1 - y0) * (i / 3));
-  const xt = [0, 0.5, 1].map((f) => x0 + (x1 - x0) * f);
+  // x labels sit on real recorded days: the midpoint of 20 and 23 Dec was labelled "22 Dec", a day with no point
+  // and they print the recorded date string: new Date(t).toISOString() turned midnight IST into the previous UTC day,
+  // so every label in India was one day early ("Today" showed as yesterday)
+  const iMid = xs.reduce((b, x, k) => (Math.abs(x - (x0 + x1) / 2) < Math.abs(xs[b] - (x0 + x1) / 2) ? k : b), 0);
+  const xt = [0, iMid, xs.length - 1].filter((k, i, a) => i !== 1 || (xs[k] !== xs[a[0]] && xs[k] !== xs[a[2]]));
   let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(X(xs[i]) - X(xs[i - 1]), Y(ys[i]) - Y(ys[i - 1]));
   const lowI = o.low ? ys.indexOf(Math.min(...ys)) : -1;
   el.setAttribute("viewBox", `0 0 ${W} ${H}`);
   el.innerHTML = `
-    ${ticks.map((v) => `<line class="grid-l" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(rsShort(v))}</text>`).join("")}
-    ${xt.map((t, i) => `<text x="${X(t)}" y="${H - 8}" text-anchor="${["start", "middle", "end"][i]}">${esc((xt[xt.length - 1] - xt[0] < 62 * 86400e3 ? dfmt : mfmt)(new Date(t).toISOString().slice(0, 10)))}</text>`).join("")}
+    ${ticks.map(({ v, label }) => `<line class="grid-l" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(S.hide ? "₹ ••" : label)}</text>`).join("")}
+    ${xt.map((k, i) => `<text x="${X(xs[k])}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === xt.length - 1 ? "end" : "middle"}">${esc((x1 - x0 < 62 * 86400e3 ? dfmt : mfmt)(pts[k].x.slice(0, 10)))}</text>`).join("")}
     ${o.base != null ? `<line class="base" x1="${L}" x2="${W - R}" y1="${Y(o.base)}" y2="${Y(o.base)}"/>` : ""}
     <path class="area" d="${d}L${X(xs[xs.length - 1])},${H - B}L${X(xs[0])},${H - B}Z" opacity="${o.draw && !REDUCED ? 0 : 1}"><animate attributeName="opacity" from="0" to="1" begin="${o.draw && !REDUCED ? "0.9s" : "0s"}" dur="0.4s" fill="freeze"/></path>
     <path class="ln ${o.draw && !REDUCED ? "draw" : ""}" style="--len:${len.toFixed(0)}" d="${d}"/>
@@ -269,9 +282,10 @@ function freshSummary(nw) {
   return "Your entries";
 }
 function itemLine(i) {
-  const gain = i.gain_paise != null ? ` · ${chg(i.gain_paise, { whole: true })} vs cost` : "";
+  // each piece is its own flex item: a bare " · " text node wrapped alone and hung at a line end on phones
+  const gain = i.gain_paise != null ? `<span>${chg(i.gain_paise, { whole: true })} vs cost</span>` : "";
   return `<li><span class="nm">${esc(i.name)}</span><span class="v ${i.value_paise < 0 ? "neg" : ""}">${rs(i.value_paise)}</span>
-    <span class="sub">${fresh(i.fresh)}${gain}${i.fresh.note ? ` · ${esc(i.fresh.note)}` : ""}</span></li>`;
+    <span class="sub">${fresh(i.fresh)}${gain}${i.fresh.note ? `<span>${esc(i.fresh.note)}</span>` : ""}</span></li>`;
 }
 function goalLine(g) {
   const pct = Math.round(g.progress * 100);
@@ -312,7 +326,7 @@ function renderMoney() {
   const b = S.data.budget, accs = S.accounts.filter((a) => !["demat", "mf"].includes(a.kind));
   const free = b.free_paise;
   const maxBar = Math.max(1, ...b.lines.map((l) => Math.max(l.usual_paise, l.spent_paise)));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   $("#main").innerHTML = `<div class="screen">
     <section class="hero" aria-label="Money left to plan this month">
       <div><div class="lbl">Free to plan in ${esc(b.month)}</div>
@@ -407,7 +421,7 @@ function wireQuickAdd() {
       if (err instanceof TypeError || !navigator.onLine) { await enqueue(body); toast("Saved on this device. It will be added when Bonrein is reachable."); }
       else { toast("⚠ " + esc(err.message)); return; }
     }
-    f.reset(); $("#qa [name=date]").value = new Date().toISOString().slice(0, 10); $("#qa-amt").focus();
+    f.reset(); $("#qa [name=date]").value = localDay(); $("#qa-amt").focus();
     load("money", true);
   });
 }
@@ -603,7 +617,7 @@ function insuranceCard(P) {
     : `<div class="empty"><div class="ill" aria-hidden="true">◇</div><b>No policies yet</b>Add term, health or vehicle cover to see renewals coming up and what you pay each year.</div>`}</section>`;
 }
 function policyDialog() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   formDialog("Add an insurance policy", `
     <label class="f">Kind<select name="kind">${POL_KINDS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label>
     <label class="f">Name<input name="name" required maxlength="60" placeholder="e.g. Family health cover"></label>
@@ -687,7 +701,7 @@ function renderPlan() {
 function wireTax() {
   const f = $("#taxf"), out = $("#tax-out");
   const show = (t) => {
-    $("#tax-year").textContent = `${t.year} rules · FY ${t.fy}`;
+    $("#tax-year").textContent = t.year === `FY ${t.fy}` ? `FY ${t.fy} rules` : `Estimating FY ${t.fy} with ${t.year} rules (the latest loaded)`;
     const col = (r, name) => `<div class="c6"><h3>${name}${t.lower === r.regime ? " · lower" : ""}</h3>
       <p><span class="num" style="font-size:26px;font-weight:800">${rs(r.tax_paise, { whole: true })}</span> <span class="quiet">tax incl. 4% cess</span></p>
       <small class="quiet">Taxable ${rs(r.taxable_paise, { whole: true })} after ${rs(r.deductions_paise, { whole: true })} of deductions</small></div>`;
