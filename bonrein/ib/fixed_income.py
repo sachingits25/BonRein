@@ -181,7 +181,7 @@ def run_options(x: dict) -> Result:
 # ================================================================== credit
 def synthetic_rating(coverage: float | None) -> tuple[str, float]:
     """Rating and default spread from interest coverage (EBIT ÷ interest)."""
-    if coverage is None:
+    if coverage is None or coverage != coverage:
         return "N/A", float("nan")
     for lo, rating, spread in RATINGS:
         if coverage > lo:
@@ -208,6 +208,26 @@ def credit_metrics(f: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def latest_coverage(f: pd.DataFrame, cm: pd.DataFrame) -> tuple[float | None, str]:
+    """Coverage for the latest year that has EBIT. A year with EBIT and zero interest is debt-free (infinite coverage,
+    top rating). Dropping it as 'no value' had rated the company on an older year's coverage and shown that as current."""
+    cols = list(cm.columns)
+    ebit = f.loc["ebit"] if "ebit" in f.index else pd.Series(dtype=float)
+    intr = f.loc["interest_expense"].abs() if "interest_expense" in f.index else pd.Series(dtype=float)
+    yrs = [c for c, e in zip(cols, ebit.values) if pd.notna(e)]
+    if not yrs:
+        return None, "no EBIT in the statements"
+    last = yrs[-1]
+    i_last = intr.values[cols.index(last)] if len(intr) else float("nan")
+    if pd.notna(i_last) and i_last == 0 and ebit.values[cols.index(last)] > 0:
+        return float("inf"), f"{last[:4]}: no interest expense"
+    cov = cm.iloc[0].dropna()
+    if not len(cov):
+        return None, "no interest expense reported"
+    used = cov.index[-1]
+    return float(cov.iloc[-1]), (f"{used[:4]}" if used == last else f"{used[:4]}, the latest year with interest data ({last[:4]} has none)")
+
+
 def run_credit(x: dict) -> Result:
     from .statements import load_fundamentals
     f, label, cur = load_fundamentals({**x, "freq": "annual"})
@@ -216,15 +236,15 @@ def run_credit(x: dict) -> Result:
     if f.empty:
         raise ValueError("No statements available. Upload them instead.")
     cm = credit_metrics(f)
-    cov = cm.iloc[0].dropna()
-    c_last = float(cov.iloc[-1]) if len(cov) else None
+    c_last, cov_note = latest_coverage(f, cm)
     rating, spread = synthetic_rating(c_last)
     m = DEFAULTS["IN" if cur == "INR" else "US"]
     rf = x.get("rf") or m["rf"]
     kd = rf + spread + (x.get("country_spread") or 0)
     r = Result(f"{s.get('name') or label} · Credit analysis", currency=cur, disclaimer=True)
     r.metric("Synthetic rating", rating, "text", tone="gold", help="Implied by interest coverage, using a Damodaran-style table for large companies.")
-    r.metric("Interest coverage", c_last, "x")
+    r.metric("Interest coverage", c_last if c_last != float("inf") else "No interest cost", "x" if c_last != float("inf") else "text",
+             sub=cov_note)
     r.metric("Default spread", spread, "pct")
     r.metric("Pre-tax cost of debt", kd, "pct", sub="risk-free + spread" + (" + country" if x.get("country_spread") else ""))
     nde = cm.loc["Net debt/EBITDA"].dropna()

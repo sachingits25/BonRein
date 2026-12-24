@@ -174,11 +174,24 @@ def run_precedents(x: dict) -> Result:
                     **{f"{lab} multiple": st.at[row, "premium"] for lab, row in (("Low", "25th percentile"), ("Mid", "Median"), ("High", "75th percentile"))},
                     **{f"{lab} per share": s["price"] * (1 + st.at[row, "premium"]) for lab, row in (("Low", "25th percentile"), ("Mid", "Median"), ("High", "75th percentile"))}})
     if imp:
-        idf = pd.DataFrame(imp)
-        r.tables.append(Table("Implied value of the target", idf, currency=cur,
-                              fmt={"Target metric": "money", "Low multiple": "x", "Mid multiple": "x", "High multiple": "x",
-                                   "Low per share": "price", "Mid per share": "price", "High per share": "price"},
-                              note="EV multiples: (multiple × target metric − net debt) ÷ shares. Premium: current price × (1 + premium). The 'multiple' columns show the premium % for that row."))
+        # The premium is a percentage, not a multiple: in the multiples table its 25% showed as "0.3x" (app and Excel),
+        # and a table's format is per column, so it gets its own table.
+        mult_rows = [row for row in imp if row["Method"] != "Premium paid"]
+        prem_rows = [row for row in imp if row["Method"] == "Premium paid"]
+        if mult_rows:
+            r.tables.append(Table("Implied value of the target", pd.DataFrame(mult_rows), currency=cur,
+                                  fmt={"Target metric": "money", "Low multiple": "x", "Mid multiple": "x", "High multiple": "x",
+                                       "Low per share": "price", "Mid per share": "price", "High per share": "price"},
+                                  note="(multiple × target metric − net debt) ÷ shares."))
+        if prem_rows:
+            p_ = prem_rows[0]
+            pdf = pd.DataFrame([{"Current price": p_["Target metric"],
+                                 **{f"{lab} premium": p_[f"{lab} multiple"] for lab in ("Low", "Mid", "High")},
+                                 **{f"{lab} per share": p_[f"{lab} per share"] for lab in ("Low", "Mid", "High")}}])
+            r.tables.append(Table("Implied value from the premium paid", pdf, currency=cur,
+                                  fmt={"Current price": "price", "Low premium": "pct", "Mid premium": "pct", "High premium": "pct",
+                                       "Low per share": "price", "Mid per share": "price", "High per share": "price"},
+                                  note="Current price × (1 + premium); low, mid and high are the 25th percentile, median and 75th percentile premium."))
         ff = [{"label": f"Precedents {row['Method']}", "low": row["Low per share"], "high": row["High per share"], "mid": row["Mid per share"]}
               for row in imp if row.get("Low per share") is not None]
         r.charts.append(("Implied value per share", charts.ranges(ff, "Implied value per share from precedent transactions", s.get("price"))))

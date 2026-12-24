@@ -24,10 +24,10 @@ def collect_ranges(ticker: str, use: dict[str, bool]) -> tuple[list[dict], list[
     s = data.snapshot(ticker)
     rows, errors = [], []
     if use.get("52w") and s.get("low_52w") and s.get("high_52w"):
-        rows.append({"label": METHODS["52w"], "low": s["low_52w"], "high": s["high_52w"], "mid": None})
+        rows.append({"key": "52w", "label": METHODS["52w"], "low": s["low_52w"], "high": s["high_52w"], "mid": None})
     if use.get("analyst"):
         if s.get("target_low") and s.get("target_high"):
-            rows.append({"label": METHODS["analyst"], "low": s["target_low"], "high": s["target_high"], "mid": s.get("target_mean")})
+            rows.append({"key": "analyst", "label": METHODS["analyst"], "low": s["target_low"], "high": s["target_high"], "mid": s.get("target_mean")})
         else:
             errors.append("No analyst targets available.")
     jobs = {k: k for k in ("comps", "precedents", "dcf", "lbo", "ddm", "residual") if use.get(k)}
@@ -37,12 +37,23 @@ def collect_ranges(ticker: str, use: dict[str, bool]) -> tuple[list[dict], list[
             try:
                 rng = f.result()
                 if rng and rng.get("low") is not None and rng.get("high") is not None:
-                    rows.append({**rng, "label": rng.get("label") or METHODS[k]})
+                    rows.append({**rng, "key": k, "label": rng.get("label") or METHODS[k]})
                 else:
                     errors.append(f"{METHODS[k]}: no range (missing data).")
             except Exception as e:
                 errors.append(f"{METHODS[k]}: {e}")
     return rows, errors
+
+
+def _same_method(typed: str, row: dict) -> bool:
+    """A manual range replaces a method when its name matches the method as the Methods list shows it ("DCF") or as
+    the chart labels it ("DCF (WACC × growth)"), ignoring case. Matching only the chart label had added a second
+    DCF bar instead of replacing the first, and moved the median."""
+    t = " ".join(str(typed).split()).casefold()
+    names = {str(row.get("label", "")).casefold()}
+    if row.get("key") in METHODS:
+        names |= {METHODS[row["key"]].casefold(), row["key"].casefold()}
+    return t in names
 
 
 def run_football(x: dict) -> Result:
@@ -54,7 +65,7 @@ def run_football(x: dict) -> Result:
     for m in x.get("manual") or []:
         lo, hi = m.get("low"), m.get("high")
         if m.get("label") and lo is not None and hi is not None:
-            rows = [r_ for r_ in rows if r_["label"] != m["label"]]
+            rows = [r_ for r_ in rows if not _same_method(m["label"], r_)]
             rows.append({"label": m["label"], "low": float(lo), "high": float(hi), "mid": m.get("mid")})
     negative = [r_["label"] for r_ in rows if r_["high"] is not None and r_["high"] <= 0]
     rows = [r_ for r_ in rows if r_["label"] not in negative]
@@ -69,7 +80,7 @@ def run_football(x: dict) -> Result:
         return r
     price = x.get("price") or s.get("price")
     r.charts.append(("Football field", charts.ranges(rows, f"{s['name']}: valuation summary (per share, {cur})", price, xtitle=f"Value per share ({cur})")))
-    df = pd.DataFrame(rows)[["label", "low", "mid", "high"]].rename(columns={"label": "Method", "low": "Low", "mid": "Mid", "high": "High"})
+    df = pd.DataFrame(rows).reindex(columns=["label", "low", "mid", "high"]).rename(columns={"label": "Method", "low": "Low", "mid": "Mid", "high": "High"})
     if price:
         df["Mid vs price"] = (df["Mid"].fillna((df["Low"] + df["High"]) / 2)) / price - 1
     r.tables.append(Table("Valuation ranges", df, fmt={"Low": "price", "Mid": "price", "High": "price", "Mid vs price": "pct"}, currency=cur))
@@ -94,6 +105,6 @@ register(Tool(
             Field("manual", "Manual ranges (add or override a method)", "grid", [], group="Manual ranges",
                   columns=[{"name": "label", "label": "Method"}, {"name": "low", "label": "Low", "type": "number"},
                            {"name": "mid", "label": "Mid", "type": "number"}, {"name": "high", "label": "High", "type": "number"}],
-                  help="Use the same name as a method above to replace its range.")],
+                  help="Use a method's name from the list above (for example DCF or LBO) to replace its range.")],
     run=run_football,
 ))

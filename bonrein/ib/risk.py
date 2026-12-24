@@ -48,6 +48,13 @@ def sortino(r: pd.Series, rf: float = 0.0) -> float:
     return float((r.mean() * TRADING_DAYS - rf) / dd) if dd else np.nan
 
 
+def max_dd_from_returns(ret: pd.Series) -> float:
+    """Worst fall from a peak, from daily returns. The wealth index starts at 1 before the first return: without that
+    start, a fall on day one was never counted (100 -> 90 -> 95 showed -3.2% instead of -10%)."""
+    wealth = np.concatenate([[1.0], np.cumprod(1 + np.asarray(ret, dtype=float))])
+    return float((wealth / np.maximum.accumulate(wealth) - 1).min())
+
+
 def drawdown(close: pd.Series) -> pd.Series:
     """Fall from the running peak: price ÷ highest price so far − 1."""
     return close / close.cummax() - 1
@@ -165,7 +172,7 @@ def run_risk(x: dict) -> Result:
         c = (1 + s_).prod()
         yrs = len(s_) / TRADING_DAYS
         stats_rows.append({"Series": lab, "Annual return (CAGR)": c ** (1 / yrs) - 1, "Volatility": ann_vol(s_), "Sharpe": sharpe(s_, rf),
-                           "Sortino": sortino(s_, rf), "Max drawdown": float(drawdown((1 + s_).cumprod()).min()),
+                           "Sortino": sortino(s_, rf), "Max drawdown": max_dd_from_returns(s_),
                            "Worst day": float(s_.min()), "Best day": float(s_.max()), "Skew": float(s_.skew()), "Excess kurtosis": float(s_.kurt())})
     r.tables.append(Table("Risk and return vs benchmark", pd.DataFrame(stats_rows),
                           fmt={"Annual return (CAGR)": "pct", "Volatility": "pct", "Sharpe": "num", "Sortino": "num", "Max drawdown": "pct", "Worst day": "pct",
@@ -228,7 +235,7 @@ def run_portfolio(x: dict) -> Result:
         ret_, vol_, sh_ = port_stats(w, mu, cov, rf)
         pr = ret.values @ w
         rows.append({"Portfolio": nm, "Expected return": ret_, "Volatility": vol_, "Sharpe": sh_,
-                     "VaR 95% (1-day)": var_historical(pd.Series(pr), 0.95), "Max drawdown": float(drawdown(pd.Series((1 + pr).cumprod())).min())})
+                     "VaR 95% (1-day)": var_historical(pd.Series(pr), 0.95), "Max drawdown": max_dd_from_returns(pd.Series(pr))})
     r.tables.append(Table("Portfolio comparison", pd.DataFrame(rows),
                           fmt={"Expected return": "pct", "Volatility": "pct", "Sharpe": "num", "VaR 95% (1-day)": "pct", "Max drawdown": "pct"},
                           note="Expected returns are historical averages, which are a poor guide to the future; the optimiser leans hard on them."))

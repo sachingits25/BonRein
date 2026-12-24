@@ -41,7 +41,7 @@ def info(ticker: str) -> dict:
         "marketCap": mcap, "enterpriseValue": mcap + debt - cash, "sharesOutstanding": sh, "currentPrice": px,
         "regularMarketPrice": px, "previousClose": px * 0.99, "fiftyTwoWeekHigh": px * 1.22, "fiftyTwoWeekLow": px * 0.78,
         "volume": 3_000_000, "averageVolume": 3_200_000, "beta": 1.05, "trailingPE": mcap / ni, "forwardPE": mcap / (ni * (1 + g)),
-        "priceToBook": 3.1, "dividendYield": 0.018, "totalDebt": debt, "totalCash": cash, "totalRevenue": rev,
+        "priceToBook": 3.1, "dividendYield": 1.8, "totalDebt": debt, "totalCash": cash, "totalRevenue": rev,
         "ebitda": rev * em, "grossMargins": 0.42, "ebitdaMargins": em, "operatingMargins": em - 0.05, "profitMargins": nm,
         "revenueGrowth": g, "earningsGrowth": g + 0.02, "returnOnEquity": 0.16, "returnOnAssets": 0.07,
         "targetMeanPrice": px * 1.12, "targetLowPrice": px * 0.9, "targetHighPrice": px * 1.35, "recommendationKey": "buy",

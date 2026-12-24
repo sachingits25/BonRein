@@ -432,6 +432,18 @@ def _fill(f: pd.DataFrame) -> pd.DataFrame:
     return f.dropna(axis=1, how="all")
 
 
+def dividend_yield(i: dict, price: float | None) -> float | None:
+    """Dividend yield as a decimal (0.0083 = 0.83%). Yahoo's dividendYield is in percent (AVGO 0.83 means 0.83%);
+    dividing only values above 1 had shown every yield under 1% as 100x too big (AVGO 83%). The annual dividend
+    divided by the price needs no unit guess, so it comes first."""
+    rate = i.get("dividendRate")
+    if rate is not None and rate >= 0 and price:
+        return rate / price
+    if i.get("dividendYield") is not None:
+        return i["dividendYield"] / 100
+    return i.get("trailingAnnualDividendYield")
+
+
 def latest(f: pd.DataFrame, item: str) -> float | None:
     """Most recent non-missing value of a standard item."""
     if f is None or f.empty or item not in f.index:
@@ -478,9 +490,7 @@ def snapshot(ticker: str) -> dict:
     eps = i.get("trailingEps") or ((ni / shares) if ni and shares else None)
     pe = i.get("trailingPE") or ((price / eps) if price and eps and eps > 0 else None)
     from .core import safe_div
-    dy = i.get("dividendYield")
-    if dy is not None and dy > 1:  # Yahoo sometimes gives 1.6 meaning 1.6%
-        dy = dy / 100
+    dy = dividend_yield(i, price)
     return {
         "ticker": t, "name": i.get("longName") or i.get("shortName") or t, "currency": cur,
         "sector": i.get("sector"), "industry": i.get("industry"), "country": i.get("country"), "exchange": i.get("exchange"),

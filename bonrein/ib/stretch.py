@@ -320,7 +320,7 @@ def run_ipo(x: dict) -> Result:
                       x.get("fresh_issue") or 0, x.get("ofs_shares") or 0)
     lo, hi = res["band"]["low"], res["band"]["high"]
     r.metric("Fair value per share", res["fair"], "price")
-    r.metric("Price band", f"{lo['price']:,.0f} – {hi['price']:,.0f}", "text", tone="gold", sub=f"{x['discount_high']:.0%}–{x['discount_low']:.0%} IPO discount")
+    r.metric("Price band", f"{lo['price']:,.2f} – {hi['price']:,.2f}", "text", tone="gold", sub=f"{x['discount_high']:.0%}–{x['discount_low']:.0%} IPO discount")
     r.metric("Market cap at upper band", hi["market_cap"], "money")
     r.metric("Issue size at upper band", hi["issue_size"], "money")
     r.metric("Free float (upper band)", hi["float"], "pct")
