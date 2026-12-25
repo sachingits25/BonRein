@@ -79,8 +79,11 @@ async function init() {
 }
 
 /* Left menu: a filter box, recent tools, then groups that fold so only a few lines show at once. */
-const NAV_ICON = { Markets: "📈", Company: "🏢", Valuation: "∑", Deals: "🤝", "Credit & derivatives": "🏦", Tools: "🛠", "Forensic audit": "🔍" };
-const navLink = (x, cls = "") => `<a href="#/${x.id}" data-id="${x.id}" class="${cls}" title="${esc(x.desc)}"><span class="ic">${esc(x.icon || "•")}</span><span class="nm">${esc(x.name)}</span></a>`;
+/* Line icons from icons.svg (no emoji anywhere): one per tool group, plus a few for actions. */
+const ico = (n, cls = "") => `<svg class="i ${cls}" aria-hidden="true"><use href="/static/icons.svg#${n}"/></svg>`;
+const NAV_ICON = { Markets: "markets", Company: "company", Valuation: "valuation", Deals: "deals", "Credit & derivatives": "credit", Tools: "tools", "Forensic audit": "forensic" };
+const toolIcon = (t) => ico((t && NAV_ICON[t.group]) || "brand");
+const navLink = (x, cls = "") => `<a href="#/${x.id}" data-id="${x.id}" class="${cls}" title="${esc(x.desc)}"><span class="ic"><i class="tick"></i></span><span class="nm">${esc(x.name)}</span></a>`;
 function drawNav() {
   const groups = {};
   S.tools.forEach((x) => (groups[x.group] = groups[x.group] || []).push(x));
@@ -88,13 +91,13 @@ function drawNav() {
   $("#ib-nav").innerHTML = `
     <div class="nav-search"><input id="nav-q" placeholder="Find a tool…" autocomplete="off" spellcheck="false" aria-label="Find a tool"></div>
     <div class="nav-main">
-      <a href="#/home" data-id="home"><span class="ic">✦</span><span class="nm">Home</span></a>
-      <a href="#/bookmarks" data-id="bookmarks"><span class="ic">🔖</span><span class="nm">Bookmarks</span></a>
+      <a href="#/home" data-id="home"><span class="ic">${ico("home")}</span><span class="nm">Home</span></a>
+      <a href="#/bookmarks" data-id="bookmarks"><span class="ic">${ico("bookmark")}</span><span class="nm">Bookmarks</span></a>
     </div>
     <div id="nav-recent"></div>
     <div id="nav-groups">${Object.entries(groups).map(([g, ts]) => `
       <div class="ngrp ${open.has(g) ? "open" : ""}" data-g="${esc(g)}">
-        <button type="button" class="nhead"><span class="ic">${NAV_ICON[g] || "◆"}</span><span class="nm">${esc(g)}</span><small>${ts.length}</small><i>›</i></button>
+        <button type="button" class="nhead"><span class="ic">${ico(NAV_ICON[g] || "brand")}</span><span class="nm">${esc(g)}</span><small>${ts.length}</small><i>›</i></button>
         <div class="nbody">${ts.map((x) => navLink(x)).join("")}</div>
       </div>`).join("")}
     </div>
@@ -243,13 +246,13 @@ function drawGrid(f, rows) {
     return `<input data-col="${c.name}" data-type="${c.type || "text"}" value="${esc(c.type === "number" ? showNum(v) : v ?? "")}">`;
   };
   box.innerHTML = `<table><thead><tr>${cols.map((c) => `<th ${c.help ? `data-tip="${esc(c.help)}"` : ""}>${esc(c.label || c.name)}</th>`).join("")}<th></th></tr></thead><tbody>${
-    rows.map((r) => `<tr data-id="${r.id ?? ""}">${cols.map((c) => `<td>${cell(c, r[c.name])}</td>`).join("")}<td class="x" title="Delete row">✕</td></tr>`).join("")}</tbody></table>`;
+    rows.map((r) => `<tr data-id="${r.id ?? ""}">${cols.map((c) => `<td>${cell(c, r[c.name])}</td>`).join("")}<td class="x" title="Delete row">${ico("x")}</td></tr>`).join("")}</tbody></table>`;
   box.onclick = (e) => { if (e.target.classList.contains("x")) { e.target.closest("tr").remove(); saveValues(); } };
   const add = $(`[data-addrow="${f.name}"]`);
   const newRow = () => {
     const tb = $("tbody", box);
     const tr = document.createElement("tr"); tr.dataset.id = "";
-    tr.innerHTML = cols.map((c) => `<td>${cell(c, c.default ?? "")}</td>`).join("") + `<td class="x">✕</td>`;
+    tr.innerHTML = cols.map((c) => `<td>${cell(c, c.default ?? "")}</td>`).join("") + `<td class="x">${ico("x")}</td>`;
     tb.appendChild(tr);
     return tr;
   };
@@ -369,13 +372,13 @@ function renderBar(t) {
   $("#tool-bar").innerHTML = (t.fields.length ? `<button class="btn gold" id="run-btn" title="Run (Ctrl+Enter)">Run ▸</button>` : "") +
     (t.prefill ? `<button class="btn" id="prefill-btn" data-tip="Fill the inputs from live data for the selected company. You can then change any number.">↻ Load company data</button>` : "") +
     (t.fields.length ? `<button class="btn" id="reset-btn" data-tip="Put every input back to its default">Reset inputs</button>` : "") +
-    (t.fields.length && t.id !== "scenarios" ? `<button class="btn" id="scn-save" data-tip="Save the current inputs as a named scenario (compare them in Scenario manager)">☆ Save scenario</button>
+    (t.fields.length && t.id !== "scenarios" ? `<button class="btn" id="scn-save" data-tip="Save the current inputs as a named scenario (compare them in Scenario manager)">${ico("star")} Save scenario</button>
       <select class="btn" id="scn-sel" style="display:none"></select>` : "") +
-    `<button class="btn" id="bm-save" data-tip="Bookmark this page: the tool, your inputs and the result on screen, saved in the app's database (see Bookmarks)">🔖 Bookmark</button>` +
+    `<button class="btn" id="bm-save" data-tip="Bookmark this page: the tool, your inputs and the result on screen, saved in the app's database (see Bookmarks)">${ico("bookmark")} Bookmark</button>` +
     `<span style="flex:1"></span>` +
-    (ex.includes("xlsx") ? `<button class="btn" data-export="xlsx">⬇ Excel</button>` : "") +
-    (ex.includes("pdf") ? `<button class="btn" data-export="pdf">⬇ PDF</button>` : "") +
-    (ex.includes("pptx") ? `<button class="btn" data-export="pptx">⬇ PowerPoint</button>` : "") +
+    (ex.includes("xlsx") ? `<button class="btn" data-export="xlsx">${ico("download")} Excel</button>` : "") +
+    (ex.includes("pdf") ? `<button class="btn" data-export="pdf">${ico("download")} PDF</button>` : "") +
+    (ex.includes("pptx") ? `<button class="btn" data-export="pptx">${ico("download")} PowerPoint</button>` : "") +
     `<span class="status" id="status"></span>`;
   $("#run-btn")?.addEventListener("click", run);
   $("#prefill-btn")?.addEventListener("click", () => prefill().then(run));
@@ -459,14 +462,14 @@ async function doExport(fmt, table) {
 function renderResult(r) {
   const out = $("#tool-out"), cur = r.currency;
   let h = "";
-  if (r.disclaimer) h += `<div class="disclaimer">⚠ ${esc(r.disclaimer)}</div>`;
+  if (r.disclaimer) h += `<div class="disclaimer">${ico("warn")} ${esc(r.disclaimer)}</div>`;
   h += (r.warnings || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("");
   h += `<div class="res-title">${esc(r.title)}</div>`;
   if (r.metrics?.length) h += `<div class="metrics">${r.metrics.map((m) => `<div class="metric ${esc(m.tone || "")}" ${m.help ? `data-tip="${esc(m.help)}"` : ""}>
       <div class="l">${esc(m.label)}</div><div class="v">${esc(fmtv(m.value, m.fmt, cur))}</div>${m.sub ? `<div class="s">${esc(m.sub)}</div>` : ""}</div>`).join("")}</div>`;
   if (r.notes?.length) h += `<ul class="notes">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
   h += (r.blocks || []).map((b, i) => blockHtml(b, i, cur)).join("");
-  h += (r.charts || []).map((c, i) => `<div class="card"><h3>${esc(c.name)}<span class="acts"><button class="btn small" data-png="${i}" title="Download this chart as a PNG image">⬇ PNG</button></span></h3><div class="chart" id="chart-${i}"></div></div>`).join("");
+  h += (r.charts || []).map((c, i) => `<div class="card"><h3>${esc(c.name)}<span class="acts"><button class="btn small" data-png="${i}" title="Download this chart as a PNG image">${ico("download")} PNG</button></span></h3><div class="chart" id="chart-${i}"></div></div>`).join("");
   h += (r.tables || []).map((t, i) => tableHtml(t, i)).join("");
   out.innerHTML = h;
   (r.charts || []).forEach((c, i) => drawChart($("#chart-" + i), c.fig));
@@ -478,7 +481,7 @@ function renderResult(r) {
 
 function themeLayout() {
   const cs = getComputedStyle(document.documentElement);
-  const ink = cs.getPropertyValue("--ink").trim(), grid = S.theme === "dark" ? "rgba(234,242,240,0.08)" : "rgba(16,38,43,0.08)";
+  const ink = cs.getPropertyValue("--ink").trim(), grid = S.theme === "dark" ? "rgba(244,241,234,0.07)" : "rgba(10,10,10,0.07)";
   return { font: { color: ink, family: "Helvetica Neue, Helvetica Web, Helvetica, Arial, sans-serif" }, "xaxis.gridcolor": grid, "yaxis.gridcolor": grid, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" };
 }
 
@@ -486,10 +489,11 @@ function themeLayout() {
    (series 1, 2, ..., gain, loss, neutral) and that role to the theme's validated step. Categorical order below passed
    the dataviz validator (lightness band, chroma, CVD and normal-vision separation, 3:1 on the card) in both modes. */
 const CHART = {
-  dark: { series: ["#22A6B8", "#D9821A", "#9887EF", "#E24D8B", "#338CED", "#6FA83A"], up: "#3ECF8E", down: "#FF7B7B", neutral: "#9DB3B5",
-          heat: [[0, "#8C3B3B"], [0.5, "#2B464F"], [1, "#1E7A55"]], heatInk: "#EAF2F0" },
-  light: { series: ["#00849C", "#C77700", "#6A4CE2", "#D6447F", "#257DE0", "#4F8A1E"], up: "#0F7B4F", down: "#C92A2A", neutral: "#4C6469",
-           heat: [[0, "#F2B8B5"], [0.5, "#EEF3F2"], [1, "#A9DFC5"]], heatInk: "#10262B" },
+  /* house palette: gold leads, then ivory/ink, copper, stone, sage, rose; each step differs in lightness as well as hue */
+  dark: { series: ["#D4AF37", "#F4F1EA", "#C9733A", "#8E897E", "#8FAE8B", "#D9A08B"], up: "#3BC47E", down: "#F0605D", neutral: "#A8A193",
+          heat: [[0, "#7A2E2E"], [0.5, "#26231E"], [1, "#1E6B4A"]], heatInk: "#F4F1EA" },
+  light: { series: ["#A8821E", "#0A0A0A", "#A8552A", "#77726A", "#4F7A55", "#A8655A"], up: "#0F7B4F", down: "#C92A2A", neutral: "#5E584C",
+           heat: [[0, "#F2C4C0"], [0.5, "#F3EFE6"], [1, "#BFDCC9"]], heatInk: "#0A0A0A" },
 };
 const ROLE = { "#3D7DD8": 0, "#C9A227": 1, "#8E6BBF": 2, "#E58E26": 3, "#5BC0BE": 4, "#E377C2": 3, "#B5651D": 1, "#FFB703": 1, "#F4A261": 1, "#E0C068": 1,
                "#2E9E6A": "up", "#D9534F": "down", "#E63946": "down", "#1F3B66": "neutral", "#0B1F3A": "neutral", "#7F8C8D": "neutral" };
@@ -584,7 +588,7 @@ function tableHtml(t, i) {
       return `<td class="${isNum(v) ? "" : "txt"} ${hl} ${tone}" ${j ? heat(v) : ""} data-v="${isNum(v) ? v : esc(v ?? "")}">${esc(j === 0 && !isNum(v) ? (v ?? "") : fmtv(v, f, cur))}</td>`;
     }).join("")}</tr>`;
   }).join("");
-  return `<div class="card"><h3>${esc(t.name)}<span class="acts"><button class="btn small" data-xl="${esc(t.name)}" title="Download this table as Excel">⬇ Excel</button></span></h3>
+  return `<div class="card"><h3>${esc(t.name)}<span class="acts"><button class="btn small" data-xl="${esc(t.name)}" title="Download this table as Excel">${ico("download")} Excel</button></span></h3>
     ${t.note ? `<div class="muted" style="margin:-4px 0 8px;font-size:12px">${esc(t.note)}</div>` : ""}
     <div class="tablewrap"><table class="data"><thead><tr>${t.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
@@ -816,9 +820,9 @@ async function saveBookmark(t) {
   if (!name) return;
   saveValues();
   try {
-    await apiPost("/api/ib/store/bookmark", { section: "ib", name: name.trim(), tool: t.id, tool_name: t.name, icon: t.icon || "•", ticker: tk,
+    await apiPost("/api/ib/store/bookmark", { section: "ib", name: name.trim(), tool: t.id, tool_name: t.name, icon: t.group || "", ticker: tk,
       url: "/#/" + t.id, inputs, result: S.result, note: "" });
-    toast(`🔖 Saved “${esc(name)}” · <a href="#/bookmarks">open Bookmarks</a>`);
+    toast(`Saved “${esc(name)}” · <a href="#/bookmarks">open Bookmarks</a>`);
   } catch (e) { toast(`<span class="down">Could not save: ${esc(e.message)}</span>`); }
 }
 

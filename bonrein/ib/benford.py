@@ -277,7 +277,7 @@ def run_benford(x: dict) -> Result:
 
 
 register(Tool(
-    id="benford", name="Fraud detector", group="Forensic audit", icon="🔍", order=70,
+    id="benford", name="Fraud detector", group="Forensic audit", icon="⌕", order=70,
     desc="Upload a ledger, invoice list or expense file. Bonrein tests the leading digits of every amount against Benford's Law, "
          "gives an auditor's verdict, and lists the vendors and records to review first.",
     fields=[

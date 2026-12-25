@@ -42,7 +42,7 @@ def test_tool_saves_group_alerts_snapshots_once_per_day():
     rules = [{"ticker": "*", "type": "Price above", "threshold": 1}]
     r = t.run(t.inputs({"tickers": "DEMO, DEMO-A, DEMO-B", "save_as": "My demo group", "alerts": rules}))
     assert "My demo group" in cp.group_names()
-    assert any("🔔" in w for w in r.warnings)
+    assert any(w.startswith("Alert: ") for w in r.warnings)
     n_ev, n_snap = len(store.list_items("alert_event")), len(store.list_items("snapshot"))
     t.run(t.inputs({"group": "My demo group"}))  # alerts not sent -> rules kept; same day -> no duplicates
     assert len(store.list_items("alert")) == 1

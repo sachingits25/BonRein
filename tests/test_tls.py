@@ -120,7 +120,7 @@ def test_wifi_paths_cannot_climb_out_of_the_allowed_files(monkeypatch):
             self.url = type("U", (), {"scheme": "https", "path": path})()
             self.scope: Scope = {"raw_path": raw.encode()}
 
-    for ok in ("/me", "/static/me.css", "/static/me.js", "/static/favicon.svg", "/api/me/home",
+    for ok in ("/me", "/static/me.css", "/static/me.js", "/static/favicon.svg", "/static/theme.css", "/static/icons.svg", "/api/me/home",
                "/api/me/login/totp", "/vendor/fonts/texgyreheros-bold.otf"):
         assert security.lan_may_serve(R(ok)), ok
     for bad in ("/static/me.css/../ib.html", "/static/me.css%2f..%2fib.html", "/static/me.css/%2e%2e/ib.js",

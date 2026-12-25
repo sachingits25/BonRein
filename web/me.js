@@ -5,7 +5,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const S = { status: null, hide: false, theme: localStorage.getItem("bonrein.me.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+const S = { status: null, hide: false, theme: localStorage.getItem("bonrein.me.theme") || "dark",  // black and gold, like the rest of Bonrein
             screen: "home", data: {}, accounts: [], cats: [], idle: 600, lastInput: Date.now() };
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -88,6 +88,8 @@ function ago(when) {   // ISO text, or a Unix time in seconds (sessions) - a bar
   if (s < 86400 * 2) return `${Math.round(s / 3600)} hours ago`;
   return `${Math.round(s / 86400)} days ago`;
 }
+/* Line icons from icons.svg (no emoji): ICON.warn, ICON.check, ... */
+const ICON = new Proxy({}, { get: (_, n) => `<svg class="i" aria-hidden="true"><use href="/static/icons.svg#${String(n)}"/></svg>` });
 function toast(html, ms = 3200) {
   const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
@@ -101,7 +103,7 @@ $("#hide-btn").addEventListener("click", toggleHide);
 async function toggleHide() {
   S.hide = !S.hide;
   $("#hide-btn").setAttribute("aria-pressed", String(S.hide));
-  $("#hide-btn").textContent = S.hide ? "◌" : "◉";
+  $("#hide-btn").innerHTML = S.hide ? ICON["eye-off"] : ICON.eye;
   $("#hide-btn").title = S.hide ? "Show amounts (H)" : "Hide amounts (H)";
   render();
   try { await post("/api/me/prefs", { hide_amounts: S.hide }); } catch {}
@@ -130,7 +132,7 @@ async function boot() {
 async function enterApp() {
   $("#tabs").hidden = false; $("#hide-btn").hidden = false; $("#lock-btn").hidden = false;
   try { const p = await get("/api/me/prefs"); S.hide = !!p.hide_amounts; S.idle = p.idle_lock_seconds || S.idle; } catch {}
-  $("#hide-btn").setAttribute("aria-pressed", String(S.hide)); $("#hide-btn").textContent = S.hide ? "◌" : "◉";
+  $("#hide-btn").setAttribute("aria-pressed", String(S.hide)); $("#hide-btn").innerHTML = S.hide ? ICON["eye-off"] : ICON.eye;
   S.status.unlocked = true;
   flushQueue();
   route();
@@ -187,7 +189,7 @@ function render() {
   if (f && (S.screen !== "home" || S.data.home)) f();
 }
 function errorCard(title, body, e, retry) {
-  return `<div class="card empty" role="alert"><div class="ill" aria-hidden="true">⚠</div><b>${esc(title)}</b><p>${esc(body)}</p>
+  return `<div class="card empty" role="alert"><div class="ill" aria-hidden="true">${ICON.warn}</div><b>${esc(title)}</b><p>${esc(body)}</p>
     <p><small>${esc(e?.message || "")}</small></p>${retry ? `<button id="retry" class="btn solid" type="button">Try again</button>` : ""}</div>`;
 }
 
@@ -262,7 +264,7 @@ function renderHome() {
     <div class="grid">
       <section class="card c8" aria-label="Net worth over time"><div class="card-h"><h2>Your net worth over time</h2><small>${days.length} day${days.length === 1 ? "" : "s"} recorded</small></div>
         ${days.length >= 2 ? `<svg class="chart" id="nw-chart" role="img" aria-label="Line chart of net worth at each visit"></svg><div class="chart-tip" id="nw-tip"></div>`
-          : `<div class="empty"><div class="ill" aria-hidden="true">📈</div><b>Your line starts today</b>Each day you open Bonrein adds a point. Come back tomorrow to see the first change.</div>`}
+          : `<div class="empty"><div class="ill" aria-hidden="true">${ICON.markets}</div><b>Your line starts today</b>Each day you open Bonrein adds a point. Come back tomorrow to see the first change.</div>`}
       </section>
       <section class="card c4" aria-label="Goals"><div class="card-h"><h2>Goals</h2><a href="#/plan">Plan →</a></div>
         ${impacts.length ? impacts.map((g) => `<p class="note"><b>${esc(g.impact.sentence)}</b><br><small>${chg(g.impact.change_paise, { whole: true })} of the money set aside for it</small></p>`).join("") : ""}
@@ -311,7 +313,7 @@ function itemLine(i) {
 function goalLine(g) {
   const pct = Math.round(g.progress * 100);
   const when = g.months === 0 ? "Reached" : g.months == null ? "Not reachable at this pace" : `${mfmt(g.eta)} · ${g.months} month${g.months === 1 ? "" : "s"}`;
-  const track = g.on_track === false ? ` · <b class="neg">⚠ ${g.months_late} month${g.months_late === 1 ? "" : "s"} late</b>` : g.on_track ? " · ✓ on track" : "";
+  const track = g.on_track === false ? ` · <b class="neg">${ICON.warn} ${g.months_late} month${g.months_late === 1 ? "" : "s"} late</b>` : g.on_track ? " · " + ICON.check + " on track" : "";
   return `<li><span class="nm">${esc(g.name)}</span><span class="v">${pct}%</span>
     <span class="sub" style="display:block;width:100%"><span class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(g.name)} progress"><i style="width:${pct}%"></i></span>
     ${esc(when)}${track}</span></li>`;
@@ -335,7 +337,7 @@ function renderOnboarding() {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
     try { await post("/api/me/accounts", f); toast("Account added. Import a statement into it on the Money screen."); location.hash = "#/money"; }
-    catch (err) { toast("⚠ " + esc(err.message)); }
+    catch (err) { toast(ICON.warn + " " + esc(err.message)); }
   });
 }
 const acctKinds = (sel) => [["bank", "Bank account"], ["cash", "Cash"], ["card", "Credit card"], ["loan", "Loan"], ["demat", "Demat / broker"], ["mf", "Mutual fund folio"],
@@ -411,18 +413,18 @@ function drawTxns() {
   $("#tbody").innerHTML = rows.map((t) => `<tr data-id="${t.id}"><td class="num hide-s">${esc(dfmt(t.date))}</td><td>${esc(t.description)}<small class="show-s quiet num">${esc(dfmt(t.date))}</small></td><td class="hide-s quiet">${esc(name[t.account_id] || "")}</td>
     <td><select class="cat" aria-label="Category">${(S.cats.includes(t.category || "Other") ? S.cats : [...S.cats, t.category]).map((c) => `<option ${c === (t.category || "Other") ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></td>
     <td class="r ${t.amount_paise < 0 ? "" : ""}">${t.amount_paise < 0 ? "−" : "+"}${rs(Math.abs(t.amount_paise))}</td>
-    <td><button class="btn ghost sm del" type="button" aria-label="Delete this transaction" title="Delete">✕</button></td></tr>`).join("")
+    <td><button class="btn ghost sm del" type="button" aria-label="Delete this transaction" title="Delete">${ICON.x}</button></td></tr>`).join("")
     || `<tr><td colspan="6" class="quiet">${q ? "Nothing matches." : "No transactions yet."}</td></tr>`;
   $$("#tbody .cat").forEach((s) => s.addEventListener("change", async () => {
     const id = s.closest("tr").dataset.id;
     try { await req("PATCH", `/api/me/transactions/${id}`, { category: s.value }); const t = S.data.txns.find((x) => String(x.id) === id); if (t) t.category = s.value; toast("Category saved"); }
-    catch (e) { toast("⚠ " + esc(e.message)); }
+    catch (e) { toast(ICON.warn + " " + esc(e.message)); }
   }));
   $$("#tbody .del").forEach((b) => b.addEventListener("click", async () => {
     const tr = b.closest("tr"), id = tr.dataset.id;
     if (!confirm("Delete this transaction?")) return;
     try { await req("DELETE", `/api/me/transactions/${id}`); S.data.txns = S.data.txns.filter((x) => String(x.id) !== id); tr.remove(); toast("Deleted"); load("money", true); }
-    catch (e) { toast("⚠ " + esc(e.message)); }
+    catch (e) { toast(ICON.warn + " " + esc(e.message)); }
   }));
 }
 function wireQuickAdd() {
@@ -433,8 +435,8 @@ function wireQuickAdd() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f));
     const amt = String(d.amount).replace(/[₹,\s]/g, "");
-    if (!/^\d+(\.\d{1,2})?$/.test(amt) || +amt === 0) { toast("⚠ Type an amount like 250 or 1,299.50"); $("#qa-amt").focus(); return; }
-    if (!d.account_id) { toast("⚠ Add an account first"); return; }
+    if (!/^\d+(\.\d{1,2})?$/.test(amt) || +amt === 0) { toast(ICON.warn + " Type an amount like 250 or 1,299.50"); $("#qa-amt").focus(); return; }
+    if (!d.account_id) { toast(ICON.warn + " Add an account first"); return; }
     const body = { account_id: +d.account_id, date: d.date, amount: (sign < 0 ? "-" : "") + amt, description: d.description || "" };
     try {
       await post("/api/me/transactions", body);
@@ -442,7 +444,7 @@ function wireQuickAdd() {
     } catch (err) {
       if (err instanceof Locked) return;
       if (err instanceof TypeError || !navigator.onLine) { await enqueue(body); toast("Saved on this device. It will be added when Bonrein is reachable."); }
-      else { toast("⚠ " + esc(err.message)); return; }
+      else { toast(ICON.warn + " " + esc(err.message)); return; }
     }
     f.reset(); $("#qa [name=date]").value = localDay(); $("#qa-amt").focus();
     load("money", true);
@@ -464,7 +466,7 @@ async function importFile(inp) {
     }
     toast(`${r.added} added · ${r.skipped_duplicates} already there${r.holdings ? ` · ${r.holdings} funds` : ""}${r.warnings.length ? " · " + esc(r.warnings[0]) : ""}`, 6000);
     load(S.screen, true);
-  } catch (e) { if (!(e instanceof Locked)) toast("⚠ " + esc(e.message), 6000); }
+  } catch (e) { if (!(e instanceof Locked)) toast(ICON.warn + " " + esc(e.message), 6000); }
   inp.value = "";
 }
 function addAccountDialog() {
@@ -481,7 +483,7 @@ function addAccountDialog() {
     if (e.submitter?.value !== "ok") return;
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)); if (!f.mask) delete f.mask; if (!f.institution) delete f.institution;
-    try { await post("/api/me/accounts", f); d.close(); toast("Account added"); load(S.screen, true); } catch (err) { toast("⚠ " + esc(err.message)); }
+    try { await post("/api/me/accounts", f); d.close(); toast("Account added"); load(S.screen, true); } catch (err) { toast(ICON.warn + " " + esc(err.message)); }
   });
 }
 
@@ -552,12 +554,12 @@ function renderInvest() {
           ${hs.map((h) => `<tr><td>${esc(h.name)}${h.symbol && h.symbol !== h.name ? `<br><small class="quiet">${esc(h.symbol)}</small>` : ""}<span class="show-s">${fresh(h.fresh)}</span></td><td class="r hide-s num">${esc(h.units)}</td>
             <td class="r num hide-s">${h.price ? (S.hide ? "••" : "₹" + esc(Number(h.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))) : "—"}</td><td class="hide-s">${fresh(h.fresh)}</td>
             <td class="r">${rs(h.value_paise)}</td><td class="r hide-s">${h.gain_paise != null ? chg(h.gain_paise, { whole: true }) : "—"}</td>
-            <td><button class="btn ghost sm rm-h" data-id="${esc(h.key.slice(1))}" type="button" aria-label="Remove ${esc(h.name)}">✕</button></td></tr>`).join("")}</tbody></table></div>`
-          : `<div class="empty"><div class="ill" aria-hidden="true">◭</div><b>No holdings yet</b>Import a mutual fund CAS on the Money screen, or add shares here.</div>`}</section>
+            <td><button class="btn ghost sm rm-h" data-id="${esc(h.key.slice(1))}" type="button" aria-label="Remove ${esc(h.name)}">${ICON.x}</button></td></tr>`).join("")}</tbody></table></div>`
+          : `<div class="empty"><div class="ill" aria-hidden="true">${ICON.pie}</div><b>No holdings yet</b>Import a mutual fund CAS on the Money screen, or add shares here.</div>`}</section>
       <section class="card c6" aria-label="Deposits and other assets"><div class="card-h"><h2>Deposits, PPF, EPF & other assets</h2><button class="btn sm" type="button" id="add-as">+ Asset</button></div>
-        <ul class="lst">${a.assets.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v">${rs(x.now_paise ?? x.value_paise)}</span><span class="sub">${esc(x.kind.toUpperCase())}${x.rate_pct ? ` · ${x.rate_pct}%` : ""}${x.maturity ? ` · matures ${esc(dfmt(x.maturity))}` : ""} · ${x.now_note ? `${rs(x.value_paise, { whole: true })} entered ${esc(dfmt(x.as_of))}, ${esc(x.now_note.replace(/ since .*/, ""))}` : `entered ${esc(dfmt(x.as_of))}`} <button class="btn ghost sm rm" data-t="assets" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`).join("") || `<li class="quiet">None yet.</li>`}</ul></section>
+        <ul class="lst">${a.assets.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v">${rs(x.now_paise ?? x.value_paise)}</span><span class="sub">${esc(x.kind.toUpperCase())}${x.rate_pct ? ` · ${x.rate_pct}%` : ""}${x.maturity ? ` · matures ${esc(dfmt(x.maturity))}` : ""} · ${x.now_note ? `${rs(x.value_paise, { whole: true })} entered ${esc(dfmt(x.as_of))}, ${esc(x.now_note.replace(/ since .*/, ""))}` : `entered ${esc(dfmt(x.as_of))}`} <button class="btn ghost sm rm" data-t="assets" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">${ICON.x}</button></span></li>`).join("") || `<li class="quiet">None yet.</li>`}</ul></section>
       <section class="card c6" aria-label="Loans"><div class="card-h"><h2>Loans</h2><button class="btn sm" type="button" id="add-li">+ Loan</button></div>
-        <ul class="lst">${a.liabilities.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v neg">${rs(-x.outstanding_paise)}</span><span class="sub">${x.rate_pct ? `${x.rate_pct}% · ` : ""}${x.emi_paise ? `EMI ${rs(x.emi_paise)} · ` : ""}entered ${esc(dfmt(x.as_of))} <button class="btn ghost sm rm" data-t="liabilities" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`).join("") || `<li class="quiet">None. Nice.</li>`}</ul></section>
+        <ul class="lst">${a.liabilities.map((x) => `<li><span class="nm">${esc(x.name)}</span><span class="v neg">${rs(-x.outstanding_paise)}</span><span class="sub">${x.rate_pct ? `${x.rate_pct}% · ` : ""}${x.emi_paise ? `EMI ${rs(x.emi_paise)} · ` : ""}entered ${esc(dfmt(x.as_of))} <button class="btn ghost sm rm" data-t="liabilities" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">${ICON.x}</button></span></li>`).join("") || `<li class="quiet">None. Nice.</li>`}</ul></section>
       ${insuranceCard(S.data.policies)}
     </div></div>`;
   $$("[data-sc]").forEach((b) => b.addEventListener("click", () => { S.data.stressName = b.dataset.sc; $$("[data-sc]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); drawStress(true); }));
@@ -566,8 +568,8 @@ function renderInvest() {
   $("#add-as").addEventListener("click", assetDialog);
   $("#add-li").addEventListener("click", loanDialog);
   $("#add-pol").addEventListener("click", policyDialog);
-  $$(".rm-h").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove this holding?")) return; try { await req("DELETE", `/api/me/holdings/${b.dataset.id}`); load("invest", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
-  $$(".rm").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove it?")) return; try { await req("DELETE", `/api/me/${b.dataset.t}/${b.dataset.id}`); load("invest", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
+  $$(".rm-h").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove this holding?")) return; try { await req("DELETE", `/api/me/holdings/${b.dataset.id}`); load("invest", true); } catch (e) { toast(ICON.warn + " " + esc(e.message)); } }));
+  $$(".rm").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove it?")) return; try { await req("DELETE", `/api/me/${b.dataset.t}/${b.dataset.id}`); load("invest", true); } catch (e) { toast(ICON.warn + " " + esc(e.message)); } }));
   drawStress(true);
 }
 async function drawStress(animate) {
@@ -599,7 +601,7 @@ function formDialog(title, fields, onSubmit) {
     if (e.submitter?.value !== "ok") return;
     e.preventDefault();
     const f = Object.fromEntries([...new FormData(e.target)].filter(([, v]) => v !== ""));
-    try { await onSubmit(f); d.close(); load(S.screen, true); toast("Saved"); } catch (err) { if (!(err instanceof Locked)) toast("⚠ " + esc(err.message)); }
+    try { await onSubmit(f); d.close(); load(S.screen, true); toast("Saved"); } catch (err) { if (!(err instanceof Locked)) toast(ICON.warn + " " + esc(err.message)); }
   });
 }
 function holdingDialog(accs) {
@@ -634,10 +636,10 @@ function insuranceCard(P) {
       ${P.due_soon.length ? `<p class="note" role="status">Due soon: ${P.due_soon.map((r) => `<b>${esc(r.name)}</b> ${rs(r.premium_paise, { whole: true })} on ${esc(dfmt(r.due))}`).join(" · ")}</p>` : ""}
       <ul class="lst">${P.policies.map((r) => `<li${r.ended ? ' class="quiet"' : ""}><span class="nm">${esc(r.name)}${r.insurer ? ` <small class="quiet">${esc(r.insurer)}</small>` : ""}</span><span class="v">${rs(r.cover_paise, { whole: true })} <small class="quiet">cover</small></span>
         <span class="sub"><span>${esc(r.kind_name)} · ${rs(r.premium_paise, { whole: true })} ${esc(EVERY[r.every] || r.every)} · ${dueTxt(r)}${r.ends ? ` · ends ${esc(dfmt(r.ends))}` : ""}${r.value_paise ? ` · cash value ${rs(r.value_paise, { whole: true })} (in net worth)` : ""}</span>
-        <button class="btn ghost sm rm" data-t="policies" data-id="${r.id}" type="button" aria-label="Remove ${esc(r.name)}">✕</button></span></li>`).join("")}</ul>
+        <button class="btn ghost sm rm" data-t="policies" data-id="${r.id}" type="button" aria-label="Remove ${esc(r.name)}">${ICON.x}</button></span></li>`).join("")}</ul>
       ${P.facts.map((f) => `<p class="quiet"><small>${esc(f)}</small></p>`).join("")}
       <p class="quiet"><small>${esc(P.source)} Cover is not counted in net worth; only a cash or surrender value you enter is.</small></p>`
-    : `<div class="empty"><div class="ill" aria-hidden="true">◇</div><b>No policies yet</b>Add term, health or vehicle cover to see renewals coming up and what you pay each year.</div>`}</section>`;
+    : `<div class="empty"><div class="ill" aria-hidden="true">${ICON.shield}</div><b>No policies yet</b>Add term, health or vehicle cover to see renewals coming up and what you pay each year.</div>`}</section>`;
 }
 function policyDialog() {
   const today = localDay();
@@ -669,12 +671,12 @@ function renderPlan() {
   const top = g.find((x) => x.months != null && x.months > 0);
   $("#main").innerHTML = `<div class="screen">
     <section class="hero" aria-label="Next goal">${top ? `<div><div class="lbl">Months to ${esc(top.name)}</div><div class="big"><span class="mark-accent">${top.months}</span></div></div>
-      <div class="since">${esc(mfmt(top.eta))} at ${rs(top.monthly_paise, { whole: true })} a month and ${top.rate_pct}% a year<br><small class="quiet">${top.on_track === false ? `⚠ ${top.months_late} months after your target date` : top.on_track ? "✓ before your target date" : "No target date set"}</small></div>`
+      <div class="since">${esc(mfmt(top.eta))} at ${rs(top.monthly_paise, { whole: true })} a month and ${top.rate_pct}% a year<br><small class="quiet">${top.on_track === false ? `${ICON.warn} ${top.months_late} months after your target date` : top.on_track ? ICON.check + " before your target date" : "No target date set"}</small></div>`
       : `<div><div class="lbl">Plan</div><div class="big">Goals</div></div><div class="since quiet">Add a goal to see when you'll get there.</div>`}</section>
     <div class="grid">
       <section class="card c7" aria-label="Goals"><div class="card-h"><h2>Goals</h2><button class="btn sm" type="button" id="add-g">+ Goal</button></div>
-        ${g.length ? `<ul class="lst">${g.map((x) => goalLine(x).replace("</li>", `<span class="sub">Saved ${rs(x.saved_paise, { whole: true })} of ${rs(x.target_paise, { whole: true })} · ${rs(x.monthly_paise, { whole: true })}/month · ${x.rate_pct}% a year assumed${x.funded_by ? " · moves with your investments" : ""} <button class="btn ghost sm rm" data-t="goals" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">✕</button></span></li>`)).join("")}</ul>`
-          : `<div class="empty"><div class="ill" aria-hidden="true">⚑</div><b>What are you saving for?</b>A house, a car, an emergency fund. Bonrein tells you when you'll get there and how each market move shifts it.</div>`}
+        ${g.length ? `<ul class="lst">${g.map((x) => goalLine(x).replace("</li>", `<span class="sub">Saved ${rs(x.saved_paise, { whole: true })} of ${rs(x.target_paise, { whole: true })} · ${rs(x.monthly_paise, { whole: true })}/month · ${x.rate_pct}% a year assumed${x.funded_by ? " · moves with your investments" : ""} <button class="btn ghost sm rm" data-t="goals" data-id="${x.id}" type="button" aria-label="Remove ${esc(x.name)}">${ICON.x}</button></span></li>`)).join("")}</ul>`
+          : `<div class="empty"><div class="ill" aria-hidden="true">${ICON.flag}</div><b>What are you saving for?</b>A house, a car, an emergency fund. Bonrein tells you when you'll get there and how each market move shifts it.</div>`}
       </section>
       <section class="card c5" aria-label="Decision journal"><div class="card-h"><h2>Decision journal</h2></div>
         <p class="quiet"><small>Write down your call before you know the answer. After the period ends, Bonrein checks the price and scores you next to the model.</small></p>
@@ -683,7 +685,7 @@ function renderPlan() {
           <label class="f">Within<select name="horizon_days"><option value="7">1 week</option><option value="30" selected>1 month</option><option value="90">3 months</option></select></label>
           <label class="f" style="flex-basis:100%">Why (optional)<input name="reason" maxlength="400"></label><button class="btn solid" type="submit">Log it</button></form>
         ${j.scored ? `<p class="note"><b>You: ${j.you_right} right out of ${j.scored}</b>${j.model_scored ? ` · Model: ${j.model_right} out of ${j.model_scored}` : ""}</p>` : ""}
-        <ul class="lst">${j.entries.slice(0, 8).map((e) => `<li><span class="nm">${e.decision === "up" ? "▲" : "▼"} ${esc(e.ticker)}</span><span class="v">${e.status === "scored" ? (e.you_right ? "✓ right" : "✕ wrong") : esc(e.status === "waiting" ? "waiting" : "no price")}</span>
+        <ul class="lst">${j.entries.slice(0, 8).map((e) => `<li><span class="nm">${e.decision === "up" ? "▲" : "▼"} ${esc(e.ticker)}</span><span class="v">${e.status === "scored" ? (e.you_right ? ICON.check + " right" : ICON.x + " wrong") : esc(e.status === "waiting" ? "waiting" : "no price")}</span>
           <span class="sub">${esc(dfmt(e.created))} → ${esc(dfmt(e.due))}${e.status === "scored" ? ` · moved ${pctTxt(e.move_pct)}` : ""}${e.reason ? ` · “${esc(e.reason)}”` : ""}</span></li>`).join("") || `<li class="quiet">No calls yet.</li>`}</ul>
       </section>
       <section class="card c12" aria-label="Income tax estimate"><div class="card-h"><h2>Income tax this year (estimate)</h2><small id="tax-year"></small></div>
@@ -700,7 +702,7 @@ function renderPlan() {
           <div class="c4"><h3>On this screen</h3><p><label><input type="checkbox" id="pv-hide" ${S.hide ? "checked" : ""}> Hide amounts <span class="kbd">H</span></label></p>
             <p><label class="f">Lock after no activity<select id="pv-idle">${[60, 300, 600, 900, 1800, 3600].map((s) => `<option value="${s}" ${s === p.idle_lock_seconds ? "selected" : ""}>${s / 60} min</option>`).join("")}</select></label></p></div>
           <div class="c4"><h3>Your data</h3><p class="quiet"><small>Everything is encrypted (AES-256) in one file on this computer. The key is in Windows Credential Manager. Nothing is sent anywhere.</small></p>
-            <div class="row"><a class="btn" href="/api/me/export" download>⇩ Export everything</a><button class="btn danger" type="button" id="pv-del">Delete everything</button></div></div>
+            <div class="row"><a class="btn" href="/api/me/export" download>${ICON.download} Export everything</a><button class="btn danger" type="button" id="pv-del">Delete everything</button></div></div>
           <div class="c4"><h3>Sign-in</h3><ul class="lst">${S.data.devices.map((d) => `<li><span class="nm">${esc(d.device || "Device")} ${d.this_device ? "<small>(this one)</small>" : ""}</span><span class="v">${d.this_device ? "" : `<button class="btn ghost sm out" data-id="${esc(d.id)}" type="button">Sign out</button>`}</span><span class="sub">${esc(d.method)} · last seen ${esc(ago(d.last_seen))}</span></li>`).join("")}</ul>
             <div class="row"><button class="btn sm" type="button" id="add-pk">+ Passkey</button>${S.status.methods?.totp ? "" : `<button class="btn sm" type="button" id="add-totp">+ Authenticator app</button>`}</div></div>
         </div>
@@ -709,16 +711,16 @@ function renderPlan() {
     </div></div>`;
   $("#add-g").addEventListener("click", goalDialog);
   wireTax();
-  $$(".rm").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove it?")) return; try { await req("DELETE", `/api/me/${b.dataset.t}/${b.dataset.id}`); load("plan", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
+  $$(".rm").forEach((b) => b.addEventListener("click", async () => { if (!confirm("Remove it?")) return; try { await req("DELETE", `/api/me/${b.dataset.t}/${b.dataset.id}`); load("plan", true); } catch (e) { toast(ICON.warn + " " + esc(e.message)); } }));
   $("#jf").addEventListener("submit", async (e) => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    try { await post("/api/me/journal", { ...f, horizon_days: +f.horizon_days }); toast("Logged. Bonrein will score it when the time is up."); load("plan", true); } catch (err) { toast("⚠ " + esc(err.message)); }
+    try { await post("/api/me/journal", { ...f, horizon_days: +f.horizon_days }); toast("Logged. Bonrein will score it when the time is up."); load("plan", true); } catch (err) { toast(ICON.warn + " " + esc(err.message)); }
   });
   $("#pv-hide").addEventListener("change", toggleHide);
-  $("#pv-idle").addEventListener("change", async (e) => { try { await post("/api/me/prefs", { idle_lock_seconds: +e.target.value }); S.idle = +e.target.value; toast("Saved"); } catch (err) { toast("⚠ " + esc(err.message)); } });
+  $("#pv-idle").addEventListener("change", async (e) => { try { await post("/api/me/prefs", { idle_lock_seconds: +e.target.value }); S.idle = +e.target.value; toast("Saved"); } catch (err) { toast(ICON.warn + " " + esc(err.message)); } });
   $("#pv-del").addEventListener("click", deleteEverything);
-  $$(".out").forEach((b) => b.addEventListener("click", async () => { try { await req("DELETE", `/api/me/devices/${b.dataset.id}`); load("plan", true); } catch (e) { toast("⚠ " + esc(e.message)); } }));
-  $("#add-pk").addEventListener("click", async () => { try { await registerPasskey(); toast("Passkey added"); load("plan", true); } catch (e) { toast("⚠ " + esc(e.message)); } });
+  $$(".out").forEach((b) => b.addEventListener("click", async () => { try { await req("DELETE", `/api/me/devices/${b.dataset.id}`); load("plan", true); } catch (e) { toast(ICON.warn + " " + esc(e.message)); } }));
+  $("#add-pk").addEventListener("click", async () => { try { await registerPasskey(); toast("Passkey added"); load("plan", true); } catch (e) { toast(ICON.warn + " " + esc(e.message)); } });
   $("#add-totp")?.addEventListener("click", () => totpDialog());
 }
 function wireTax() {
@@ -762,7 +764,7 @@ function deleteEverything() {
     if (e.submitter?.value !== "ok") return;
     e.preventDefault();
     try { const r = await post("/api/me/delete-everything", { confirm: new FormData(e.target).get("confirm") }); d.close(); S.data = {}; toast(esc(r.message), 6000); S.status = await get("/api/me/status"); showGate(); }
-    catch (err) { toast("⚠ " + esc(err.message)); }
+    catch (err) { toast(ICON.warn + " " + esc(err.message)); }
   });
 }
 
@@ -782,7 +784,7 @@ async function showGate() {
 function tryCard() {
   return `<h1>See your money in two minutes</h1>
     <p class="quiet">Drop one bank or card statement (CSV, Excel or PDF) or a mutual fund CAS. Bonrein reads it on this computer and shows you where the money went. Nothing is saved until you set up your private vault.</p>
-    <label class="drop" id="drop" tabindex="0"><span class="ill" aria-hidden="true">⇪</span><b>Drop a statement here</b><span class="quiet">or click to choose a file</span>
+    <label class="drop" id="drop" tabindex="0"><span class="ill" aria-hidden="true">${ICON.upload}</span><b>Drop a statement here</b><span class="quiet">or click to choose a file</span>
       <input type="file" id="try-file" class="sr" accept=".csv,.xls,.xlsx,.pdf,.txt"></label>
     <p class="quiet"><small>No sign-up, no account, no upload: it never leaves this machine.</small></p>`;
 }
@@ -852,7 +854,7 @@ async function totpInline(box, after) {
     $("#tc").addEventListener("submit", async (e) => {
       e.preventDefault();
       try { await post("/api/me/setup/totp/confirm", { code: new FormData(e.target).get("code") }); toast("Authenticator app added"); if (after) after(); else await enterApp(); }
-      catch (err) { toast("⚠ " + esc(err.message), 5000); }
+      catch (err) { toast(ICON.warn + " " + esc(err.message), 5000); }
     });
   } catch (e) { box.innerHTML = `<p class="note err">${esc(e.message)}</p>`; }
 }

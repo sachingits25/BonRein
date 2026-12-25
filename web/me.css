@@ -1,20 +1,20 @@
-/* Bonrein · personal tracker. Light = Bonrein, dark = Quant Globe (palettes from MISSION.md).
+/* Bonrein · personal tracker, in the house palette (black, white, gold; theme.css). Dark by default, ivory light theme.
    Rules: the accent marks only the most important thing on a screen; one big number and one main chart per screen;
    equal-width digits; up/down always carry an arrow and a sign, never colour alone. */
 @font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-regular.otf"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-bold.otf"); font-weight: 600 800; font-display: swap; }
 
 :root, [data-theme="light"] {
-  --bg: #F4F8F7; --card: #FFFFFF; --card2: #EAF1EF; --ink: #10262B; --quiet: #4C6469; --line: #D5E1DE;
-  --link: #0B7285; --fc: #0B7285; --up: #0F7B4F; --down: #C92A2A; --accent: #FFB84D; --on-accent: #10262B;
-  --warn: #8A5A00; --warn-bg: #FFF3DC; --focus: #0B7285;
-  --shadow: 0 1px 2px rgba(16, 38, 43, .06), 0 6px 24px rgba(16, 38, 43, .06);
+  --bg: #FAF8F3; --card: #FFFFFF; --card2: #F3EFE6; --ink: #0A0A0A; --quiet: #5E584C; --line: #E5DFD2;
+  --link: #8A6A12; --fc: #8A6A12; --up: #0F7B4F; --down: #C92A2A; --accent: #D4AF37; --on-accent: #0A0A0A;
+  --warn: #8A6A12; --warn-bg: #F8F0DA; --focus: #8A6A12;
+  --shadow: 0 1px 2px rgba(10, 10, 10, .06), 0 6px 24px rgba(10, 10, 10, .06);
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --bg: #0E1A1F; --card: #1D333B; --card2: #16282E; --ink: #EAF2F0; --quiet: #9DB3B5; --line: #2B464F;
-  --link: #5CC8D7; --fc: #5CC8D7; --up: #3ECF8E; --down: #FF7B7B; --accent: #FFB84D; --on-accent: #10262B;
-  --warn: #FFB84D; --warn-bg: #2E2A1E; --focus: #5CC8D7;
+  --bg: #0A0A0A; --card: #151515; --card2: #101010; --ink: #F4F1EA; --quiet: #A8A193; --line: #26231E;
+  --link: #E2C163; --fc: #E8D9B0; --up: #3BC47E; --down: #F0605D; --accent: #D4AF37; --on-accent: #0A0A0A;
+  --warn: #D4AF37; --warn-bg: #1E1A10; --focus: #D4AF37;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .25);
   color-scheme: dark;
 }
@@ -57,7 +57,7 @@ small, .quiet { color: var(--quiet); }
   transition: transform var(--t-btn) var(--ease), background var(--t-btn) var(--ease), border-color var(--t-btn) var(--ease), box-shadow var(--t-btn) var(--ease); }
 .btn:hover { border-color: var(--quiet); }
 .btn:active { transform: scale(.97); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 4px 16px rgba(255, 184, 77, .3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 4px 16px rgba(212, 175, 55, .3); }
 .btn.primary:hover { filter: brightness(1.04); }
 .btn.solid { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--quiet); }
@@ -188,7 +188,7 @@ table.t select { min-height: 30px; padding: 3px 6px; font-size: 13px; }
 .code-in { font-size: 26px; letter-spacing: .4em; text-align: center; width: 100%; font-weight: 700; }
 .qr { display: grid; place-items: center; background: #fff; border-radius: 12px; padding: 8px; width: max-content; margin: 8px auto; }
 .trust { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; }
-.trust li::before { content: "✓ "; color: var(--up); font-weight: 800; }
+.trust li::before { content: ""; display: inline-block; width: 9px; height: 5px; margin: 0 8px 3px 1px; border: solid var(--accent); border-width: 0 0 1.6px 1.6px; transform: rotate(-45deg); }
 
 /* toast */
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 50;
@@ -202,7 +202,7 @@ body.is-offline #offline { display: block; }
 
 /* modal */
 dialog { border: 0; border-radius: var(--r); padding: 24px; background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .3); max-width: min(520px, 94vw); }
-dialog::backdrop { background: rgba(14, 26, 31, .45); backdrop-filter: blur(2px); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); backdrop-filter: blur(2px); }
 dialog[open] { animation: in var(--t-panel) var(--ease); }
 
 /* ---------------------------------------------------------------- phone */
@@ -248,3 +248,24 @@ dialog[open] { animation: in var(--t-panel) var(--ease); }
 .amt { white-space: nowrap; }
 .show-s-inline { display: none; }
 @media (max-width: 860px) { .hide-s:not(table .hide-s) { display: none; } .show-s-inline { display: inline; } }
+
+/* ---------------------------------------------------------------- Bonrein house style (black, white, gold) */
+[data-theme="dark"] .card { border: 1px solid var(--line); }
+.card { transition: border-color .25s var(--ease), box-shadow .25s var(--ease); }
+.card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.screen .card { animation: sx-rise .55s var(--ease) both; }
+.screen .card:nth-child(2) { animation-delay: 60ms; } .screen .card:nth-child(3) { animation-delay: 120ms; }
+.screen .card:nth-child(4) { animation-delay: 180ms; } .screen .card:nth-child(n+5) { animation-delay: 240ms; }
+.btn.primary { background: var(--gold-grad); border-color: transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 16px rgba(212, 175, 55, .28); }
+#tabs a { position: relative; }
+#tabs a[aria-current="page"]::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 1.5px; border-radius: 1px; background: var(--accent);
+  animation: sx-grow .4s var(--ease) both; transform-origin: left; }
+@keyframes sx-grow { from { transform: scaleX(0); } }
+#tabs .ic .i, .acts .i { width: 16px; height: 16px; }
+#tabs a[aria-current="page"] .ic { color: var(--link); }
+.empty .ill, .drop .ill { color: var(--link); }
+.empty .ill .i { width: 40px; height: 40px; stroke-width: 1.2; }
+.drop .ill .i { width: 34px; height: 34px; stroke-width: 1.2; }
+.btn .i { width: 15px; height: 15px; }
+#toast .i { color: var(--accent); margin-right: 2px; }
+[data-theme="dark"] #top { background: color-mix(in srgb, #050505 88%, transparent); }

@@ -325,7 +325,7 @@ def result_to_pdf(result, results: Iterable | None = None) -> bytes:
         for txt in res.notes:
             story.append(Paragraph(_esc(txt), body))
         for txt in res.warnings:
-            story.append(Paragraph("⚠ " + _esc(txt), body))
+            story.append(Paragraph("Note: " + _esc(txt), body))
         for name, fig in res.charts:
             png = fig_to_png(fig, 10.5, 4.6)
             if png:

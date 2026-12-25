@@ -1,22 +1,24 @@
-/* yfinance frontend */
+/* Bonrein World View frontend */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const api = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/* Sectors in the house metals: golds, ivories, bronzes and stones, so the globe reads as one black-and-gold object.
+   The two biggest sectors get the two strongest tones (gold, ivory); neighbours differ in lightness as well as hue. */
 const SECTOR_COLORS = {
-  "Technology": "#4fc3f7", "Financial Services": "#9fa8ff", "Healthcare": "#f48fb1",
-  "Consumer Cyclical": "#ffb74d", "Industrials": "#c5d86d", "Communication Services": "#b39ddb",
-  "Consumer Defensive": "#66d9a6", "Energy": "#ff7043", "Basic Materials": "#d7a77a",
-  "Real Estate": "#fff176", "Utilities": "#90caf9",
+  "Technology": "#E8C766", "Financial Services": "#F7F3EA", "Healthcare": "#D9A08B",
+  "Consumer Cyclical": "#C9822E", "Industrials": "#A9A397", "Communication Services": "#EADBB0",
+  "Consumer Defensive": "#9FAF8C", "Energy": "#B4532F", "Basic Materials": "#8C6A3E",
+  "Real Estate": "#F0B65A", "Utilities": "#C9CED3",
 };
-const OTHER = "#9e9e9e";
-const UP = "#16c784", DOWN = "#ea3943", GOLD = "#e3b341";
+const OTHER = "#6E6A62";
+const UP = "#3BC47E", DOWN = "#F0605D", GOLD = "#D4AF37";
 const HOME = { lat: 28, lng: -80, altitude: 2.4 };
 /* Markets come from the server's registry (src/markets.py); USA and India are known up front so nothing waits on it. */
 const VIEW = { US: { lat: 37, lng: -96, altitude: 1.1 }, IN: { lat: 21, lng: 79, altitude: 0.75 } };
 const NAME = { US: "United States", IN: "India" };
-const MKT = { US: { code: "US", step: 0.75, scale: 1, currency: "USD", flag: "🇺🇸" }, IN: { code: "IN", step: 0.45, scale: 0.8, currency: "INR", flag: "🇮🇳" } };
+const MKT = { US: { code: "US", step: 0.75, scale: 1, currency: "USD", flag: "" }, IN: { code: "IN", step: 0.45, scale: 0.8, currency: "INR", flag: "" } };
 const SUFFIX = { ".NS": "IN", ".BO": "IN", ".SZ": "CN" };
 const SYM = { USD: "$", INR: "₹", EUR: "€", GBP: "£", JPY: "¥", CNY: "¥", HKD: "HK$", KRW: "₩", TWD: "NT$", CHF: "CHF ", SEK: "kr ",
   CAD: "C$", BRL: "R$", MXN: "MX$", AUD: "A$", SGD: "S$", SAR: "SAR ", ZAR: "R ", IDR: "Rp " };
@@ -36,7 +38,8 @@ const sym = (mk) => SYM[(MKT[mk] || {}).currency] ?? "$";
 const stepOf = (mk) => (MKT[mk] || {}).step ?? 0.5;
 const colRadius = (mk) => Math.max(0.07, 0.373 * stepOf(mk));  // USA 0.28, India 0.17, as before
 const cellRadius = (mk) => 0.48 * stepOf(mk);
-const STRAT_COLORS = ["#8d8d8d", "#ffffff", UP, GOLD, DOWN, "#6aa9ff", "#c792ea", "#4dd0e1"];
+const STRAT_COLORS = ["#8d8d8d", "#ffffff", UP, GOLD, DOWN, "#C9822E", "#D9A08B", "#EADBB0"];
+const ico = (n) => `<svg class="i" aria-hidden="true"><use href="/static/icons.svg#${n}"/></svg>`;
 
 const S = { data: {}, market: null, mode: "sector", view: "columns", selected: null, hover: null, quoteTimer: null,
   company: null, extra: null, live: null, chat: [], botCtx: null, fcMarket: "US", labMarket: "US", topFc: {} };
@@ -202,13 +205,13 @@ refreshLive(); setInterval(refreshLive, 8000);
 let heroVisible = true;
 const globe = Globe({ rendererConfig: { antialias: true, powerPreference: "high-performance" } })($("#globe"))
   .globeImageUrl("/vendor/earth-blue-marble.jpg").bumpImageUrl("/vendor/earth-topology.png").backgroundImageUrl("/vendor/night-sky.png")
-  .showAtmosphere(true).atmosphereColor("#e8eef5").atmosphereAltitude(0.14)
-  .pointLat("lat").pointLng("lng").pointAltitude("alt").pointRadius("r").pointColor("col").pointsMerge(true).pointResolution(10).enablePointerInteraction(false) // we do our own, much faster hover test (pickScreen)
+  .showAtmosphere(true).atmosphereColor("#D4AF37").atmosphereAltitude(0.17)
+  .pointLat("lat").pointLng("lng").pointAltitude("alt").pointRadius("r").pointColor("col").pointsMerge(true).pointResolution(18).enablePointerInteraction(false) // we do our own, much faster hover test (pickScreen)
   .pointsTransitionDuration(0)
   .ringLat("lat").ringLng("lng").ringMaxRadius("r").ringPropagationSpeed(1.4).ringRepeatPeriod("p")
   .ringColor((d) => (t) => d.c.replace("ALPHA", (1 - t).toFixed(2)))
   .arcStartLat("a").arcStartLng("b").arcEndLat("c").arcEndLng("d")
-  .arcColor(() => ["rgba(227,179,65,0)", "rgba(227,179,65,.85)", "rgba(255,255,255,0)"])
+  .arcColor(() => ["rgba(212,175,55,0)", "rgba(232,199,102,.9)", "rgba(255,248,230,0)"])
   .arcDashLength(0.35).arcDashGap(1.2).arcDashAnimateTime(4500).arcStroke(0.3).arcAltitudeAutoScale(0.45)
   .htmlLat("lat").htmlLng("lng").htmlAltitude("alt")
   .htmlElement((d) => { const el = document.createElement("div"); el.className = "glabel"; el.innerHTML = `<b>${esc(d.sym)}</b>${esc(d.cap)}`; return el; });
@@ -236,16 +239,58 @@ applyQuality();
     requestAnimationFrame(tick);
   })(t0);
 })();
-/* HD Earth: show the small map at once, then swap in the 8192-pixel one when it has downloaded. */
+/* HD Earth in the house style. The 8192-pixel satellite map is recoloured on the graphics card (no new download):
+   oceans become polished black with gold glints where the light catches them, land runs from dark bronze to gold,
+   ice turns ivory, and city lights from the night map glow gold on top. Small map first, 8K swapped in when loaded. */
 (function hdEarth() {
-  const maxTex = globe.renderer().capabilities.maxTextureSize;
+  const r = globe.renderer(), maxTex = r.capabilities.maxTextureSize, aniso = r.capabilities.getMaxAnisotropy();
   const img = new Image();
   img.onload = () => img.decode().catch(() => {}).then(() => globe.globeImageUrl(img.src));
   img.src = maxTex >= 8192 ? "/vendor/earth-8k.jpg" : "/vendor/earth-4k.jpg";
-  globe.globeMaterial().bumpScale = 4;
-  setInterval(() => { // sharpen the map where it curves away at the edges
-    const m = globe.globeMaterial();
-    for (const tex of [m.map, m.bumpMap]) if (tex && tex.anisotropy < 8) { tex.anisotropy = 8; tex.needsUpdate = true; }
+  const m = globe.globeMaterial();
+  m.bumpScale = 5;
+  if (m.specular) m.specular.setRGB(0.42, 0.33, 0.12);  // warm gold highlight
+  m.shininess = 22;
+  if (m.emissive) m.emissive.setRGB(1.0, 0.74, 0.28);    // colour of the city lights
+  m.emissiveIntensity = 0;                                 // off until the night map has loaded
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        float bwWater = 0.0;
+        {
+          vec3 s = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));          // back to screen colour for the tests
+          float l = dot(s, vec3(0.299, 0.587, 0.114));
+          bwWater = smoothstep(0.015, 0.09, s.b - max(s.r, s.g * 0.92));            // blue-dominant = sea
+          vec3 land = mix(vec3(0.075, 0.064, 0.048), vec3(0.50, 0.40, 0.21), smoothstep(0.06, 0.66, l)); // dark bronze -> antique gold
+          land = mix(land, vec3(0.80, 0.77, 0.70), smoothstep(0.7, 0.92, l));      // snow and ice
+          vec3 sea = vec3(0.022, 0.021, 0.019) + vec3(0.07, 0.055, 0.03) * smoothstep(0.1, 0.6, l); // shallows a touch lighter
+          diffuseColor.rgb = pow(mix(land, sea, bwWater), vec3(2.2));
+        }`)
+      .replace("#include <specularmap_fragment>", `#include <specularmap_fragment>
+        specularStrength = 0.15 + 0.85 * bwWater;`)
+      .replace("#include <emissivemap_fragment>", `#ifdef USE_EMISSIVEMAP
+        {
+          vec4 em = texture2D(emissiveMap, vEmissiveMapUv);
+          float city = smoothstep(0.006, 0.11, min(em.r, em.g) - 0.5 * em.b);         // yellow-white city light only, not the map's blue land
+          totalEmissiveRadiance *= city * (1.0 - bwWater);                             // the uniform already carries the intensity
+        }
+        #endif`);
+  };
+  m.customProgramCacheKey = () => "bonrein-earth-v1";
+  m.needsUpdate = true;
+  // city lights: borrow three.js's Texture class from the map globe.gl already made
+  (function lights() {
+    if (!m.map) { setTimeout(lights, 300); return; }
+    const night = new Image();
+    night.onload = () => {
+      const t = new m.map.constructor(night);
+      t.colorSpace = m.map.colorSpace; t.anisotropy = aniso; t.needsUpdate = true;
+      m.emissiveMap = t; m.emissiveIntensity = 1.4; m.needsUpdate = true;
+    };
+    night.src = "/vendor/earth-night.jpg";
+  })();
+  setInterval(() => { // sharpen the maps where the globe curves away at the edges
+    for (const tex of [m.map, m.bumpMap, m.emissiveMap]) if (tex && tex.anisotropy < aniso) { tex.anisotropy = aniso; tex.needsUpdate = true; }
   }, 1500);
 })();
 globe.controls().autoRotate = true; globe.controls().autoRotateSpeed = 0.35; globe.controls().enableDamping = true;
@@ -280,13 +325,13 @@ function renderPoints() {
     if (S.view === "land") {
       for (const [lat, lng, owner] of D.cells) {
         const comp = D.companies[owner], sel = comp.t === S.selected, col = compColor(comp);
-        pts.push({ lat, lng, alt: sel ? 0.05 : 0.006, r: cellRadius(mk), col: dim ? "rgba(200,200,200,.25)" : S.selected && !sel ? fade(col, .3) : col });
+        pts.push({ lat, lng, alt: sel ? 0.05 : 0.006, r: cellRadius(mk), col: dim ? "rgba(168,161,147,.22)" : S.selected && !sel ? fade(col, .3) : col });
       }
     } else {
       for (const comp of D.companies) {
         const sel = comp.t === S.selected, col = compColor(comp);
         pts.push({ lat: comp.lat, lng: comp.lng, alt: colHeight(comp, maxCap, mk), r: colRadius(mk) * (sel ? 1.8 : 1),
-          col: dim ? "rgba(200,200,200,.3)" : S.selected && !sel ? fade(col, .35) : col });
+          col: dim ? "rgba(168,161,147,.28)" : S.selected && !sel ? fade(col, .35) : col });
       }
     }
   }
@@ -296,7 +341,7 @@ function renderRings() {
   const rings = [];
   for (const mk of Object.keys(S.data)) {
     const D = S.data[mk]; if (!D) continue;
-    D.companies.slice(0, PRIMARY.includes(mk) ? 2 : 1).forEach((c, k) => rings.push({ lat: c.lat, lng: c.lng, r: 3 + (3 - k) * .4, p: 1700 + k * 300, c: "rgba(255,255,255,ALPHA)" }));
+    D.companies.slice(0, PRIMARY.includes(mk) ? 2 : 1).forEach((c, k) => rings.push({ lat: c.lat, lng: c.lng, r: 3 + (3 - k) * .4, p: 1700 + k * 300, c: "rgba(232,199,102,ALPHA)" }));
   }
   globe.ringsData(rings);
 }
@@ -425,7 +470,7 @@ function drawPicker(reg) {
   const box = $("#world-picker"); if (!box) return;
   const others = reg.filter((m) => !PRIMARY.includes(m.code));
   box.innerHTML = others.map((m) => `<button class="wp interactive ${m.ready ? "" : "wait"}" data-mk="${m.code}" title="${esc(m.index_name)} · ${m.companies} companies">
-      <span class=fl>${m.flag}</span><span class=nm>${esc(m.name)}</span>
+      <span class=fl>${esc(m.code)}</span><span class=nm>${esc(m.name)}</span>
       <span class="ch ${cls(m.chg)}">${m.ready ? pct(m.chg, 1) : "…"}</span><i class="dot ${m.open ? "on" : ""}"></i></button>`).join("");
   $$(".wp", box).forEach((b) => b.addEventListener("click", () => S.data[b.dataset.mk] ? chooseMarket(b.dataset.mk) : toast(NAME[b.dataset.mk] + " is still loading…")));
   const n = reg.reduce((a, m) => a + m.companies, 0);
@@ -434,7 +479,7 @@ function drawPicker(reg) {
 function readyMarkets() { return (REGISTRY.length ? REGISTRY.map((m) => m.code) : PRIMARY).filter((mk) => S.data[mk]); }
 function drawSwitch() {
   const sel = $("#switch"); if (!sel) return;
-  sel.innerHTML = readyMarkets().map((mk) => `<option value="${mk}" ${mk === S.market ? "selected" : ""}>${(MKT[mk] || {}).flag || ""} ${esc(NAME[mk] || mk)}</option>`).join("");
+  sel.innerHTML = readyMarkets().map((mk) => `<option value="${mk}" ${mk === S.market ? "selected" : ""}>${esc(NAME[mk] || mk)}</option>`).join("");
 }
 function stepMarket(dir) {
   const ready = readyMarkets();
@@ -453,7 +498,7 @@ function chooseMarket(mk) {
   renderPoints(); renderLabels();
   const D = S.data[mk];
   drawSwitch();
-  $("#panel-title").textContent = ((MKT[mk] || {}).flag ? MKT[mk].flag + " " : "") + NAME[mk];
+  $("#panel-title").textContent = NAME[mk];
   $("#panel-sub").textContent = `${D.companies.length} companies · ${money(D.total_mc, mk)} total · prices as of ${D.as_of}`;
   const sectors = {}; D.companies.forEach((c) => sectors[c.s] = (sectors[c.s] || 0) + c.mc);
   $("#legend").innerHTML = S.mode === "sector"
@@ -554,7 +599,7 @@ async function renderWorldTable() {
   if (!box) { box = document.createElement("div"); box.id = "world-table"; box.className = "box"; $("#markets-body").before(box); }
   const rows = reg.slice().sort((a, b) => b.total_mc_usd - a.total_mc_usd).map((m) => {
     const ix = (S.live?.indices?.[m.code] || [])[0] || {};
-    return `<tr class="interactive" data-mk="${m.code}"><td>${m.flag} ${esc(m.name)}</td><td>${esc(ix.name || m.index_name)}</td>
+    return `<tr class="interactive" data-mk="${m.code}"><td><span class=fl>${esc(m.code)}</span> ${esc(m.name)}</td><td>${esc(ix.name || m.index_name)}</td>
       <td class=num>${ix.price == null ? "–" : num(ix.price, 2)}</td><td class="num ${cls(ix.chg)}">${pct(ix.chg)}</td>
       <td class="num ${cls(m.chg)}">${m.ready ? pct(m.chg) : "…"}</td><td class=num>${m.companies || "…"}</td>
       <td class=num>${m.total_mc_usd ? money(m.total_mc_usd, "USD") : "…"}</td><td>${m.open ? '<span class="up">● open</span>' : '<span class="muted">○ closed</span>'}</td></tr>`;
@@ -718,7 +763,7 @@ async function loadLab() {
   const names = Object.keys(d.curves), rows = d.summary.slice().sort((a, b) => b.Sharpe - a.Sharpe);
   $("#lab-body").innerHTML = `
     <div class=box><h3><span>Growth of 1 (log scale) · ${d.dates[0]} → ${d.dates.at(-1)}</span></h3><div class=chart style="height:360px" id=lab-chart></div>
-    <div class=warn>⚠ ${esc(d.survivorship_note)}</div>
+    <div class=warn>${ico("warn")} ${esc(d.survivorship_note)}</div>
     <table><tr><th>Strategy</th><th>CAGR</th><th>Volatility</th><th>Sharpe</th><th>Worst fall</th><th>Worst year</th><th>Up years</th><th>1 →</th></tr>
       ${rows.map((r) => `<tr><td><i style="background:${STRAT_COLORS[names.indexOf(r.strategy)]}"></i>${esc(r.strategy)}</td><td>${r["CAGR %"]}%</td><td>${r["Volatility %"]}%</td><td>${r.Sharpe}</td>
         <td class=down>${r["Max drawdown %"]}%</td><td class=down>${r["Worst year %"]}%</td><td>${r["Positive years %"]}%</td><td>${r["Rs/$1 became"]}</td></tr>`).join("")}</table></div>
@@ -1086,7 +1131,7 @@ function renderTab(tab) {
   } else if (tab === "lenses") {
     body.innerHTML = `<div class=lenses>${d.lenses.map((l) => `<div class=lens><div class=fund>${esc(l.fund)}</div><div class=idea>${esc(l.idea)}</div>
         <span class="verdict ${verdictClass(l.verdict)}">${esc(l.verdict)}</span><div class=note>${esc(l.note)}</div>
-        ${l.checks ? `<ul>${Object.entries(l.checks).map(([k, v]) => `<li>${v ? "✅" : "❌"} ${esc(k)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
+        ${l.checks ? `<ul>${Object.entries(l.checks).map(([k, v]) => `<li class="${v ? "ok" : "no"}">${ico(v ? "check" : "x")} ${esc(k)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>
       ${d.held_by.length ? `<div class=sec-title><span>In this month's strategy portfolios</span></div><div class=pills>${d.held_by.map((h) => `<span class=pill>${esc(h)}</span>`).join("")}</div>` : ""}`;
   } else if (tab === "financials") {
     if (!x) { body.innerHTML = waiting; return; }
@@ -1281,7 +1326,7 @@ $("#world-bm").addEventListener("click", async () => {  // bookmark this view; i
     const r = await fetch("/api/ib/store/bookmark", { method: "POST", headers: { "Content-Type": "application/json", "X-Bonrein": "1" },
       body: JSON.stringify({ section: "world", name: name.trim(), hash: location.hash, tab: cpOpen ? S.tab : null, ticker: cpOpen ? S.selected : "", url: "/world" + location.hash, note: "" }) });
     if (!r.ok) throw new Error(r.status);
-    toast("🔖 Saved to Bonrein Bookmarks");
+    toast("Saved to Bonrein Bookmarks");
   } catch { toast("Could not save the bookmark"); }
 });
 $("#bonrein-back").addEventListener("click", (e) => {

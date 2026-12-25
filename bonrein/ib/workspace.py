@@ -172,7 +172,7 @@ def run_scenarios(x: dict) -> Result:
     t = REGISTRY[tid]
     r = Result(f"Scenario comparison · {t.name}", refill={"scenarios": [{"id": s["id"], "name": s["name"], "ticker": (s.get("inputs") or {}).get("ticker", "")} for s in scns]})
     if not scns:
-        r.notes.append(f"No saved scenarios for {t.name} yet. Open the tool, set the inputs, and click '☆ Save scenario' in its toolbar.")
+        r.notes.append(f"No saved scenarios for {t.name} yet. Open the tool, set the inputs, and click 'Save scenario' in its toolbar.")
         return r
     results, diffs = {}, {}
     for s in scns:
@@ -448,7 +448,7 @@ register(Tool(
 ))
 register(Tool(
     id="scenarios", name="Scenario manager", group="Tools", icon="☆", order=90,
-    desc="Compare saved input sets for any tool side by side (base, bull, bear…). Save scenarios with '☆ Save scenario' on any tool's toolbar.",
+    desc="Compare saved input sets for any tool side by side (base, bull, bear…). Save scenarios with 'Save scenario' on any tool's toolbar.",
     fields=[Field("tool", "Tool", "select", "dcf", options=lambda: sorted(REGISTRY)),
             Field("scenarios", "Saved scenarios (rename or delete rows; saved when you run)", "grid", None, persist=False,
                   columns=[{"name": "name", "label": "Scenario"}, {"name": "ticker", "label": "Company (read only)"}])],

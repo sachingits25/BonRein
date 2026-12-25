@@ -93,7 +93,7 @@ def run_dashboard(x: dict) -> Result:
         closes = {t: data.price_history(t, "2y")["Close"] for t in wl if data.price_history(t, "2y") is not None}
         fired = evaluate_alerts(wl, snaps, closes)
         for e in fired:
-            r.warnings.append("🔔 " + e["message"])
+            r.warnings.append("Alert: " + e["message"])
     # quick links, deals, alerts
     tiles = [{"title": t.name, "desc": t.group, "href": f"#/{t.id}"} for t in sorted(REGISTRY.values(), key=lambda t: t.order) if t.id != "dashboard"]
     r.blocks.append({"type": "tiles", "title": "All tools", "items": tiles})

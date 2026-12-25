@@ -27,7 +27,7 @@ HEADERS = {
 # vault and sign-in. The IB suite and World View have no sign-in, so they stay on this computer.
 # Files are matched exactly, never by prefix: StaticFiles (and Windows) resolve '..', so '/static/me.css/../ib.html'
 # would otherwise pass a prefix check and serve another page.
-LAN_FILES = {"/me", "/static/me.css", "/static/me.js", "/static/favicon.svg"}
+LAN_FILES = {"/me", "/static/me.css", "/static/me.js", "/static/favicon.svg", "/static/theme.css", "/static/icons.svg"}
 LAN_FONT = re.compile(r"/vendor/fonts/[A-Za-z0-9_-]+\.(otf|woff2?|ttf)")
 LAN_API = re.compile(r"/api/me/[A-Za-z0-9_/-]*")
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}

@@ -1,7 +1,8 @@
 /* Bonrein home page (animated landing) and Bookmarks page. Loaded after ib.js and uses its helpers ($, S, apiGet, ...). */
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const GROUP_ICON = { "Forensic audit": "🔍", Company: "🏢", Valuation: "∑", Markets: "📈", Deals: "🤝", "Credit & derivatives": "🏦", Tools: "🛠" };
+const GROUP_ICON = NAV_ICON;  // line icons (ib.js)
+const bmIcon = (b) => b.section === "world" ? ico("globe") : toolIcon(S.byId[b.tool]);
 const GROUP_BLURB = {
   "Forensic audit": "Fraud detector: tests any ledger's amounts with Benford's Law.",
   Company: "Tearsheets, statements, ratios, DuPont and who owns the stock.",
@@ -47,9 +48,9 @@ function renderHome() {
         <p class="h-type"><span id="type-txt"></span><span class="caret">|</span></p>
         <div class="h-cta">
           <a class="cta gold" href="#/dashboard">Enter dashboard <span>→</span></a>
-          <a class="world-btn big" href="/world" title="The live 3D market globe"><span class="globe-ic">🌐</span><span class="wv-txt">World View</span></a>
-          <a class="cta glass" href="/me" title="Your own money: accounts, budget, investments, goals. Private and encrypted on this computer">₹ My money</a>
-          <a class="cta glass" href="#/bookmarks">🔖 Bookmarks</a>
+          <a class="world-btn big" href="/world" title="The live 3D market globe"><span class="globe-ic">${ico("globe")}</span><span class="wv-txt">World View</span></a>
+          <a class="cta glass" href="/me" title="Your own money: accounts, budget, investments, goals. Private and encrypted on this computer">${ico("wallet")} My money</a>
+          <a class="cta glass" href="#/bookmarks">${ico("bookmark")} Bookmarks</a>
         </div>
         <div class="h-stats">
           <div><b data-count="${n}">0</b><span>tools</span></div>
@@ -70,7 +71,7 @@ function renderHome() {
       <div class="home-groups">
         ${Object.entries(groups).map(([g, ts], i) => `
           <div class="gcard reveal" style="--d:${i * 70}ms" data-go="${ts[0].id}" role="link" tabindex="0">
-            <div class="g-ic">${GROUP_ICON[g] || "◆"}</div>
+            <div class="g-ic">${ico(GROUP_ICON[g] || "brand")}</div>
             <div class="g-name">${esc(g)} <small>${ts.length} tool${ts.length > 1 ? "s" : ""}</small></div>
             <p>${esc(GROUP_BLURB[g] || "")}</p>
             <div class="g-tools">${ts.map((t) => `<a href="#/${t.id}" title="${esc(t.desc)}">${esc(t.name)}</a>`).join("")}</div>
@@ -199,11 +200,11 @@ function fillContinue() {
   const links = [];
   if (w && w.tool && S.byId[w.tool]) {
     const t = S.byId[w.tool];
-    links.push(`<a class="cont" href="${esc(w.url.replace(/^\//, "") || "#/home")}"><span class="c-ic">${esc(t.icon || "•")}</span><span><b>${esc(t.name)}</b><small>${esc(t.group)} · ${ago(w.at)}</small></span><em>→</em></a>`);
+    links.push(`<a class="cont" href="${esc(w.url.replace(/^\//, "") || "#/home")}"><span class="c-ic">${toolIcon(t)}</span><span><b>${esc(t.name)}</b><small>${esc(t.group)} · ${ago(w.at)}</small></span><em>→</em></a>`);
   }
   if (g) {
     const where = g.hash ? g.hash.slice(1) : "the globe";
-    links.push(`<a class="cont world-btn-lite" href="/world" data-world-cont><span class="c-ic">🌐</span><span><b>World View · ${esc(where === "US" ? "United States" : where === "IN" ? "India" : where)}</b><small>3D globe · ${ago(g.at)}</small></span><em>→</em></a>`);
+    links.push(`<a class="cont world-btn-lite" href="/world" data-world-cont><span class="c-ic">${ico("globe")}</span><span><b>World View · ${esc(where === "US" ? "United States" : where === "IN" ? "India" : where)}</b><small>3D globe · ${ago(g.at)}</small></span><em>→</em></a>`);
   }
   if (links.length) c.innerHTML = `<h3>Pick up where you left off</h3>` + links.join("");
   const wc = $("[data-world-cont]", c);
@@ -225,9 +226,9 @@ async function loadRecentBookmarks() {
   try { items = await apiGet("/api/ib/store/bookmark"); } catch { box.innerHTML = `<h3>Recent bookmarks</h3><div class="muted">Could not load bookmarks.</div>`; return; }
   items.sort((a, b) => b.created - a.created);
   box.innerHTML = `<h3>Recent bookmarks <a class="more" href="#/bookmarks">See all ${items.length ? "(" + items.length + ")" : ""} →</a></h3>` +
-    (items.length ? items.slice(0, 4).map((b) => `<a class="cont" href="#" data-bm="${b.id}"><span class="c-ic">${esc(b.section === "world" ? "🌐" : b.icon || "🔖")}</span>
+    (items.length ? items.slice(0, 4).map((b) => `<a class="cont" href="#" data-bm="${b.id}"><span class="c-ic">${bmIcon(b)}</span>
       <span><b>${esc(b.name)}</b><small>${esc(b.section === "world" ? "World View" : b.tool_name || b.tool)} · ${ago(b.created)}</small></span><em>→</em></a>`).join("")
-      : `<div class="muted">No bookmarks yet. Press <b>🔖 Bookmark</b> on any tool, or <b>🔖 Save view</b> in World View.</div>`);
+      : `<div class="muted">No bookmarks yet. Press <b>Bookmark</b> on any tool, or <b>Save view</b> in World View.</div>`);
   $$("[data-bm]", box).forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openBookmark(items.find((x) => x.id === +a.dataset.bm)); }));
 }
 
@@ -289,8 +290,8 @@ async function renderBookmarks() {
   $("#page-view").innerHTML = `
   <section class="bm-page">
     <div class="bm-head">
-      <div><h1>🔖 Bookmarks</h1><p class="muted">Saved in the app's database on this computer, so they stay after you close the browser.
-        Bookmark any Bonrein tool (its inputs and the result on screen) with <b>🔖 Bookmark</b>, or a company or market in World View with <b>🔖 Save view</b>.</p></div>
+      <div><h1>Bookmarks</h1><p class="muted">Saved in the app's database on this computer, so they stay after you close the browser.
+        Bookmark any Bonrein tool (its inputs and the result on screen) with <b>Bookmark</b>, or a company or market in World View with <b>Save view</b>.</p></div>
       <div class="bm-tools">
         <input id="bm-q" placeholder="Search bookmarks…" value="${esc(BM.q)}">
         <div class="seg" id="bm-sec">${[["all", "All"], ["ib", "Bonrein"], ["world", "World View"]].map(([k, v]) => `<button data-sec="${k}" class="${BM.sec === k ? "on" : ""}">${v}</button>`).join("")}</div>
@@ -312,9 +313,9 @@ function drawBookmarks() {
   const items = BM.items.filter((b) => (BM.sec === "all" || (b.section || "ib") === BM.sec) &&
     (!q || [b.name, b.tool_name, b.ticker, b.note, b.hash].join(" ").toLowerCase().includes(q)));
   if (!BM.items.length) {
-    list.innerHTML = `<div class="bm-empty"><div class="big">🔖</div><h3>No bookmarks yet</h3>
-      <p>Open any tool, run it, and press <b>🔖 Bookmark</b> in its toolbar. The inputs and the result are saved here.<br>
-      In <a class="world-btn-lite" href="/world">World View</a>, open a market or company and press <b>🔖 Save view</b>.</p>
+    list.innerHTML = `<div class="bm-empty"><div class="big">${ico("bookmark")}</div><h3>No bookmarks yet</h3>
+      <p>Open any tool, run it, and press <b>Bookmark</b> in its toolbar. The inputs and the result are saved here.<br>
+      In <a class="world-btn-lite" href="/world">World View</a>, open a market or company and press <b>Save view</b>.</p>
       <a class="cta gold" href="#/dashboard">Go to the dashboard →</a></div>`;
     return;
   }
@@ -323,7 +324,7 @@ function drawBookmarks() {
     const world = b.section === "world";
     const mets = !world && b.result && b.result.metrics ? b.result.metrics.slice(0, 3) : [];
     return `<div class="bm-card" style="--d:${Math.min(i, 12) * 40}ms" data-id="${b.id}">
-      <div class="bm-top"><span class="bm-ic ${world ? "w" : ""}">${esc(world ? "🌐" : b.icon || "•")}</span>
+      <div class="bm-top"><span class="bm-ic ${world ? "w" : ""}">${bmIcon(b)}</span>
         <div class="bm-t"><b>${esc(b.name)}</b><small>${esc(world ? "World View" + (b.hash ? " · " + b.hash.slice(1) : "") : (b.tool_name || b.tool) + (b.ticker ? " · " + b.ticker : ""))}</small></div></div>
       ${mets.length ? `<div class="bm-mets">${mets.map((m) => `<div><span>${esc(m.label)}</span><b>${esc(fmtv(m.value, m.fmt, b.result.currency))}</b></div>`).join("")}</div>` : ""}
       <textarea class="bm-note" placeholder="Add a note…" rows="2">${esc(b.note || "")}</textarea>

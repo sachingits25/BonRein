@@ -1,59 +1,94 @@
-/* Bonrein design system: one set of colours, type, spacing and shared pieces for both halves of the site
-   (Bonrein at / and World View at /world). Each page's own stylesheet loads after this and only adds layout. */
+/* Bonrein design system: black, white and gold. One set of colours, type, motion and shared pieces for every part
+   of the product (Bonrein Pro at /, World View at /world, My money at /me). Each page's own stylesheet loads after
+   this and only adds layout. Rules: gold marks what matters most on a screen; everything else is ink on black. */
 @font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-regular.otf"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Helvetica Web"; src: url("/vendor/fonts/texgyreheros-bold.otf"); font-weight: 600 800; font-display: swap; }
 
 :root, [data-theme="dark"] {
-  /* Quant Globe palette (MISSION.md): deep teal surfaces, warm amber accent, cyan forecast */
-  --bg: #0E1A1F; --panel: #1D333B; --panel2: #16282E; --input: #12232A;
-  --line: #2B464F; --line2: #3A5A64;
-  /* text */
-  --ink: #EAF2F0; --muted: #9DB3B5;
+  /* surfaces: true black, lifted in small warm steps */
+  --bg: #0A0A0A; --panel: #141414; --panel2: #101010; --input: #0E0E0E;
+  --line: #262320; --line2: #3A352C;
+  /* text: warm white and a stone grey */
+  --ink: #F4F1EA; --muted: #A8A193;
   /* --gold: the accent as text/borders; --fill: the accent as a background (always with dark text, --on-fill) */
-  --gold: #FFB84D; --gold2: #FFC873; --fill: #FFB84D; --fill2: #FFC873; --on-fill: #10262B; --accent: #ffffff;
-  --fc: #5CC8D7; --link: #5CC8D7;
-  --up: #3ECF8E; --down: #FF7B7B; --amber: #FFB84D;
+  --gold: #D4AF37; --gold2: #E8C766; --fill: #D4AF37; --fill2: #E8C766; --on-fill: #0A0A0A; --accent: #ffffff;
+  --gold-grad: linear-gradient(135deg, #F3DE95 0%, #D4AF37 45%, #A9832A 100%);
+  --fc: #E8D9B0; --link: #E2C163;
+  --up: #3BC47E; --down: #F0605D; --amber: #D4AF37;
   /* chrome */
-  --navy: #0A1519;  /* top bar */
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .25);
+  --navy: #050505;  /* top bar (name kept so older rules still work) */
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+  --glow: 0 0 0 1px rgba(212, 175, 55, .35), 0 8px 30px rgba(212, 175, 55, .12);
   --radius: 10px; --radius-lg: 14px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --sans: "Helvetica Neue", "Helvetica Web", Helvetica, Arial, sans-serif;
   --mono: var(--sans); --serif: var(--sans);
 }
 [data-theme="light"] {
-  /* Bonrein palette (MISSION.md): amber only as a fill with dark text; teal for links, forecast and accent text */
-  --bg: #F4F8F7; --panel: #FFFFFF; --panel2: #EAF1EF; --input: #FFFFFF;
-  --line: #D5E1DE; --line2: #B9CCC8;
-  --ink: #10262B; --muted: #4C6469;
-  --gold: #0B7285; --gold2: #0B7285; --fill: #FFB84D; --fill2: #FFC873; --on-fill: #10262B; --accent: #10262B;
-  --fc: #0B7285; --link: #0B7285;
-  --up: #0F7B4F; --down: #C92A2A; --amber: #8A5A00;
-  --navy: #10262B;
-  --shadow: 0 1px 2px rgba(16, 38, 43, .06), 0 6px 24px rgba(16, 38, 43, .06);
+  /* ivory paper, black ink; gold as a fill with black text, a deeper gold for gold text (4.5:1 on white) */
+  --bg: #FAF8F3; --panel: #FFFFFF; --panel2: #F3EFE6; --input: #FFFFFF;
+  --line: #E5DFD2; --line2: #D3CBB8;
+  --ink: #0A0A0A; --muted: #5E584C;
+  --gold: #8A6A12; --gold2: #8A6A12; --fill: #D4AF37; --fill2: #E8C766; --on-fill: #0A0A0A; --accent: #0A0A0A;
+  --fc: #8A6A12; --link: #8A6A12;
+  --up: #0F7B4F; --down: #C92A2A; --amber: #8A6A12;
+  --navy: #0A0A0A;
+  --shadow: 0 1px 2px rgba(10, 10, 10, .05), 0 8px 26px rgba(10, 10, 10, .06);
+  --glow: 0 0 0 1px rgba(138, 106, 18, .3), 0 8px 26px rgba(138, 106, 18, .08);
 }
+::selection { background: rgba(212, 175, 55, .35); color: inherit; }
 
-/* ---------- shared: the Bonrein | World View switch (same place, same look, on both pages) ---------- */
+/* ---------- shared: line icons (icons.svg) ---------- */
+.i { width: 1.05em; height: 1.05em; flex: none; vertical-align: -.16em; fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.i.lg { width: 1.6em; height: 1.6em; stroke-width: 1.3; }
+
+/* ---------- shared: the wordmark (same on every page) ---------- */
+.brand .mark { position: relative; overflow: hidden; background: var(--gold-grad, #D4AF37) !important; color: #0A0A0A !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 10px rgba(212, 175, 55, .25); }
+.brand .mark::after { content: ""; position: absolute; inset: -50%; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%);
+  transform: translateX(-100%); animation: sx-sheen 7s ease-in-out 1.5s infinite; }
+.brand .word { background: linear-gradient(100deg, currentColor 0 42%, #E8C766 50%, currentColor 58% 100%); background-size: 260% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sx-word 9s ease-in-out 2s infinite; }
+@keyframes sx-sheen { 0%, 70% { transform: translateX(-100%); } 85%, 100% { transform: translateX(100%); } }
+@keyframes sx-word { 0%, 70% { background-position: 100% 0; } 90%, 100% { background-position: 0 0; } }
+
+/* a thin gold line under each top bar, with a light that travels along it */
+.sx-rule { position: relative; }
+.sx-rule::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .15) 20%, rgba(212, 175, 55, .15) 80%, transparent),
+              linear-gradient(90deg, transparent, #E8C766, transparent) no-repeat;
+  background-size: 100% 100%, 22% 100%; background-position: 0 0, -30% 0; animation: sx-travel 6s ease-in-out infinite; }
+@keyframes sx-travel { 0% { background-position: 0 0, -30% 0; } 60%, 100% { background-position: 0 0, 130% 0; } }
+
+/* ---------- shared: the Bonrein | World View | My money switch (same place, same look, on every page) ---------- */
 .sx-switch { position: relative; display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; isolation: isolate;
-  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(212, 175, 55, .28); }
 .sx-switch a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 99px;
-  font: 600 13px/1 var(--sans); letter-spacing: .02em; color: #C7D6D7; text-decoration: none; white-space: nowrap; transition: color .2s; }
+  font: 600 13px/1 var(--sans); letter-spacing: .02em; color: #CFC8B8; text-decoration: none; white-space: nowrap; transition: color .2s; }
 .sx-switch a:hover { color: #fff; }
-.sx-switch a.on { color: var(--on-fill); }
-.sx-switch .pill { position: absolute; z-index: 0; top: 3px; bottom: 3px; border-radius: 99px; background: linear-gradient(135deg, var(--fill2), var(--fill));
-  box-shadow: 0 4px 18px rgba(255, 184, 77, .3); transition: left .35s var(--ease), width .35s var(--ease); }
-.sx-switch .ic { font-size: 14px; line-height: 1; }
-.sx-switch .globe { display: inline-block; animation: sx-spin 8s linear infinite; }
+.sx-switch a.on { color: #0A0A0A; }
+.sx-switch .pill { position: absolute; z-index: 0; top: 3px; bottom: 3px; border-radius: 99px; background: var(--gold-grad, #D4AF37); overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 18px rgba(212, 175, 55, .3); transition: left .35s var(--ease), width .35s var(--ease); }
+.sx-switch .pill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%);
+  transform: translateX(-120%); animation: sx-sheen 6s ease-in-out infinite; }
+.sx-switch .ic { display: inline-flex; line-height: 1; }
+.sx-switch .ic .i { width: 15px; height: 15px; }
+.sx-switch .globe .i { animation: sx-spin 14s linear infinite; }
 @keyframes sx-spin { to { transform: rotate(360deg); } }
 
-/* ---------- shared: page transition (a circle that grows from where you clicked) ---------- */
-#sx-wipe { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: var(--bg);
+/* ---------- shared: entrance motion ---------- */
+@keyframes sx-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.sx-in { animation: sx-rise .55s var(--ease) both; }
+
+/* ---------- shared: page transition (a black circle with a gold edge that grows from where you clicked) ---------- */
+#sx-wipe { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #0A0A0A 0 70%, #1a1508 100%);
   clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); }
 #sx-wipe.go { transition: clip-path .55s var(--ease); clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
 #sx-wipe.out { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
 #sx-wipe.out.gone { transition: clip-path .6s var(--ease); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sx-switch .globe { animation: none; }
+  .sx-switch .globe .i, .sx-switch .pill::after, .brand .mark::after, .brand .word, .sx-rule::after, .sx-in { animation: none; }
   .sx-switch .pill, #sx-wipe.go, #sx-wipe.out.gone { transition: none; }
 }

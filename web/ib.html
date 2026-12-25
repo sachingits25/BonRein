@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/static/ib.css">
 </head>
 <body>
-<header id="ib-top">
+<header id="ib-top" class="sx-rule">
   <a class="brand" href="#/home" title="Bonrein home"><span class="mark">B</span><span class="word">BONREIN</span><span class="sub">IB Suite</span></a>
   <div class="gticker">
     <label for="g-ticker">Company</label>
@@ -18,12 +18,12 @@
     <span id="g-name" class="muted"></span>
   </div>
   <div class="top-actions">
-    <button id="palette-btn" class="btn ghost" title="Search tools (Ctrl+K)">⌕ Tools <kbd>Ctrl K</kbd></button>
+    <button id="palette-btn" class="btn ghost" title="Search tools (Ctrl+K)"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#search"/></svg> Tools <kbd>Ctrl K</kbd></button>
     <label class="switch" title="Show Indian amounts in lakh / crore (₹1,234 Cr) instead of millions / billions"><input type="checkbox" id="opt-crore" checked><span>₹ Cr</span></label>
     <label class="switch" title="Offline / demo mode: never call Yahoo; use cached data and the DEMO sample companies"><input type="checkbox" id="opt-offline"><span>Offline</span></label>
-    <button id="theme-btn" class="btn ghost" title="Light / dark theme">◐</button>
-    <a class="btn ghost bm-link" href="#/bookmarks" title="Your saved pages and views" aria-label="Bookmarks">🔖<span class="bm-lbl"> Bookmarks</span></a>
-    <nav class="sx-switch" aria-label="Switch section"><a class="on" href="/" aria-current="page"><span class="ic">◆</span>Bonrein</a><a class="world-btn-sx" href="/world" title="World View: the live 3D market globe, 23 markets"><span class="ic globe">🌐</span>World View</a><a href="/me" title="My money: your private, encrypted personal tracker"><span class="ic">₹</span>My money</a></nav>
+    <button id="theme-btn" class="btn ghost" title="Light / dark theme" aria-label="Light / dark theme"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#contrast"/></svg></button>
+    <a class="btn ghost bm-link" href="#/bookmarks" title="Your saved pages and views" aria-label="Bookmarks"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#bookmark"/></svg><span class="bm-lbl"> Bookmarks</span></a>
+    <nav class="sx-switch" aria-label="Switch section"><a class="on" href="/" aria-current="page"><span class="ic"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#brand"/></svg></span>Bonrein</a><a class="world-btn-sx" href="/world" title="World View: the live 3D market globe, 23 markets"><span class="ic globe"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#globe"/></svg></span>World View</a><a href="/me" title="My money: your private, encrypted personal tracker"><span class="ic"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#wallet"/></svg></span>My money</a></nav>
   </div>
 </header>
 <div id="ib-shell">

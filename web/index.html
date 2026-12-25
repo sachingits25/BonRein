@@ -24,7 +24,7 @@
       <div class="indices" data-mk="US"></div>
     </section>
     <div class="brand">
-      <div class="logo">World <span>View</span></div>
+      <div class="logo"><span class="mark" aria-hidden="true">B</span><span class="word">BONREIN</span><span class="sub">World View</span></div>
       <div class="tag" id="brand-tag">2,700+ companies · 23 markets · column height = market value</div>
       <div class="live-pill" data-state="wait" role="status"><i aria-hidden="true"></i><span id="live-text">Connecting…</span></div>
     </div>
@@ -142,13 +142,13 @@
 <div id="bot">
   <div class="bot-head">
     <div><div class="t">Bonrein AI</div><div class="c" id="bot-ctx">Home · ask about any company</div></div>
-    <button class="ghost interactive" id="bot-close">✕</button>
+    <button class="ghost interactive" id="bot-close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#x"/></svg></button>
   </div>
   <div class="ai-log" id="ai-log"></div>
   <div class="ai-input"><textarea id="ai-q" class="interactive" placeholder="Ask anything, e.g. what if Apple's CEO left?"></textarea><button class="accent interactive" id="ai-send">Ask</button></div>
 </div>
 
-<div id="ww-bar"><nav class="sx-switch" aria-label="Switch section"><a id="bonrein-back" class="interactive" href="/" title="Back to Bonrein, to the page you left"><span class="ic">◆</span>Bonrein</a><a class="on interactive" href="/world" aria-current="page"><span class="ic globe">🌐</span>World View</a><a class="interactive" href="/me" title="My money: your private, encrypted personal tracker"><span class="ic">₹</span>My money</a></nav><button id="world-bm" class="interactive" title="Save this view (market or company, and the open tab) to Bonrein Bookmarks">🔖 Save view</button></div>
+<div id="ww-bar"><nav class="sx-switch" aria-label="Switch section"><a id="bonrein-back" class="interactive" href="/" title="Back to Bonrein, to the page you left"><span class="ic"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#brand"/></svg></span>Bonrein</a><a class="on interactive" href="/world" aria-current="page"><span class="ic globe"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#globe"/></svg></span>World View</a><a class="interactive" href="/me" title="My money: your private, encrypted personal tracker"><span class="ic"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#wallet"/></svg></span>My money</a></nav><button id="world-bm" class="interactive" title="Save this view (market or company, and the open tab) to Bonrein Bookmarks"><svg class="i" aria-hidden="true"><use href="/static/icons.svg#bookmark"/></svg> Save view</button></div>
 <div id="ww-toast"></div>
 <script src="/vendor/globe.gl.min.js"></script>
 <script src="/vendor/lightweight-charts.js"></script>

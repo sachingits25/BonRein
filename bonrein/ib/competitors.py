@@ -190,7 +190,7 @@ def run_competitors(x: dict) -> Result:
     save_snapshots(snaps)
     if fired:
         for e in fired:
-            r.warnings.append("🔔 " + e["message"])
+            r.warnings.append("Alert: " + e["message"])
     recent = sorted(store.list_items("alert_event"), key=lambda e: e.get("date", ""), reverse=True)[:30]
     r.tables.append(Table("Alert history", pd.DataFrame([{"Date": e["date"], "Alert": e["message"]} for e in recent]) if recent
                           else pd.DataFrame({"Date": [], "Alert": []}), note="Rules are checked every time this page or the dashboard runs."))
