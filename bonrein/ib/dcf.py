@@ -202,6 +202,15 @@ def build_inputs(x: dict) -> tuple[DCFInputs, dict]:
         raise ValueError("Base revenue is missing. Click 'Load company data' or type the latest annual revenue.")
     if not x.get("shares"):
         raise ValueError("Shares outstanding are missing. Click 'Load company data' or type the share count.")
+    # impossible inputs give a confident-looking but meaningless value, so refuse them with the reason (final sweep 2026-12-25)
+    if x["base_revenue"] < 0:
+        raise ValueError("Base revenue can't be negative.")
+    if x["shares"] < 0:
+        raise ValueError("Shares outstanding can't be negative.")
+    if not 0 <= (x.get("tax_rate") or 0) < 1:
+        raise ValueError("Tax rate must be between 0% and 100%.")
+    if (x.get("tv_method") or "Gordon growth") != "Gordon growth" and (x.get("exit_multiple") or 0) <= 0:
+        raise ValueError("The exit EV/EBITDA multiple must be above zero.")
     method = {"Gordon growth": "gordon", "Exit multiple": "exit", "Average of both": "average"}[x.get("tv_method") or "Gordon growth"]
     inp = DCFInputs(base_revenue=x["base_revenue"], growth=growth, ebit_margin=margin, tax_rate=x["tax_rate"], da_pct=x["da_pct"],
                     capex_pct=x["capex_pct"], nwc_pct=x["nwc_pct"], wacc=w, terminal_growth=x["terminal_growth"], exit_multiple=x["exit_multiple"],

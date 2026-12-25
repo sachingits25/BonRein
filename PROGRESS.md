@@ -85,5 +85,10 @@ Resume rule: read this file, DECISIONS.md and BLOCKERS.md first. Tick a module o
 - [x] Edge-case tests  - [x] VALIDATION.md  - [x] Refactor (shared run_with_prefill)  - [x] Help text (test checks every tool and field)
 - [x] README section, USER_GUIDE.md, CHANGELOG.md
 
+## Final sweep (2026-12-25)
+- [x] Messy-data and attacker probes (see CHANGELOG 1.6.0): 2 bugs found and fixed with tests (`tests/test_final_sweep.py`, `tests/test_me_screens.py`)
+- [x] Coverage run (`coverage run -m pytest`): finance packages 78-92%; lowest are the older `src/` World View modules
+- [x] README, demo GIF, INTERVIEW_GUIDE.md, LEARN_PYTHON.md, Power BI kit
+
 ## Next step
 All sections done (2026-12-16). Possible further quality passes: more live-data spot checks of Indian statements, a Word (.docx) export for the analyst note, and segment data import for SOTP.

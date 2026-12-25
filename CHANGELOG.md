@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0: final sweep, new README, learning guides (2026-12-25)
+- **Final sweep** (the review paused on 2026-12-24), run as messy-data and attacker probes against a throwaway vault:
+  - fixed: an empty file or a corrupt PDF dropped on the My money first screen returned "500 Internal Server Error"; it now says what is wrong ("The file is empty.");
+  - fixed: the DCF accepted a negative revenue, a tax rate outside 0-100% and a zero or negative exit multiple, and returned a confident but meaningless value; it now refuses them with the reason;
+  - checked and fine: locked-vault reads (401), cross-site posts to My money and the IB suite (403), a foreign Host header (421), path traversal, oversized tickers, CSV formula text, decimal-comma and semicolon CSVs, negative amounts in brackets, bad dates and blank rows;
+  - coverage measured: the finance packages (`bonrein/ib`, `tracker`) are 78-92% covered; the lowest are the older World View modules (`src/ml.py`, `src/forecast.py`, `src/local_ai.py` at 15%), whose forecasting role the newer, fully tested `quant/` package now carries.
+- **New README** with fresh screenshots of the black, white and gold design, a demo GIF (`docs/demo.gif`) and the sealed-test forecast results up front.
+- **INTERVIEW_GUIDE.md**: how Bonrein works, why each choice was made, and questions to expect with short answers.
+- **LEARN_PYTHON.md**: a section-by-section walkthrough of `src/forecast.py` with exercises.
+- **Power BI kit** (`bi/`): `export_bi.py` writes a star schema (companies, markets, monthly and daily prices, forecasts, model test scores) and `POWERBI_GUIDE.md` builds a four-page dashboard with DAX measures.
+
 ## 1.4.0: 23 markets, one design, command line (2026-12-17)
 - **World View covers 23 stock markets** (about 2,700 companies), from a single registry, `src/markets.py`:
   - each market's index members (Wikipedia, or a hand-kept list), Yahoo suffix, currency, time zone, trading hours, camera view, benchmark and FX pair;

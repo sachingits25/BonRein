@@ -377,6 +377,8 @@ async def preview(request: Request, file: UploadFile = File(...), password: str 
         raise HTTPException(413, "File is larger than 20 MB")
     try:
         res = importers.parse(data, file.filename or "upload", password=password)
+    except importers.ImportFailed as e:  # an empty, broken or unsupported file is the user's to fix, not a server error
+        raise HTTPException(400, str(e))
     finally:
         del data
     txns = [{"date": t.date.isoformat(), "amount_paise": t.amount_paise, "description": t.description, "category": t.category}

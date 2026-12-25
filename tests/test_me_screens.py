@@ -109,6 +109,14 @@ def test_preview_needs_no_sign_in_and_stores_nothing(client):
     assert client.post("/api/me/preview", files={"file": ("s.csv", io.BytesIO(csv), "text/csv")}).status_code == 403
 
 
+def test_preview_bad_files_get_a_clear_message_not_a_crash(client):
+    # final sweep 2026-12-25: an empty file or a corrupt PDF returned 500 Internal Server Error from the preview
+    for name, data in (("empty.csv", b""), ("junk.pdf", bytes(range(256)) * 12), ("macro.xlsm", b"PK")):
+        r = client.post("/api/me/preview", files={"file": (name, io.BytesIO(data), "application/octet-stream")}, headers=H)
+        assert r.status_code == 400, (name, r.status_code, r.text)
+        assert r.json()["detail"]
+
+
 def test_tax_estimate_takes_amounts_in_the_body(client):
     sign_up(client)
     assert client.post("/api/me/tax", json={}).status_code == 403
